@@ -70,6 +70,10 @@ else:
 %cd {REPO_DIR}
 # Colab already ships numpy, nibabel, jax and torch; install only this package.
 !pip install -q -e . --no-deps
+# Flax older than 0.12.7 calls jax.core.get_opaque_trace_state, which JAX 0.11 removed.
+# pip leaves Colab's JAX alone and only replaces Flax if it is too old.
+!pip install -q "flax>=0.12.7"
+!python -c "import jax, flax, torch; print('jax', jax.__version__, '| flax', flax.__version__, '| torch', torch.__version__)"
 !git log -1 --oneline
 """)
 code("""
@@ -178,9 +182,10 @@ for path in glob.glob(f"{ROOT}/*/*/summary.jsonl"):
         rows.append(r)
 
 perf = pd.DataFrame(rows)
-cols = ["device_kind", "framework", "mode", "matmul_precision", "name",
-        "median_ms", "ci95_ms", "std_ms", "throughput_per_s", "first_call_s"]
-perf = perf[cols].sort_values(["device_kind", "framework", "mode", "name"])
+cols = ["device_kind", "framework", "mode", "matmul_precision", "name", "status",
+        "median_ms", "ci95_ms", "std_ms", "throughput_per_s", "first_call_s", "error"]
+# Configurations that ran out of memory show status "failed" and the error.
+perf = perf.reindex(columns=cols).sort_values(["device_kind", "framework", "mode", "name"])
 perf.to_csv(f"{ROOT}/performance.csv", index=False)
 display(perf)
 display(pd.read_csv(f"{ROOT}/numerics.csv"))
