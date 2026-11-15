@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mri-tpu-bench"
+version = "0.1.0"
+description = "Benchmarking 3D MRI patch inference across TPU, GPU and CPU with JAX and PyTorch/TorchTPU."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "nibabel>=5.0",
+]
+
+[project.optional-dependencies]
+jax = ["jax>=0.4.38", "flax>=0.10"]
+torch = ["torch>=2.2"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+mri-bench = "mri_tpu_bench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+# The notebook is generated from scripts/make_notebook.py and contains IPython `!` magics.
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
+
+[tool.ruff.lint.per-file-ignores]
+# Notebook cell sources are embedded strings with long shell commands.
+"scripts/make_notebook.py" = ["E501"]
