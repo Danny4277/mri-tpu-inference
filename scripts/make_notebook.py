@@ -1,0 +1,192 @@
+"""Generate notebooks/colab_pilot.ipynb (kept as a script so the notebook is reviewable)."""
+
+import json
+import sys
+
+cells = []
+
+
+def md(text):
+    cells.append({"cell_type": "markdown", "metadata": {}, "source": text.strip("\n")})
+
+
+def code(text):
+    cells.append(
+        {
+            "cell_type": "code",
+            "metadata": {},
+            "execution_count": None,
+            "outputs": [],
+            "source": text.strip("\n"),
+        }
+    )
+
+
+md("""
+# Colab pilot: 3D MRI inference on TPU, GPU and CPU
+
+Experiment 1 pilot. The same notebook runs on each Colab runtime: switch with
+**Runtime → Change runtime type** (TPU v6e, T4 GPU, CPU) and run the matching section.
+
+* Code lives in the `mri-tpu-inference` package; this notebook only calls its CLI.
+* Each benchmark runs in its **own process** (`!python -m ...`), so only one framework
+  holds the accelerator at a time.
+* Results are written to Google Drive, so runs from different runtimes end up in one place.
+
+**One-time setup (private repo):** create a fine-grained GitHub token with *read-only
+Contents* access to `mri-tpu-inference`, then add it in Colab's **🔑 Secrets** panel
+as `GITHUB_TOKEN` and enable notebook access.
+""")
+
+md("## 1. Setup (run on every runtime)")
+code("""
+import os, subprocess
+from google.colab import drive, userdata
+
+drive.mount("/content/drive")
+
+REPO = "Danny4277/mri-tpu-inference"
+REPO_DIR = "/content/mri-tpu-inference"
+if not os.path.exists(REPO_DIR):
+    token = userdata.get("GITHUB_TOKEN")
+    subprocess.run(["git", "clone", f"https://x-access-token:{token}@github.com/{REPO}.git",
+                    REPO_DIR], check=True)
+    # Drop the token from the saved remote URL.
+    subprocess.run(["git", "-C", REPO_DIR, "remote", "set-url", "origin",
+                    f"https://github.com/{REPO}.git"], check=True)
+else:
+    print("repo already cloned; run `git pull` manually if you need updates")
+
+%cd {REPO_DIR}
+# Colab already ships numpy, nibabel, jax and torch; install only this package.
+!pip install -q -e . --no-deps
+!git log -1 --oneline
+""")
+code("""
+import jax
+RUNTIME = jax.default_backend()  # "tpu", "gpu" or "cpu"
+DEVICE = {"gpu": "cuda"}.get(RUNTIME, RUNTIME)
+RESULTS = f"/content/drive/MyDrive/mri-tpu-inference/results/{DEVICE}"
+os.makedirs(RESULTS, exist_ok=True)
+print(RUNTIME, jax.devices(), "->", RESULTS)
+""")
+
+md("""
+## 2. TPU runtime (v6e)
+
+### 2a. JAX: batch-size and precision sweep
+`--matmul-precision highest` is the test of whether the earlier batch-shape drift comes
+from reduced-precision matrix multiplies on the TPU.
+""")
+code("""
+assert RUNTIME == "tpu"
+SWEEP = "--batch-sizes 100 250 500 1000 2000 10000 --dtypes fp32 bf16 --repeats 10"
+!python -m mri_tpu_bench bench --framework jax --device tpu {SWEEP} --out {RESULTS}
+!python -m mri_tpu_bench bench --framework jax --device tpu {SWEEP} --matmul-precision highest --out {RESULTS}
+""")
+
+md("""
+### 2b. PyTorch on TPU with TorchTPU
+
+The official docs install TorchTPU with `pip install torch_tpu` on a Cloud TPU VM with
+Python 3.12 ([get started](https://github.com/google-pytorch/torch_tpu/blob/main/docs/get_started_on_a_vm.md)).
+They do **not** document installing it on Colab, so check this cell's output carefully.
+If it fails, compare with the official Colab notebook:
+[intro_to_torchtpu.ipynb](https://colab.research.google.com/github/google-pytorch/torch_tpu/blob/0.2.0-docs/docs/notebooks/intro_to_torchtpu.ipynb).
+""")
+code("""
+!python --version
+!pip install torch_tpu
+!python -c "import torch; x = torch.ones(2, 2, device='tpu'); print((x @ x).cpu())"
+""")
+md("""
+Three execution modes, as described in the
+[TorchTPU execution model docs](https://github.com/google-pytorch/torch_tpu/blob/main/docs/torchtpu_execution_model.md):
+
+* `eager`: default strict eager mode.
+* `defer_fuse`: optimized eager mode (`TORCH_TPU_DEFER_AND_FUSE=1`).
+* `compile`: `torch.compile(model, backend="tpu")`.
+
+TorchTPU's default fp32 matmul precision is a single bf16 pass ("medium"). `high` and `highest` use
+3 and 6 passes ([numerical precision docs](https://github.com/google-pytorch/torch_tpu/blob/main/docs/numerical_precision.md)).
+""")
+code("""
+for mode in ["compile", "defer_fuse", "eager"]:
+    !python -m mri_tpu_bench bench --framework torch --device tpu --mode {mode} {SWEEP} --out {RESULTS}
+!python -m mri_tpu_bench bench --framework torch --device tpu --mode compile {SWEEP} --matmul-precision highest --out {RESULTS}
+""")
+
+md("## 3. GPU runtime (T4)")
+code("""
+assert RUNTIME == "gpu"
+SWEEP = "--batch-sizes 100 250 500 1000 2000 10000 --dtypes fp32 bf16 --repeats 10"
+!nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
+!python -m mri_tpu_bench bench --framework jax --device cuda {SWEEP} --out {RESULTS}
+!python -m mri_tpu_bench bench --framework torch --device cuda --mode compile {SWEEP} --out {RESULTS}
+!python -m mri_tpu_bench bench --framework torch --device cuda --mode eager {SWEEP} --out {RESULTS}
+""")
+
+md("""
+## 4. CPU runtime
+
+Each 10,000-patch run takes roughly 20 s on Colab's CPU, so this section uses fewer
+configurations (about 15 minutes per framework).
+""")
+code("""
+assert RUNTIME == "cpu"
+CPU_SWEEP = "--batch-sizes 1000 10000 --dtypes fp32 --repeats 5 --warmup 1"
+!lscpu | grep -E "Model name|^CPU\\(s\\)"
+!python -m mri_tpu_bench bench --framework jax --device cpu {CPU_SWEEP} --out {RESULTS}
+!python -m mri_tpu_bench bench --framework torch --device cpu --mode eager {CPU_SWEEP} --out {RESULTS}
+""")
+
+md("""
+## 5. Reference and comparison (any runtime, after the runs above)
+
+The float64 reference is computed once on CPU with PyTorch. Every saved output is then
+compared against it.
+""")
+code("""
+ROOT = "/content/drive/MyDrive/mri-tpu-inference/results"
+REF = f"{ROOT}/reference_fp64.npy"
+if not os.path.exists(REF):
+    !python -m mri_tpu_bench reference --out {REF}
+!python -m mri_tpu_bench compare --reference {REF} --results {ROOT} --out {ROOT}/numerics.csv
+""")
+
+md("## 6. Summary table")
+code("""
+import glob, json
+import pandas as pd
+
+rows = []
+for path in glob.glob(f"{ROOT}/*/*/summary.jsonl"):
+    meta = json.load(open(os.path.join(os.path.dirname(path), "run.json")))
+    for line in open(path):
+        r = json.loads(line)
+        r["device_kind"] = meta["environment"]["device_kind"]
+        rows.append(r)
+
+perf = pd.DataFrame(rows)
+cols = ["device_kind", "framework", "mode", "matmul_precision", "name",
+        "median_ms", "ci95_ms", "std_ms", "throughput_per_s", "first_call_s"]
+perf = perf[cols].sort_values(["device_kind", "framework", "mode", "name"])
+perf.to_csv(f"{ROOT}/performance.csv", index=False)
+display(perf)
+display(pd.read_csv(f"{ROOT}/numerics.csv"))
+""")
+
+nb = {
+    "cells": cells,
+    "metadata": {
+        "accelerator": "TPU",
+        "colab": {"provenance": []},
+        "kernelspec": {"display_name": "Python 3", "name": "python3"},
+        "language_info": {"name": "python"},
+    },
+    "nbformat": 4,
+    "nbformat_minor": 0,
+}
+with open(sys.argv[1], "w") as f:
+    json.dump(nb, f, indent=1)
+    f.write("\n")
