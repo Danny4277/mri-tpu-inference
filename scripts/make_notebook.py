@@ -60,7 +60,7 @@ if not os.path.exists(REPO_DIR):
     if result.returncode != 0:
         msg = result.stderr.replace(token, "***").replace(basic, "***")
         raise RuntimeError(
-            f"git clone failed:\n{msg}\nCheck that the GITHUB_TOKEN secret is a fine-grained "
+            f"git clone failed:\\n{msg}\\nCheck that the GITHUB_TOKEN secret is a fine-grained "
             f"token whose Repository access includes {REPO} with Contents: Read-only, and "
             "that notebook access is switched on for the secret.")
     print(f"cloned {REPO}")
