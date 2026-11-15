@@ -1,0 +1,123 @@
+"""PyTorch port of the 3D patch CNN, numerically matched to the Flax model.
+
+Matching details (each covered by a test against the Flax model):
+
+* Flax ``Conv`` uses XLA "SAME" padding. With stride 2 and kernel 3 on even sizes
+  this pads 0 voxels before and 1 after each spatial axis, which PyTorch's
+  symmetric ``padding=1`` would not reproduce, so we pad explicitly.
+* Flax ``LayerNorm`` normalises over the channel axis only, with eps=1e-6.
+* ``flax.linen.gelu`` defaults to the tanh approximation.
+
+TorchTPU usage follows the official docs: device ``"tpu"`` and
+``torch.compile(model, backend="tpu")``
+(https://github.com/google-pytorch/torch_tpu/blob/main/docs/get_started_on_a_vm.md,
+https://github.com/google-pytorch/torch_tpu/blob/main/docs/torchtpu_execution_model.md).
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+from torch import nn
+
+from .weights import flat_to_torch_state_dict
+
+FILTERS = (16, 32, 64)
+KERNEL = 3
+STRIDE = 2
+LN_EPS = 1e-6
+
+
+def same_padding(size: int, kernel: int = KERNEL, stride: int = STRIDE) -> tuple[int, int]:
+    """(before, after) padding that XLA 'SAME' applies for one spatial axis."""
+    out = -(-size // stride)
+    total = max((out - 1) * stride + kernel - size, 0)
+    return total // 2, total - total // 2
+
+
+class TorchBrainPatchCNN3D(nn.Module):
+    """Batched model: input (B, P, P, P) -> output (B, features_dim)."""
+
+    def __init__(self, features_dim: int = 64):
+        super().__init__()
+        chans = (1, *FILTERS)
+        self.convs = nn.ModuleList(
+            nn.Conv3d(chans[i], chans[i + 1], KERNEL, stride=STRIDE) for i in range(len(FILTERS))
+        )
+        self.norms = nn.ModuleList(nn.LayerNorm(c, eps=LN_EPS) for c in FILTERS)
+        self.dense = nn.Linear(FILTERS[-1], features_dim)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = x.unsqueeze(1)  # (B, 1, D, H, W)
+        for conv, norm in zip(self.convs, self.norms, strict=True):
+            pads: list[int] = []
+            for size in reversed(x.shape[2:]):  # F.pad wants last dim first
+                pads.extend(same_padding(size))
+            x = conv(F.pad(x, pads))
+            x = norm(x.permute(0, 2, 3, 4, 1)).permute(0, 4, 1, 2, 3)  # LN over channels
+            x = F.gelu(x, approximate="tanh")
+        return self.dense(x.mean(dim=(2, 3, 4)))
+
+
+def build_model(flat_weights: dict[str, np.ndarray], device="cpu", dtype=torch.float32):
+    model = TorchBrainPatchCNN3D()
+    state = flat_to_torch_state_dict(flat_weights)
+    sd = {k: torch.from_numpy(np.array(v)) for k, v in state.items()}
+    model.load_state_dict(sd)
+    return model.to(device=device, dtype=dtype).eval()
+
+
+def gather_patches(volume: torch.Tensor, coords: torch.Tensor, patch_size: int) -> torch.Tensor:
+    """Extract (N, P, P, P) patches with static-shape advanced indexing."""
+    r = torch.arange(patch_size, device=volume.device)
+    z = (coords[:, 0:1] + r)[:, :, None, None]
+    y = (coords[:, 1:2] + r)[:, None, :, None]
+    x = (coords[:, 2:3] + r)[:, None, None, :]
+    return volume[z, y, x]
+
+
+class TorchPipeline:
+    """Runs the model over all coordinates in fixed-size chunks.
+
+    Every chunk has the same shape, so a compiled model is reused across chunks.
+    ``batch_size`` must divide the number of patches.
+    """
+
+    def __init__(
+        self,
+        volume: np.ndarray,
+        coords: np.ndarray,
+        flat_weights: dict[str, np.ndarray],
+        device: str = "cpu",
+        dtype: torch.dtype = torch.float32,
+        batch_size: int | None = None,
+        compile_backend: str | None = None,
+        patch_size: int = 32,
+    ):
+        n = len(coords)
+        self.batch_size = batch_size or n
+        if n % self.batch_size:
+            raise ValueError(f"batch_size {self.batch_size} must divide num_patches {n}")
+        self.device = torch.device(device)
+        self.patch_size = patch_size
+        self.dtype = dtype
+        self.volume = torch.from_numpy(volume).to(self.device, dtype)
+        self.coords = torch.from_numpy(coords.astype(np.int64)).to(self.device)
+        model = build_model(flat_weights, self.device, dtype)
+        self.model = torch.compile(model, backend=compile_backend) if compile_backend else model
+
+    @torch.inference_mode()
+    def __call__(self) -> np.ndarray:
+        """Run all chunks; returns the output on the host (this is the sync point)."""
+        outs = []
+        for start in range(0, len(self.coords), self.batch_size):
+            chunk = self.coords[start : start + self.batch_size]
+            outs.append(self.model(gather_patches(self.volume, chunk, self.patch_size)))
+        return torch.cat(outs).float().cpu().numpy()
+
+
+def peak_memory_bytes(device: str) -> int | None:
+    if device.startswith("cuda") and torch.cuda.is_available():
+        return int(torch.cuda.max_memory_allocated())
+    return None  # not exposed for CPU; TorchTPU memory stats not yet wired in

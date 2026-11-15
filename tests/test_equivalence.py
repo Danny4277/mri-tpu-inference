@@ -1,0 +1,83 @@
+"""The JAX and PyTorch models must compute the same function from the same weights."""
+
+import numpy as np
+import pytest
+
+jax = pytest.importorskip("jax")
+torch = pytest.importorskip("torch")
+
+from mri_tpu_bench.data import extract_patches  # noqa: E402
+from mri_tpu_bench.jax_model import init_flat_weights, make_pipeline  # noqa: E402
+from mri_tpu_bench.torch_model import (  # noqa: E402
+    TorchPipeline,
+    build_model,
+    gather_patches,
+    same_padding,
+)
+from mri_tpu_bench.weights import (  # noqa: E402
+    flat_to_flax_params,
+    flax_params_to_flat,
+    load_weights,
+    save_weights,
+)
+
+
+@pytest.fixture(scope="module")
+def weights():
+    return init_flat_weights(seed=0)
+
+
+def test_same_padding_matches_xla():
+    assert same_padding(32) == (0, 1)
+    assert same_padding(16) == (0, 1)
+    assert same_padding(8) == (0, 1)
+    assert same_padding(7) == (1, 1)
+
+
+def test_weights_roundtrip(tmp_path, weights):
+    path = tmp_path / "w.npz"
+    save_weights(path, weights)
+    loaded = load_weights(path)
+    assert loaded.keys() == weights.keys()
+    for k in weights:
+        np.testing.assert_array_equal(loaded[k], weights[k])
+    assert flax_params_to_flat(flat_to_flax_params(weights)).keys() == weights.keys()
+
+
+def test_param_count_matches_notebook(weights):
+    assert sum(v.size for v in weights.values()) == 74_048
+
+
+def test_torch_gather_matches_numpy(small_volume, small_coords):
+    got = gather_patches(
+        torch.from_numpy(small_volume), torch.from_numpy(small_coords.astype(np.int64)), 32
+    ).numpy()
+    np.testing.assert_array_equal(got, extract_patches(small_volume, small_coords))
+
+
+def test_flax_and_torch_outputs_match(small_volume, small_coords, weights):
+    jax_out = np.asarray(make_pipeline(small_volume, weights)(small_coords))
+    torch_out = TorchPipeline(small_volume, small_coords, weights)()
+    assert jax_out.shape == torch_out.shape == (len(small_coords), 64)
+    np.testing.assert_allclose(torch_out, jax_out, rtol=1e-4, atol=1e-5)
+
+
+def test_chunked_matches_full_on_cpu(small_volume, small_coords, weights):
+    full = np.asarray(make_pipeline(small_volume, weights)(small_coords))
+    chunked = np.asarray(make_pipeline(small_volume, weights, batch_size=8)(small_coords))
+    torch_chunked = TorchPipeline(small_volume, small_coords, weights, batch_size=8)()
+    np.testing.assert_allclose(chunked, full, rtol=1e-4, atol=1e-5)
+    np.testing.assert_allclose(torch_chunked, full, rtol=1e-4, atol=1e-5)
+
+
+def test_float64_reference_close_to_float32(small_volume, small_coords, weights):
+    patches = torch.from_numpy(extract_patches(small_volume, small_coords))
+    with torch.inference_mode():
+        out64 = build_model(weights, dtype=torch.float64)(patches.double()).numpy()
+        out32 = build_model(weights)(patches).numpy()
+    np.testing.assert_allclose(out32, out64, rtol=1e-4, atol=1e-5)
+
+
+def test_batch_size_must_divide(small_volume, small_coords, weights):
+    with pytest.raises(ValueError):
+        TorchPipeline(small_volume, small_coords, weights, batch_size=7)
