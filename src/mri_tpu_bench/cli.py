@@ -24,7 +24,7 @@ import numpy as np
 
 from . import data, environment
 from .numerics import compare_outputs
-from .timing import Candidate, run_interleaved
+from .timing import Candidate, is_out_of_memory, run_interleaved
 from .weights import load_weights, save_weights
 
 DEFAULT_WEIGHTS = Path("weights/brain_cnn_seed0.npz")
@@ -99,7 +99,7 @@ def _jax_candidates(args, volume, coords, weights):
         )
         # np.asarray copies to host: same end point as the PyTorch runs.
         cands.append(Candidate(f"bs{bs}-{dt}", lambda fn=fn: np.asarray(fn(dev_coords))))
-    return cands, jax_model.peak_memory_bytes, str(jax.devices()[0].device_kind)
+    return cands, jax_model.peak_memory_bytes, str(jax.devices()[0].device_kind), None
 
 
 def _torch_candidates(args, volume, coords, weights):
@@ -130,16 +130,19 @@ def _torch_candidates(args, volume, coords, weights):
         )
         cands.append(Candidate(f"bs{bs}-{dt}", pipe))
     kind = torch.cuda.get_device_name() if args.device == "cuda" else args.device
-    return cands, lambda: torch_model.peak_memory_bytes(args.device), kind
+    peak = lambda: torch_model.peak_memory_bytes(args.device)  # noqa: E731
+    return cands, peak, kind, torch_model.release_memory
 
 
 def cmd_bench(args) -> None:
     volume, coords = _load_inputs(args)
     weights = load_weights(args.weights)
     build = _jax_candidates if args.framework == "jax" else _torch_candidates
-    cands, peak_mem, device_kind = build(args, volume, coords, weights)
+    cands, peak_mem, device_kind, release = build(args, volume, coords, weights)
 
-    run_interleaved(cands, repeats=args.repeats, warmup=args.warmup, seed=args.seed)
+    run_interleaved(
+        cands, repeats=args.repeats, warmup=args.warmup, seed=args.seed, after_failure=release
+    )
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_dir = args.out / f"{args.framework}-{args.device}-{args.mode}-{stamp}"
@@ -150,14 +153,34 @@ def cmd_bench(args) -> None:
 
     with open(run_dir / "summary.jsonl", "w") as f:
         for c in cands:
-            np.save(run_dir / "outputs" / f"{c.name}.npy", c.run())
-            row = {
+            base = {
                 "framework": args.framework,
                 "device": args.device,
                 "mode": args.mode,
                 "matmul_precision": args.matmul_precision,
-                **c.summary(num_items=len(coords)),
             }
+            if c.error is None:
+                try:
+                    np.save(run_dir / "outputs" / f"{c.name}.npy", c.run())
+                except Exception as exc:
+                    if not is_out_of_memory(exc):
+                        raise
+                    c.error, c.failed_stage = f"{type(exc).__name__}: {exc}", "save_output"
+                    if release is not None:
+                        release()
+            if c.error is not None:
+                row = {
+                    **base,
+                    "name": c.name,
+                    "status": "failed",
+                    "error": c.error,
+                    "failed_stage": c.failed_stage,
+                    "first_call_s": c.first_call_s,
+                }
+                f.write(json.dumps(row) + "\n")
+                print(f"{c.name:>14}  FAILED at {c.failed_stage}: {c.error[:120]}")
+                continue
+            row = {**base, "status": "ok", **c.summary(num_items=len(coords))}
             f.write(json.dumps(row) + "\n")
             print(
                 f"{c.name:>14}  median {row['median_ms']:9.2f} ms  "

@@ -23,6 +23,8 @@ class Candidate:
     run: Callable[[], object]
     first_call_s: float | None = None
     times_ms: list[float] = field(default_factory=list)
+    error: str | None = None  # set when the candidate was dropped (e.g. out of memory)
+    failed_stage: str | None = None
 
     def summary(self, num_items: int) -> dict:
         t = self.times_ms
@@ -52,12 +54,22 @@ def bootstrap_ci_median(
     return (medians[int(0.025 * n_boot)], medians[int(0.975 * n_boot) - 1])
 
 
+def is_out_of_memory(exc: BaseException) -> bool:
+    """True for out-of-memory errors from PyTorch (CUDA), JAX/XLA or the host."""
+    if isinstance(exc, MemoryError):
+        return True
+    msg = str(exc).lower()
+    return "out of memory" in msg or "resource_exhausted" in msg or "resource exhausted" in msg
+
+
 def run_interleaved(
     candidates: list[Candidate],
     repeats: int = 10,
     warmup: int = 2,
     seed: int = 0,
     clock: Clock = time.perf_counter,
+    can_skip: Callable[[BaseException], bool] = is_out_of_memory,
+    after_failure: Callable[[], None] | None = None,
 ) -> list[Candidate]:
     """Benchmark candidates fairly.
 
@@ -65,20 +77,43 @@ def run_interleaved(
     2. ``warmup`` untimed calls each.
     3. ``repeats`` rounds; each round runs every candidate once in a freshly
        shuffled order, so drift over the session affects all candidates equally.
+
+    A candidate whose call raises an error accepted by ``can_skip`` (by default, out
+    of memory) is dropped from later stages, with ``error`` and ``failed_stage`` set,
+    and ``after_failure`` runs to release memory. Other errors propagate.
     """
+
+    def call(c: Candidate, stage: str) -> bool:
+        try:
+            c.run()
+        except Exception as exc:
+            if not can_skip(exc):
+                raise
+            c.error = f"{type(exc).__name__}: {str(exc).splitlines()[0] if str(exc) else ''}"
+            c.failed_stage = stage
+            c.times_ms.clear()
+            del exc
+            if after_failure is not None:
+                after_failure()
+            return False
+        return True
+
+    def alive() -> list[Candidate]:
+        return [c for c in candidates if c.error is None]
+
     for c in candidates:
         start = clock()
-        c.run()
-        c.first_call_s = clock() - start
+        if call(c, "first_call"):
+            c.first_call_s = clock() - start
     for _ in range(warmup):
-        for c in candidates:
-            c.run()
+        for c in alive():
+            call(c, "warmup")
     rng = random.Random(seed)
     for _ in range(repeats):
-        order = candidates[:]
+        order = alive()
         rng.shuffle(order)
         for c in order:
             start = clock()
-            c.run()
-            c.times_ms.append((clock() - start) * 1000.0)
+            if call(c, "timed"):
+                c.times_ms.append((clock() - start) * 1000.0)
     return candidates

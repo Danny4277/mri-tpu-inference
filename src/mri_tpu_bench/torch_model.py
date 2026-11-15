@@ -121,3 +121,12 @@ def peak_memory_bytes(device: str) -> int | None:
     if device.startswith("cuda") and torch.cuda.is_available():
         return int(torch.cuda.max_memory_allocated())
     return None  # not exposed for CPU; TorchTPU memory stats not yet wired in
+
+
+def release_memory() -> None:
+    """Free cached accelerator memory after a configuration fails (e.g. out of memory)."""
+    import gc
+
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
