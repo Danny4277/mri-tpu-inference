@@ -40,7 +40,7 @@ as `GITHUB_TOKEN` and enable notebook access.
 
 md("## 1. Setup (run on every runtime)")
 code("""
-import os, subprocess
+import base64, os, subprocess
 from google.colab import drive, userdata
 
 drive.mount("/content/drive")
@@ -48,12 +48,22 @@ drive.mount("/content/drive")
 REPO = "Danny4277/mri-tpu-inference"
 REPO_DIR = "/content/mri-tpu-inference"
 if not os.path.exists(REPO_DIR):
-    token = userdata.get("GITHUB_TOKEN")
-    subprocess.run(["git", "clone", f"https://x-access-token:{token}@github.com/{REPO}.git",
-                    REPO_DIR], check=True)
-    # Drop the token from the saved remote URL.
-    subprocess.run(["git", "-C", REPO_DIR, "remote", "set-url", "origin",
-                    f"https://github.com/{REPO}.git"], check=True)
+    token = userdata.get("GITHUB_TOKEN").strip()
+    # Pass the token as an HTTP header through the environment, never in the URL or argv,
+    # so it can't appear in error messages, the saved remote or the process list.
+    basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_COUNT": "1",
+           "GIT_CONFIG_KEY_0": "http.https://github.com/.extraHeader",
+           "GIT_CONFIG_VALUE_0": f"Authorization: Basic {basic}"}
+    result = subprocess.run(["git", "clone", f"https://github.com/{REPO}.git", REPO_DIR],
+                            env=env, capture_output=True, text=True)
+    if result.returncode != 0:
+        msg = result.stderr.replace(token, "***").replace(basic, "***")
+        raise RuntimeError(
+            f"git clone failed:\n{msg}\nCheck that the GITHUB_TOKEN secret is a fine-grained "
+            f"token whose Repository access includes {REPO} with Contents: Read-only, and "
+            "that notebook access is switched on for the secret.")
+    print(f"cloned {REPO}")
 else:
     print("repo already cloned; run `git pull` manually if you need updates")
 
