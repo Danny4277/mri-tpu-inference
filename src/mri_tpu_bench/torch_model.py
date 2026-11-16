@@ -125,6 +125,7 @@ class TorchPipeline:
         batch_size: int | None = None,
         compile_backend: str | None = None,
         patch_size: int = 32,
+        compile_dynamic: bool | None = None,
     ):
         n = len(coords)
         self.batch_size = batch_size or n
@@ -135,7 +136,9 @@ class TorchPipeline:
         vol = torch.from_numpy(np.asarray(volume, dtype=np.float32)).to(self.device)
         model = PatchModel(build_model(flat_weights, self.device, dtype), vol, patch_size)
         model = model.to(self.device).eval()
-        self.model = torch.compile(model, backend=compile_backend) if compile_backend else model
+        if compile_backend:
+            model = torch.compile(model, backend=compile_backend, dynamic=compile_dynamic)
+        self.model = model
 
     @torch.inference_mode()
     def __call__(self) -> np.ndarray:
@@ -145,6 +148,29 @@ class TorchPipeline:
             for start in range(0, len(self.coords), self.batch_size)
         ]
         return torch.cat(outs).float().cpu().numpy()
+
+
+# Every compiled pipeline is its own PatchModel instance, so each one is a separate Dynamo
+# cache entry for PatchModel.forward. A sweep builds one per (batch size, dtype), more than
+# Dynamo's default limit of 8, after which it silently runs the remaining configs eagerly.
+RECOMPILE_LIMIT = 64
+
+
+def configure_dynamo(limit: int = RECOMPILE_LIMIT) -> None:
+    """Raise Dynamo's per-function recompile limit so no sweep config falls back to eager."""
+    import torch._dynamo
+
+    cfg = torch._dynamo.config
+    for name in ("recompile_limit", "cache_size_limit", "accumulated_recompile_limit"):
+        if hasattr(cfg, name):
+            setattr(cfg, name, max(getattr(cfg, name), limit))
+
+
+def dynamo_counters() -> dict:
+    """Dynamo's own counters (graphs compiled, recompiles, fallbacks) for run.json."""
+    from torch._dynamo.utils import counters
+
+    return {group: dict(c) for group, c in counters.items() if c}
 
 
 def peak_memory_bytes(device: str) -> int | None:

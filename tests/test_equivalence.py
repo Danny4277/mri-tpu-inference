@@ -109,3 +109,41 @@ def test_compiled_pipeline_matches_eager(small_volume, small_coords, weights):
         small_volume, small_coords, weights, batch_size=8, compile_backend="aot_eager"
     )()
     np.testing.assert_allclose(compiled, eager, rtol=1e-4, atol=1e-5)
+
+
+def test_static_compiled_pipeline_matches_eager(small_volume, small_coords, weights):
+    eager = TorchPipeline(small_volume, small_coords, weights, batch_size=8)()
+    static = TorchPipeline(
+        small_volume,
+        small_coords,
+        weights,
+        batch_size=8,
+        compile_backend="aot_eager",
+        compile_dynamic=False,
+    )()
+    np.testing.assert_allclose(static, eager, rtol=1e-4, atol=1e-5)
+
+
+def test_many_compiled_pipelines_all_compile(small_volume, small_coords, weights):
+    """A sweep builds more compiled pipelines than Dynamo's default recompile limit (8);
+    every one must still get its own graph rather than silently running eagerly."""
+    import torch._dynamo
+    from torch._dynamo.utils import counters
+
+    from mri_tpu_bench.torch_model import configure_dynamo
+
+    torch._dynamo.reset()
+    counters.clear()
+    configure_dynamo()
+    sizes = range(1, 11)  # 10 shapes, more than the default limit
+    for bs in sizes:
+        TorchPipeline(
+            small_volume,
+            small_coords[:bs],
+            weights,
+            batch_size=bs,
+            compile_backend="aot_eager",
+            compile_dynamic=False,
+        )()
+    assert counters["stats"]["unique_graphs"] >= len(sizes)
+    assert not counters.get("recompile_limit_hit") and not counters.get("cache_size_limit_hit")
