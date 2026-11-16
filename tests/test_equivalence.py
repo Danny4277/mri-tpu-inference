@@ -147,3 +147,11 @@ def test_many_compiled_pipelines_all_compile(small_volume, small_coords, weights
         )()
     assert counters["stats"]["unique_graphs"] >= len(sizes)
     assert not counters.get("recompile_limit_hit") and not counters.get("cache_size_limit_hit")
+
+
+def test_chunks_are_independent_tensors(small_volume, small_coords, weights):
+    """TorchTPU Dynamo guards on storage offset; slices of one tensor recompile per chunk."""
+    pipe = TorchPipeline(small_volume, small_coords, weights, batch_size=8)
+    assert len(pipe.chunks) == 3
+    assert all(c.storage_offset() == 0 for c in pipe.chunks)
+    assert len({c.untyped_storage().data_ptr() for c in pipe.chunks}) == 3

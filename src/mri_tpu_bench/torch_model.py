@@ -132,7 +132,11 @@ class TorchPipeline:
         if n % self.batch_size:
             raise ValueError(f"batch_size {self.batch_size} must divide num_patches {n}")
         self.device = torch.device(device)
-        self.coords = torch.from_numpy(coords.astype(np.int64)).to(self.device)
+        coords_t = torch.from_numpy(coords.astype(np.int64)).to(self.device)
+        # Each chunk is its own tensor (storage offset 0). Slicing one coords tensor gives every
+        # chunk a different storage offset, and on TorchTPU Dynamo guards on that offset, so it
+        # recompiled once per chunk until it hit the recompile limit and then ran eagerly.
+        self.chunks = [c.clone() for c in coords_t.split(self.batch_size)]
         vol = torch.from_numpy(np.asarray(volume, dtype=np.float32)).to(self.device)
         model = PatchModel(build_model(flat_weights, self.device, dtype), vol, patch_size)
         model = model.to(self.device).eval()
@@ -143,10 +147,7 @@ class TorchPipeline:
     @torch.inference_mode()
     def __call__(self) -> np.ndarray:
         """Run all chunks; returns the output on the host (this is the sync point)."""
-        outs = [
-            self.model(self.coords[start : start + self.batch_size])
-            for start in range(0, len(self.coords), self.batch_size)
-        ]
+        outs = [self.model(chunk) for chunk in self.chunks]
         return torch.cat(outs).float().cpu().numpy()
 
 
