@@ -127,7 +127,6 @@ TorchTPU's default fp32 matmul precision is a single bf16 pass ("medium"). `high
 code("""
 for mode in ["compile", "defer_fuse", "eager"]:
     !python -m mri_tpu_bench bench --framework torch --device tpu --mode {mode} {SWEEP} --out {RESULTS}
-!python -m mri_tpu_bench bench --framework torch --device tpu --mode compile --compile-dynamic false {SWEEP} --out {RESULTS}
 !python -m mri_tpu_bench bench --framework torch --device tpu --mode compile {SWEEP} --matmul-precision highest --out {RESULTS}
 """)
 
@@ -138,7 +137,6 @@ SWEEP = "--batch-sizes 100 250 500 1000 2000 10000 --dtypes fp32 bf16 --repeats 
 !nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
 !python -m mri_tpu_bench bench --framework jax --device cuda {SWEEP} --out {RESULTS}
 !python -m mri_tpu_bench bench --framework torch --device cuda --mode compile {SWEEP} --out {RESULTS}
-!python -m mri_tpu_bench bench --framework torch --device cuda --mode compile --compile-dynamic false {SWEEP} --out {RESULTS}
 !python -m mri_tpu_bench bench --framework torch --device cuda --mode eager {SWEEP} --out {RESULTS}
 """)
 

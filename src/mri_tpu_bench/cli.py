@@ -152,7 +152,7 @@ def cmd_bench(args) -> None:
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     mode = args.mode
-    if args.framework == "torch" and mode == "compile" and args.compile_dynamic != "auto":
+    if args.framework == "torch" and mode == "compile" and args.compile_dynamic != "false":
         mode = f"compile_dynamic-{args.compile_dynamic}"
     run_dir = args.out / f"{args.framework}-{args.device}-{mode}-{stamp}"
     (run_dir / "outputs").mkdir(parents=True, exist_ok=True)
@@ -257,8 +257,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--compile-dynamic",
         choices=("auto", "false", "true"),
-        default="auto",
-        help="torch compile only: torch.compile(dynamic=...); auto lets Dynamo decide",
+        default="false",
+        help="torch compile only: torch.compile(dynamic=...). Default false (static shapes); "
+        "auto lets Dynamo make shapes dynamic, which on TorchTPU 0.3.0 was 1.7-380x slower",
     )
     p.add_argument("--batch-sizes", type=int, nargs="+", default=[10_000])
     p.add_argument("--dtypes", choices=DTYPES, nargs="+", default=["fp32"])

@@ -13,11 +13,10 @@ SWEEP="--batch-sizes 100 250 500 1000 2000 10000 --dtypes fp32 bf16 --repeats 10
 step() { echo "=== $(date -u +%H:%M:%S) $*"; "$PY" -m mri_tpu_bench "$@" 2>&1 | grep -vE '^I0000|^W0000|^WARNING: All log' | tail -30; echo "=== exit ${PIPESTATUS[0]}"; }
 step bench --framework jax --device tpu $SWEEP --out "$OUT"
 step bench --framework jax --device tpu $SWEEP --matmul-precision highest --out "$OUT"
+# compile uses static shapes (--compile-dynamic false, the default): one graph per config.
 for mode in compile defer_fuse eager; do
   step bench --framework torch --device tpu --mode $mode $SWEEP --out "$OUT"
 done
-# Static shapes: one graph per (batch size, dtype), no shape-generic reuse across configs.
-step bench --framework torch --device tpu --mode compile --compile-dynamic false $SWEEP --out "$OUT"
 step bench --framework torch --device tpu --mode compile $SWEEP --matmul-precision highest --out "$OUT"
 # float64 CPU reference (10,000 patches) and comparison of every saved TPU output.
 step reference --out "$OUT/../reference_fp64.npy"

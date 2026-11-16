@@ -29,6 +29,7 @@ and numerical reproducibility of 3D medical image inference?
 
   `tests/test_equivalence.py` checks that the two outputs agree to within 1e-5.
 * **Patch extraction inside the compiled function in both frameworks.** JAX slices each patch with `lax.dynamic_slice` inside `jax.jit`. PyTorch gathers the patches inside `PatchModel`, so `torch.compile` compiles extraction and the CNN as one graph. Both read a float32 volume's values and compute in the chosen dtype, so the patches are identical.
+* **Static shapes for `torch.compile`.** Compile mode uses `dynamic=False` by default (`--compile-dynamic`), so Dynamo builds one graph per batch size. Each chunk of coordinates is its own tensor, since TorchTPU's Dynamo guards on storage offset and recompiles for every slice of a shared tensor. On TorchTPU 0.3.0 the shape-generic (`auto`) graphs were 1.7 to 380 times slower (`results/cloud-v6e-20261116-78ea3d2/`).
 * **Same end point for every timing.** Each run ends when the full (N, 64) output is on the host, for every framework and device.
 * **Interleaved, randomised rounds.** Each configuration is compiled first and its first-call time recorded. It is then warmed up and timed over R rounds, with the order shuffled every round, so drift during a session affects all configurations equally (`timing.py`).
 * **One process per framework.** Each `bench` call is a separate process, so JAX and PyTorch never hold the accelerator at the same time.
