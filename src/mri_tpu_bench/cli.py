@@ -99,7 +99,7 @@ def _jax_candidates(args, volume, coords, weights):
         )
         # np.asarray copies to host: same end point as the PyTorch runs.
         cands.append(Candidate(f"bs{bs}-{dt}", lambda fn=fn: np.asarray(fn(dev_coords))))
-    return cands, jax_model.peak_memory_bytes, str(jax.devices()[0].device_kind), None
+    return cands, jax_model.peak_memory_bytes, str(jax.devices()[0].device_kind), None, None
 
 
 def _torch_candidates(args, volume, coords, weights):
@@ -115,6 +115,11 @@ def _torch_candidates(args, volume, coords, weights):
     backend = None
     if args.mode == "compile":
         backend = "tpu" if args.device == "tpu" else "inductor"
+        torch_model.configure_dynamo()
+    if args.device == "cuda":
+        # Let cuDNN pick the fastest conv algorithm per shape (chosen on the first call).
+        torch.backends.cudnn.benchmark = True
+    dynamic = {"auto": None, "false": False, "true": True}[args.compile_dynamic]
 
     cands = []
     for bs, dt in itertools.product(args.batch_sizes, args.dtypes):
@@ -127,25 +132,29 @@ def _torch_candidates(args, volume, coords, weights):
             batch_size=min(bs, len(coords)),
             compile_backend=backend,
             patch_size=args.patch_size,
+            compile_dynamic=dynamic,
         )
         cands.append(Candidate(f"bs{bs}-{dt}", pipe))
     kind = torch.cuda.get_device_name() if args.device == "cuda" else args.device
     peak = lambda: torch_model.peak_memory_bytes(args.device)  # noqa: E731
-    return cands, peak, kind, torch_model.release_memory
+    return cands, peak, kind, torch_model.release_memory, torch_model.dynamo_counters
 
 
 def cmd_bench(args) -> None:
     volume, coords = _load_inputs(args)
     weights = load_weights(args.weights)
     build = _jax_candidates if args.framework == "jax" else _torch_candidates
-    cands, peak_mem, device_kind, release = build(args, volume, coords, weights)
+    cands, peak_mem, device_kind, release, counters = build(args, volume, coords, weights)
 
     run_interleaved(
         cands, repeats=args.repeats, warmup=args.warmup, seed=args.seed, after_failure=release
     )
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    run_dir = args.out / f"{args.framework}-{args.device}-{args.mode}-{stamp}"
+    mode = args.mode
+    if args.framework == "torch" and mode == "compile" and args.compile_dynamic != "auto":
+        mode = f"compile_dynamic-{args.compile_dynamic}"
+    run_dir = args.out / f"{args.framework}-{args.device}-{mode}-{stamp}"
     (run_dir / "outputs").mkdir(parents=True, exist_ok=True)
     env = environment.collect({"device_kind": device_kind})
     config = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()}
@@ -159,6 +168,9 @@ def cmd_bench(args) -> None:
                 "mode": args.mode,
                 "matmul_precision": args.matmul_precision,
             }
+            if args.framework == "torch":
+                base["compile_dynamic"] = args.compile_dynamic if args.mode == "compile" else None
+                base["cudnn_benchmark"] = args.device == "cuda"
             if c.error is None:
                 try:
                     np.save(run_dir / "outputs" / f"{c.name}.npy", c.run())
@@ -188,6 +200,8 @@ def cmd_bench(args) -> None:
                 f"{row['throughput_per_s']:,.0f} patches/s"
             )
     meta = {"config": config, "environment": env, "peak_memory_bytes_session": peak_mem()}
+    if counters is not None:
+        meta["dynamo_counters"] = counters()
     (run_dir / "run.json").write_text(json.dumps(meta, indent=2))
     print(f"results in {run_dir}")
 
@@ -239,6 +253,12 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("compile", "eager", "defer_fuse"),
         default="compile",
         help="torch only: eager, TorchTPU DeferAndFuse eager, or torch.compile",
+    )
+    p.add_argument(
+        "--compile-dynamic",
+        choices=("auto", "false", "true"),
+        default="auto",
+        help="torch compile only: torch.compile(dynamic=...); auto lets Dynamo decide",
     )
     p.add_argument("--batch-sizes", type=int, nargs="+", default=[10_000])
     p.add_argument("--dtypes", choices=DTYPES, nargs="+", default=["fp32"])

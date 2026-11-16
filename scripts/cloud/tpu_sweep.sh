@@ -16,6 +16,8 @@ step bench --framework jax --device tpu $SWEEP --matmul-precision highest --out 
 for mode in compile defer_fuse eager; do
   step bench --framework torch --device tpu --mode $mode $SWEEP --out "$OUT"
 done
+# Static shapes: one graph per (batch size, dtype), no shape-generic reuse across configs.
+step bench --framework torch --device tpu --mode compile --compile-dynamic false $SWEEP --out "$OUT"
 step bench --framework torch --device tpu --mode compile $SWEEP --matmul-precision highest --out "$OUT"
 # float64 CPU reference (10,000 patches) and comparison of every saved TPU output.
 step reference --out "$OUT/../reference_fp64.npy"
