@@ -8,6 +8,7 @@ November 2026. Jobs go through the TPU agent suite's `compute` command
 |---|---|
 | `setup_venv.sh` | Builds `~/tpu_venv` on the VM: Python 3.12, `torch_tpu` (brings its torch), the suite's TPU requirements (JAX, libtpu, ...), `flax>=0.12.7`, `nibabel`. Ends with a matmul on the TPU in PyTorch and JAX. |
 | `tpu_sweep.sh` | The notebook's TPU section: JAX at default and `highest` matmul precision; PyTorch in compile, DeferAndFuse and eager modes; PyTorch compile at `highest`; then the float64 reference and `numerics.csv`. Packs `results/` into `tpu_results.tar.gz`. |
+| `tpu_seg.sh` | Experiment 2: MONAI UNesT whole-brain segmentation on the TPU (PyTorch compile fp32 and bf16, compile at `highest`, DeferAndFuse, eager), each step capped at 20 minutes. Packs `results/` into `seg_results.tar.gz`; the label maps in `results/seg/*/outputs/` are compared on the host with `mri-bench seg-compare`. |
 | `diagnose_layers.py` | Per-stage timing (fp32 vs bf16) and per-layer error against float64 with `highest` precision, eager vs compiled. |
 
 ## Cost rules

@@ -19,11 +19,13 @@ $PY -m pip install -q torch_tpu          # brings the matching torch; never inst
 # The TPU agent suite's requirements-tpu.txt (v0.7.0), inlined.
 $PY -m pip install -q "torch>=2.11.0,<2.14" "libtpu>=0.0.44" "jax>=0.10.2" "transformers>=4.40.0" "diffusers>=0.28.0" "tpu-info>=0.7.1" "pandas>=2.0.0" "pytest>=8.0.0" "google-cloud-storage>=2.10.0" "ml_dtypes>=0.5.0"
 $PY -m pip install -q "flax>=0.12.7" "nibabel>=5.0"
+# Experiment 2: MONAI (needs torch>=2.8, so it keeps torch_tpu's torch) and the bundle download.
+$PY -m pip install -q "monai==1.6.1" "huggingface_hub>=0.24"
 $PY -m pip check || true
 $PY - <<'PY'
 import importlib.metadata as md, sys
 print("python", sys.version.split()[0])
-for p in ["torch", "torch_tpu", "jax", "jaxlib", "libtpu", "flax", "numpy", "nibabel"]:
+for p in ["torch", "torch_tpu", "jax", "jaxlib", "libtpu", "flax", "numpy", "nibabel", "monai"]:
     try: print(p, md.version(p))
     except md.PackageNotFoundError: print(p, "MISSING")
 PY
