@@ -155,3 +155,18 @@ def test_chunks_are_independent_tensors(small_volume, small_coords, weights):
     assert len(pipe.chunks) == 3
     assert all(c.storage_offset() == 0 for c in pipe.chunks)
     assert len({c.untyped_storage().data_ptr() for c in pipe.chunks}) == 3
+
+
+def test_configure_cuda_highest_turns_off_conv_tf32():
+    import torch
+
+    from mri_tpu_bench.torch_model import configure_cuda
+
+    saved = torch.backends.cudnn.benchmark, torch.backends.cudnn.allow_tf32
+    try:
+        torch.backends.cudnn.allow_tf32 = True
+        assert configure_cuda("default")["cudnn_tf32"] is True
+        flags = configure_cuda("highest")
+        assert flags["cudnn_tf32"] is False and flags["cudnn_benchmark"] is True
+    finally:
+        torch.backends.cudnn.benchmark, torch.backends.cudnn.allow_tf32 = saved
