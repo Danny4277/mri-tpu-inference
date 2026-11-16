@@ -8,6 +8,8 @@ This is the first run with PyTorch patch extraction inside the model (`PatchMode
 float32 volume, each patch cast after extraction). It supersedes the PyTorch numbers in
 `../cloud-v6e-20261116-ed9f795/`.
 
+**Its compiled PyTorch numbers are superseded by `../cloud-v6e-20261116-78ea3d2/`**: here Dynamo recompiled for every chunk and fell back to eager (see `../cloud-v6e-20261116-95e74d8/`).
+
 ## Median ms per 10,000 patches (output on host)
 
 | | fp32 | bf16 |
