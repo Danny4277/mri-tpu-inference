@@ -117,8 +117,8 @@ def _torch_candidates(args, volume, coords, weights):
         backend = "tpu" if args.device == "tpu" else "inductor"
         torch_model.configure_dynamo()
     if args.device == "cuda":
-        # Let cuDNN pick the fastest conv algorithm per shape (chosen on the first call).
-        torch.backends.cudnn.benchmark = True
+        # cuDNN autotuning on; "highest" also turns off TF32 for convolutions.
+        torch_model.configure_cuda(args.matmul_precision)
     dynamic = {"auto": None, "false": False, "true": True}[args.compile_dynamic]
 
     cands = []
@@ -170,7 +170,10 @@ def cmd_bench(args) -> None:
             }
             if args.framework == "torch":
                 base["compile_dynamic"] = args.compile_dynamic if args.mode == "compile" else None
-                base["cudnn_benchmark"] = args.device == "cuda"
+                if args.device == "cuda":
+                    from .torch_model import cuda_flags
+
+                    base.update(cuda_flags())
             if c.error is None:
                 try:
                     np.save(run_dir / "outputs" / f"{c.name}.npy", c.run())

@@ -130,7 +130,7 @@ for mode in ["compile", "defer_fuse", "eager"]:
 !python -m mri_tpu_bench bench --framework torch --device tpu --mode compile {SWEEP} --matmul-precision highest --out {RESULTS}
 """)
 
-md("## 3. GPU runtime (T4)")
+md("## 3. GPU runtime (T4, L4 or A100)")
 code("""
 assert RUNTIME == "gpu"
 SWEEP = "--batch-sizes 100 250 500 1000 2000 10000 --dtypes fp32 bf16 --repeats 10"
@@ -138,6 +138,18 @@ SWEEP = "--batch-sizes 100 250 500 1000 2000 10000 --dtypes fp32 bf16 --repeats 
 !python -m mri_tpu_bench bench --framework jax --device cuda {SWEEP} --out {RESULTS}
 !python -m mri_tpu_bench bench --framework torch --device cuda --mode compile {SWEEP} --out {RESULTS}
 !python -m mri_tpu_bench bench --framework torch --device cuda --mode eager {SWEEP} --out {RESULTS}
+""")
+
+md("""
+Full fp32 on the GPU. By default Ampere and newer GPUs (A100, L4, H100) run fp32 convolutions
+in TF32, so the cells above are reduced precision. `--matmul-precision highest` turns TF32 off
+for JAX and for PyTorch (matmuls and cuDNN convolutions); the results record the TF32 flags.
+""")
+code("""
+assert RUNTIME == "gpu"
+SWEEP_FP32 = "--batch-sizes 100 250 500 1000 2000 10000 --dtypes fp32 --repeats 10"
+!python -m mri_tpu_bench bench --framework jax --device cuda {SWEEP_FP32} --matmul-precision highest --out {RESULTS}
+!python -m mri_tpu_bench bench --framework torch --device cuda --mode compile {SWEEP_FP32} --matmul-precision highest --out {RESULTS}
 """)
 
 md("""

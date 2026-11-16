@@ -29,7 +29,12 @@ def collect(extra: dict | None = None) -> dict:
         "cpu_count": os.cpu_count(),
         "colab": "COLAB_RELEASE_TAG" in os.environ,
         "packages": package_versions(),
-        "env_flags": {k: v for k, v in os.environ.items() if k.startswith("TORCH_TPU_")},
+        "env_flags": {
+            k: v
+            for k, v in os.environ.items()
+            if k.startswith(("TORCH_TPU_", "NVIDIA_TF32"))
+            or k == "TORCH_ALLOW_TF32_CUBLAS_OVERRIDE"
+        },
     }
     if extra:
         env.update(extra)

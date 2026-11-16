@@ -167,6 +167,26 @@ def configure_dynamo(limit: int = RECOMPILE_LIMIT) -> None:
             setattr(cfg, name, max(getattr(cfg, name), limit))
 
 
+def configure_cuda(matmul_precision: str) -> dict:
+    """Set cuDNN autotuning and TF32 for a CUDA run; returns the flags to record.
+
+    ``set_float32_matmul_precision`` covers matmuls only. cuDNN convolutions have their own
+    TF32 switch, on by default, so "highest" must turn it off to get true fp32 convolutions.
+    """
+    torch.backends.cudnn.benchmark = True
+    if matmul_precision == "highest":
+        torch.backends.cudnn.allow_tf32 = False
+    return cuda_flags()
+
+
+def cuda_flags() -> dict:
+    return {
+        "cudnn_benchmark": torch.backends.cudnn.benchmark,
+        "cuda_matmul_tf32": torch.backends.cuda.matmul.allow_tf32,
+        "cudnn_tf32": torch.backends.cudnn.allow_tf32,
+    }
+
+
 def dynamo_counters() -> dict:
     """Dynamo's own counters (graphs compiled, recompiles, fallbacks) for run.json."""
     from torch._dynamo.utils import counters
