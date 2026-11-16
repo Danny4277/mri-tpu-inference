@@ -77,8 +77,39 @@ def gather_patches(volume: torch.Tensor, coords: torch.Tensor, patch_size: int) 
     return volume[z, y, x]
 
 
+class PatchModel(nn.Module):
+    """Patch extraction and CNN in one module: ``forward(coords) -> (B, features_dim)``.
+
+    This mirrors the JAX pipeline, which slices each patch with ``lax.dynamic_slice``
+    inside the jitted function, so under ``torch.compile`` extraction is compiled and
+    fused together with the model instead of running as a separate step.
+
+    The volume is kept in float32 and each patch is cast to the compute dtype after it
+    is extracted. Extraction only copies values, so this gives bit-for-bit the same
+    patches as JAX, which casts the whole volume first. It also avoids a slow path:
+    on TorchTPU 0.3.0, advanced indexing into a bfloat16 volume took about 0.55 ms
+    per patch from 1,000 patches up (5.5 s per 10,000), versus 6.8 ms per 1,000 in
+    float32.
+    """
+
+    def __init__(self, cnn: TorchBrainPatchCNN3D, volume: torch.Tensor, patch_size: int):
+        super().__init__()
+        self.cnn = cnn
+        self.patch_size = patch_size
+        self.register_buffer("volume", volume.float(), persistent=False)
+        self.register_buffer("offsets", torch.arange(patch_size), persistent=False)
+        self.compute_dtype = next(cnn.parameters()).dtype
+
+    def forward(self, coords: torch.Tensor) -> torch.Tensor:
+        r = self.offsets
+        z = (coords[:, 0:1] + r)[:, :, None, None]
+        y = (coords[:, 1:2] + r)[:, None, :, None]
+        x = (coords[:, 2:3] + r)[:, None, None, :]
+        return self.cnn(self.volume[z, y, x].to(self.compute_dtype))
+
+
 class TorchPipeline:
-    """Runs the model over all coordinates in fixed-size chunks.
+    """Runs patch extraction and the model over all coordinates in fixed-size chunks.
 
     Every chunk has the same shape, so a compiled model is reused across chunks.
     ``batch_size`` must divide the number of patches.
@@ -100,20 +131,19 @@ class TorchPipeline:
         if n % self.batch_size:
             raise ValueError(f"batch_size {self.batch_size} must divide num_patches {n}")
         self.device = torch.device(device)
-        self.patch_size = patch_size
-        self.dtype = dtype
-        self.volume = torch.from_numpy(volume).to(self.device, dtype)
         self.coords = torch.from_numpy(coords.astype(np.int64)).to(self.device)
-        model = build_model(flat_weights, self.device, dtype)
+        vol = torch.from_numpy(np.asarray(volume, dtype=np.float32)).to(self.device)
+        model = PatchModel(build_model(flat_weights, self.device, dtype), vol, patch_size)
+        model = model.to(self.device).eval()
         self.model = torch.compile(model, backend=compile_backend) if compile_backend else model
 
     @torch.inference_mode()
     def __call__(self) -> np.ndarray:
         """Run all chunks; returns the output on the host (this is the sync point)."""
-        outs = []
-        for start in range(0, len(self.coords), self.batch_size):
-            chunk = self.coords[start : start + self.batch_size]
-            outs.append(self.model(gather_patches(self.volume, chunk, self.patch_size)))
+        outs = [
+            self.model(self.coords[start : start + self.batch_size])
+            for start in range(0, len(self.coords), self.batch_size)
+        ]
         return torch.cat(outs).float().cpu().numpy()
 
 

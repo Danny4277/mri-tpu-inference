@@ -9,6 +9,7 @@ torch = pytest.importorskip("torch")
 from mri_tpu_bench.data import extract_patches  # noqa: E402
 from mri_tpu_bench.jax_model import init_flat_weights, make_pipeline  # noqa: E402
 from mri_tpu_bench.torch_model import (  # noqa: E402
+    PatchModel,
     TorchPipeline,
     build_model,
     gather_patches,
@@ -81,3 +82,30 @@ def test_float64_reference_close_to_float32(small_volume, small_coords, weights)
 def test_batch_size_must_divide(small_volume, small_coords, weights):
     with pytest.raises(ValueError):
         TorchPipeline(small_volume, small_coords, weights, batch_size=7)
+
+
+def test_patch_model_matches_cast_volume_then_gather(small_volume, small_coords, weights):
+    """Casting each patch after extraction equals JAX's cast-the-volume-first, bit for bit."""
+    model = build_model(weights, dtype=torch.bfloat16)
+    coords = torch.from_numpy(small_coords.astype(np.int64))
+    vol = torch.from_numpy(small_volume)
+    with torch.inference_mode():
+        expected = model(gather_patches(vol.to(torch.bfloat16), coords, 32))
+        got = PatchModel(model, vol, 32)(coords)
+    assert torch.equal(got, expected)
+
+
+def test_pipeline_keeps_volume_float32(small_volume, small_coords, weights):
+    pipe = TorchPipeline(small_volume, small_coords, weights, dtype=torch.bfloat16)
+    assert pipe.model.volume.dtype == torch.float32
+    assert pipe().shape == (len(small_coords), 64)
+
+
+def test_compiled_pipeline_matches_eager(small_volume, small_coords, weights):
+    # aot_eager traces extraction and the CNN as one graph through Dynamo and AOTAutograd
+    # without a C++ build, so the test runs anywhere.
+    eager = TorchPipeline(small_volume, small_coords, weights, batch_size=8)()
+    compiled = TorchPipeline(
+        small_volume, small_coords, weights, batch_size=8, compile_backend="aot_eager"
+    )()
+    np.testing.assert_allclose(compiled, eager, rtol=1e-4, atol=1e-5)
