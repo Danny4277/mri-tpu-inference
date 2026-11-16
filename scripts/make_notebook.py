@@ -203,6 +203,25 @@ display(perf)
 display(pd.read_csv(f"{ROOT}/numerics.csv"))
 """)
 
+md("""
+## 7. Experiment 2: MONAI UNesT whole-brain segmentation (GPU runtime)
+
+The pretrained `wholeBrainSeg_Large_UNEST_segmentation` bundle (MONAI model zoo, 133 brain
+structures) on the pilot T1 scan: 196 sliding windows of 96^3, overlap 0.7, 4 windows per
+batch, as the bundle runs it. One volume takes a few seconds on an A100. Label maps are
+compared on the host with `mri-bench seg-compare` against the full-fp32 CPU reference.
+""")
+code("""
+assert RUNTIME == "gpu"
+!pip install -q "monai==1.6.1" "huggingface_hub>=0.24"
+SEG = "/content/drive/MyDrive/mri-tpu-inference/seg_results"
+!python -m mri_tpu_bench seg --device cuda --mode compile --dtypes fp32 bf16 --out {SEG}
+!python -m mri_tpu_bench seg --device cuda --mode compile --dtypes fp32 --matmul-precision highest --out {SEG}
+!python -m mri_tpu_bench seg --device cuda --mode eager --dtypes fp32 --out {SEG}
+!cd {SEG} && zip -qr /content/exp2_gpu.zip . && echo zipped
+from google.colab import files; files.download("/content/exp2_gpu.zip")
+""")
+
 nb = {
     "cells": cells,
     "metadata": {

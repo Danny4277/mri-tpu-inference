@@ -5,6 +5,8 @@ Commands
     reference       Compute float64 CPU reference outputs (needs PyTorch).
     bench           Benchmark one framework on one device across batch sizes and dtypes.
     compare         Compare saved outputs against a reference and write a CSV.
+    seg             Experiment 2: time the pretrained MONAI UNesT whole-brain segmentation.
+    seg-compare     Experiment 2: label-map agreement (Dice, volumes) against a reference run.
 
 Run each ``bench`` in its own process so only one framework holds the accelerator.
 """
@@ -215,6 +217,8 @@ def cmd_compare(args) -> None:
     rows = []
     for path in sorted(args.results.rglob("outputs/*.npy")):
         run = path.parent.parent.name
+        if run.startswith("seg-"):
+            continue  # Experiment 2 label maps: see seg-compare
         rows.append({"run": run, "config": path.stem, **compare_outputs(np.load(path), reference)})
     if not rows:
         sys.exit(f"no outputs found under {args.results}")
@@ -226,6 +230,141 @@ def cmd_compare(args) -> None:
         print(
             f"{r['run']:<45} {r['config']:>12}  max {r['max_abs_diff']:.2e}  "
             f"within tol {r['pct_within_tol']:.2f}%"
+        )
+    print(f"wrote {args.out}")
+
+
+# --------------------------------------------------------------------- experiment 2
+def cmd_seg(args) -> None:
+    if args.device == "tpu" and args.mode == "defer_fuse":
+        os.environ["TORCH_TPU_DEFER_AND_FUSE"] = "1"  # before torch is imported
+    import torch
+
+    from . import seg, torch_model
+
+    if args.matmul_precision != "default":
+        torch.set_float32_matmul_precision(args.matmul_precision)
+    if args.device == "cuda":
+        torch_model.configure_cuda(args.matmul_precision)
+    backend = None
+    if args.mode == "compile":
+        backend = "tpu" if args.device == "tpu" else "inductor"
+        torch_model.configure_dynamo()
+    dynamic = {"auto": None, "false": False, "true": True}[args.compile_dynamic]
+
+    bundle = seg.fetch_bundle(args.bundle_root)
+    image = seg.preprocess(seg.load_raw_scan(args.scan))
+    windows = seg.num_windows(image.shape[1:], overlap=args.overlap)
+    cands = []
+    for dt in args.dtypes:
+        pipe = _seg_pipeline(
+            image,
+            seg.load_unest(bundle),
+            device=args.device,
+            dtype={"fp32": torch.float32, "bf16": torch.bfloat16}[dt],
+            compile_backend=backend,
+            compile_dynamic=dynamic,
+            sw_batch_size=args.sw_batch_size,
+            overlap=args.overlap,
+        )
+        cands.append(Candidate(dt, pipe))
+    run_interleaved(
+        cands,
+        repeats=args.repeats,
+        warmup=args.warmup,
+        seed=args.seed,
+        after_failure=torch_model.release_memory,
+    )
+
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    mode = (
+        args.mode
+        if args.compile_dynamic == "false" or args.mode != "compile"
+        else (f"compile_dynamic-{args.compile_dynamic}")
+    )
+    prec = "" if args.matmul_precision == "default" else f"-{args.matmul_precision}"
+    run_dir = args.out / f"seg-{args.device}-{mode}{prec}-{stamp}"
+    (run_dir / "outputs").mkdir(parents=True, exist_ok=True)
+    kind = torch.cuda.get_device_name() if args.device == "cuda" else args.device
+    with open(run_dir / "summary.jsonl", "w") as f:
+        for c in cands:
+            base = {
+                "experiment": 2,
+                "model": seg.BUNDLE_NAME,
+                "bundle_version": seg.BUNDLE_VERSION,
+                "device": args.device,
+                "mode": args.mode,
+                "compile_dynamic": args.compile_dynamic if args.mode == "compile" else None,
+                "matmul_precision": args.matmul_precision,
+                "image_shape": list(image.shape[1:]),
+                "windows": windows,
+                "sw_batch_size": args.sw_batch_size,
+                "overlap": args.overlap,
+            }
+            if args.device == "cuda":
+                base.update(torch_model.cuda_flags())
+            if c.error is not None:
+                row = {
+                    **base,
+                    "name": c.name,
+                    "status": "failed",
+                    "error": c.error,
+                    "failed_stage": c.failed_stage,
+                    "first_call_s": c.first_call_s,
+                }
+                print(f"{c.name:>6}  FAILED at {c.failed_stage}: {c.error[:120]}")
+            else:
+                np.save(run_dir / "outputs" / f"{c.name}.npy", c.run())
+                timed = (
+                    c.summary(num_items=1)
+                    if c.times_ms
+                    else {"name": c.name, "first_call_s": c.first_call_s, "run_times_ms": []}
+                )
+                row = {**base, "status": "ok", **timed}
+                if c.times_ms:
+                    row["windows_per_s"] = windows / (row["median_ms"] / 1000.0)
+                    print(
+                        f"{c.name:>6}  median {row['median_ms'] / 1000:8.2f} s per volume  "
+                        f"first call {c.first_call_s:.1f} s  {row['windows_per_s']:.1f} windows/s"
+                    )
+                else:
+                    print(f"{c.name:>6}  single run {c.first_call_s:.1f} s per volume")
+            f.write(json.dumps(row) + "\n")
+    env = environment.collect({"device_kind": kind})
+    config = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()}
+    config.pop("func", None)
+    meta = {"config": config, "environment": env, "dynamo_counters": torch_model.dynamo_counters()}
+    (run_dir / "run.json").write_text(json.dumps(meta, indent=2))
+    print(f"results in {run_dir}")
+
+
+def _seg_pipeline(image, net, **kw):
+    from .seg import SegPipeline
+
+    return SegPipeline(image, net, **kw)
+
+
+def cmd_seg_compare(args) -> None:
+    from .seg import compare_labels
+
+    reference = np.load(args.reference)
+    rows = []
+    for path in sorted(args.results.rglob("outputs/*.npy")):
+        run = path.parent.parent.name
+        if not run.startswith("seg-") or path.resolve() == args.reference.resolve():
+            continue
+        rows.append({"run": run, "config": path.stem, **compare_labels(np.load(path), reference)})
+    if not rows:
+        sys.exit(f"no Experiment 2 outputs found under {args.results}")
+    with open(args.out, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    for r in rows:
+        print(
+            f"{r['run']:<45} {r['config']:>5}  voxels differing {r['pct_voxels_differing']:.3f}%  "
+            f"Dice mean {r['dice_mean']:.4f} min {r['dice_min']:.4f}  "
+            f"max volume diff {r['max_volume_diff_pct']:.2f}%"
         )
     print(f"wrote {args.out}")
 
@@ -277,6 +416,28 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--results", type=Path, default=Path("results"))
     p.add_argument("--out", type=Path, default=Path("results/numerics.csv"))
     p.set_defaults(func=cmd_compare)
+
+    p = sub.add_parser("seg", help="Experiment 2: time MONAI UNesT whole-brain segmentation")
+    p.add_argument("--scan", default=None, help="NIfTI path (default: nipraxis sample scan)")
+    p.add_argument("--seed", type=int, default=data.SEED)
+    p.add_argument("--device", choices=("tpu", "cuda", "cpu"), required=True)
+    p.add_argument("--mode", choices=("compile", "eager", "defer_fuse"), default="compile")
+    p.add_argument("--compile-dynamic", choices=("auto", "false", "true"), default="false")
+    p.add_argument("--dtypes", choices=DTYPES, nargs="+", default=["fp32"])
+    p.add_argument("--matmul-precision", choices=("default", "high", "highest"), default="default")
+    p.add_argument("--repeats", type=int, default=3)
+    p.add_argument("--warmup", type=int, default=1)
+    p.add_argument("--overlap", type=float, default=0.7, help="bundle default 0.7")
+    p.add_argument("--sw-batch-size", type=int, default=4, help="bundle default 4")
+    p.add_argument("--bundle-root", type=Path, default=Path("data/bundles"))
+    p.add_argument("--out", type=Path, default=Path("results"))
+    p.set_defaults(func=cmd_seg)
+
+    p = sub.add_parser("seg-compare", help="Experiment 2: label-map agreement with a reference")
+    p.add_argument("--reference", type=Path, required=True, help="a seg run's outputs/<dtype>.npy")
+    p.add_argument("--results", type=Path, default=Path("results"))
+    p.add_argument("--out", type=Path, default=Path("results/seg_agreement.csv"))
+    p.set_defaults(func=cmd_seg_compare)
     return parser
 
 

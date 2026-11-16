@@ -16,6 +16,7 @@ dependencies = [
 [project.optional-dependencies]
 jax = ["jax>=0.10", "flax>=0.12.7"]
 torch = ["torch>=2.2"]
+seg = ["monai>=1.4", "huggingface_hub>=0.24"]
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [project.scripts]

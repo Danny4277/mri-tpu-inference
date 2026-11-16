@@ -1,0 +1,175 @@
+"""Experiment 2: a pretrained MONAI whole-brain segmentation model (UNesT) on one T1 volume.
+
+The bundle ``wholeBrainSeg_Large_UNEST_segmentation`` (MONAI model zoo, Apache-2.0) labels 133
+brain structures. We run it as the bundle does: z-score intensity normalisation over non-zero
+voxels, then MONAI ``sliding_window_inference`` with 96^3 windows, overlap 0.7 and 4 windows
+per batch. The timed end point is the (D, H, W) uint8 label map on the host.
+
+Two changes keep a compiled model to one graph, both outside the network:
+
+* every window batch is padded to ``sw_batch_size``, so a short last batch does not trigger a
+  recompile (static shapes);
+* each window batch is copied to its own tensor before the network sees it (TorchTPU's Dynamo
+  guards on storage offset; see Experiment 1).
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn as nn
+
+BUNDLE_NAME = "wholeBrainSeg_Large_UNEST_segmentation"
+BUNDLE_VERSION = "0.2.8"
+NUM_CLASSES = 133
+ROI = (96, 96, 96)
+SW_BATCH_SIZE = 4
+OVERLAP = 0.7
+UNEST_ARGS = dict(
+    in_channels=1,
+    out_channels=NUM_CLASSES,
+    patch_size=4,
+    depths=[2, 2, 8],
+    embed_dim=[128, 256, 512],
+    num_heads=[4, 8, 16],
+)
+
+
+def fetch_bundle(bundle_root: Path = Path("data/bundles")) -> Path:
+    """Download the pinned bundle once; returns its directory."""
+    path = Path(bundle_root) / BUNDLE_NAME
+    if not (path / "models" / "model.pt").exists():
+        from monai.bundle import download
+
+        download(name=BUNDLE_NAME, version=BUNDLE_VERSION, bundle_dir=str(bundle_root))
+    return path
+
+
+def load_unest(bundle_dir: Path) -> nn.Module:
+    """Build UNesT from the bundle's own network code and load its weights (eval mode)."""
+    bundle_dir = str(Path(bundle_dir).resolve())
+    if bundle_dir not in sys.path:
+        sys.path.insert(0, bundle_dir)
+    from scripts.networks.unest_base_patch_4 import UNesT
+
+    net = UNesT(**UNEST_ARGS)
+    state = torch.load(
+        Path(bundle_dir) / "models" / "model.pt", map_location="cpu", weights_only=True
+    )
+    net.load_state_dict(state.get("model", state), strict=True)
+    return net.eval()
+
+
+def load_raw_scan(path: str | Path | None = None) -> np.ndarray:
+    """The pilot T1 scan as float32, without the min-max scaling Experiment 1 uses."""
+    import nibabel as nib
+
+    from .data import fetch_default_scan
+
+    return np.asarray(nib.load(path or fetch_default_scan()).get_fdata(), dtype=np.float32)
+
+
+def preprocess(raw: np.ndarray) -> np.ndarray:
+    """The bundle's NormalizeIntensityd(nonzero=True, channel_wise=True); returns (1, D, H, W)."""
+    from monai.transforms import NormalizeIntensity
+
+    out = NormalizeIntensity(nonzero=True, channel_wise=True)(raw[None])
+    return np.asarray(out, dtype=np.float32)
+
+
+class PaddedPredictor(nn.Module):
+    """Runs ``net`` on window batches always shaped (sw_batch_size, 1, *ROI)."""
+
+    def __init__(self, net: nn.Module, sw_batch_size: int, dtype: torch.dtype):
+        super().__init__()
+        self.net = net
+        self.sw_batch_size = sw_batch_size
+        self.dtype = dtype
+
+    def forward(self, windows: torch.Tensor) -> torch.Tensor:
+        n = windows.shape[0]
+        if n < self.sw_batch_size:
+            pad = windows.new_zeros((self.sw_batch_size - n, *windows.shape[1:]))
+            windows = torch.cat([windows, pad])
+        out = self.net(windows.to(self.dtype).contiguous().clone())
+        return out[:n].float()
+
+
+class SegPipeline:
+    """Sliding-window segmentation of one preprocessed volume on one device."""
+
+    def __init__(
+        self,
+        image: np.ndarray,
+        net: nn.Module,
+        device: str = "cpu",
+        dtype: torch.dtype = torch.float32,
+        compile_backend: str | None = None,
+        compile_dynamic: bool | None = False,
+        sw_batch_size: int = SW_BATCH_SIZE,
+        overlap: float = OVERLAP,
+        roi: tuple[int, int, int] = ROI,
+    ):
+        self.device = torch.device(device)
+        self.image = torch.from_numpy(image[None]).to(self.device)  # (1, 1, D, H, W)
+        net = net.to(self.device, dtype).eval()
+        if compile_backend:
+            # Only the network is compiled; padding and the copy happen before Dynamo sees it.
+            net = torch.compile(net, backend=compile_backend, dynamic=compile_dynamic)
+        self.model = PaddedPredictor(net, sw_batch_size, dtype)
+        self.sw_batch_size = sw_batch_size
+        self.overlap = overlap
+        self.roi = roi
+
+    @torch.inference_mode()
+    def __call__(self) -> np.ndarray:
+        from monai.inferers import sliding_window_inference
+
+        logits = sliding_window_inference(
+            self.image,
+            roi_size=self.roi,
+            sw_batch_size=self.sw_batch_size,
+            predictor=self.model,
+            overlap=self.overlap,
+        )
+        return logits.argmax(dim=1)[0].to(torch.uint8).cpu().numpy()
+
+
+def num_windows(shape: tuple[int, ...], roi=ROI, overlap: float = OVERLAP) -> int:
+    """Number of sliding windows MONAI uses for ``shape`` (for throughput reporting)."""
+    from monai.data.utils import dense_patch_slices, get_valid_patch_size
+    from monai.inferers.utils import _get_scan_interval
+
+    roi = get_valid_patch_size(shape, roi)
+    interval = _get_scan_interval(shape, roi, len(shape), (overlap,) * len(shape))
+    return len(dense_patch_slices(shape, roi, interval))
+
+
+def compare_labels(pred: np.ndarray, ref: np.ndarray, num_classes: int = NUM_CLASSES) -> dict:
+    """Agreement of a label map with the reference: voxels, per-structure Dice and volume."""
+    if pred.shape != ref.shape:
+        raise ValueError(f"shape mismatch {pred.shape} vs {ref.shape}")
+    p = pred.ravel().astype(np.int64)
+    r = ref.ravel().astype(np.int64)
+    joint = np.bincount(r * num_classes + p, minlength=num_classes**2).reshape(num_classes, -1)
+    inter = np.diag(joint).astype(np.float64)
+    ref_vol = joint.sum(1).astype(np.float64)
+    pred_vol = joint.sum(0).astype(np.float64)
+    present = (ref_vol + pred_vol) > 0
+    present[0] = False  # background
+    dice = 2 * inter[present] / (ref_vol[present] + pred_vol[present])
+    with np.errstate(divide="ignore", invalid="ignore"):
+        vol_diff_pct = np.abs(pred_vol - ref_vol)[present] / ref_vol[present] * 100
+    worst = int(np.flatnonzero(present)[np.argmin(dice)]) if dice.size else -1
+    return {
+        "voxels_differing": int((p != r).sum()),
+        "pct_voxels_differing": float((p != r).mean() * 100),
+        "structures": int(present.sum()),
+        "dice_mean": float(dice.mean()) if dice.size else 1.0,
+        "dice_min": float(dice.min()) if dice.size else 1.0,
+        "dice_min_label": worst,
+        "max_volume_diff_pct": float(np.nanmax(vol_diff_pct)) if dice.size else 0.0,
+    }
