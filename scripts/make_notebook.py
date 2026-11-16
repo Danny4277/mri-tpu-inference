@@ -47,25 +47,34 @@ drive.mount("/content/drive")
 
 REPO = "Danny4277/mri-tpu-inference"
 REPO_DIR = "/content/mri-tpu-inference"
-if not os.path.exists(REPO_DIR):
-    token = userdata.get("GITHUB_TOKEN").strip()
-    # Pass the token as an HTTP header through the environment, never in the URL or argv,
-    # so it can't appear in error messages, the saved remote or the process list.
-    basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
-    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_COUNT": "1",
-           "GIT_CONFIG_KEY_0": "http.https://github.com/.extraHeader",
-           "GIT_CONFIG_VALUE_0": f"Authorization: Basic {basic}"}
-    result = subprocess.run(["git", "clone", f"https://github.com/{REPO}.git", REPO_DIR],
-                            env=env, capture_output=True, text=True)
+token = userdata.get("GITHUB_TOKEN").strip()
+# Pass the token as an HTTP header through the environment, never in the URL or argv,
+# so it can't appear in error messages, the saved remote or the process list.
+basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_COUNT": "1",
+       "GIT_CONFIG_KEY_0": "http.https://github.com/.extraHeader",
+       "GIT_CONFIG_VALUE_0": f"Authorization: Basic {basic}"}
+
+
+def git(*args, cwd=None):
+    result = subprocess.run(["git", *args], cwd=cwd, env=env, capture_output=True, text=True)
     if result.returncode != 0:
         msg = result.stderr.replace(token, "***").replace(basic, "***")
         raise RuntimeError(
-            f"git clone failed:\\n{msg}\\nCheck that the GITHUB_TOKEN secret is a fine-grained "
+            f"git {args[0]} failed:\\n{msg}\\nCheck that the GITHUB_TOKEN secret is a fine-grained "
             f"token whose Repository access includes {REPO} with Contents: Read-only, and "
             "that notebook access is switched on for the secret.")
+
+
+# Always run the latest main: clone on a fresh runtime, otherwise update the existing copy
+# (an old copy left over from an earlier session would silently run old code).
+if not os.path.exists(REPO_DIR):
+    git("clone", f"https://github.com/{REPO}.git", REPO_DIR)
     print(f"cloned {REPO}")
 else:
-    print("repo already cloned; run `git pull` manually if you need updates")
+    git("fetch", "origin", "main", cwd=REPO_DIR)
+    git("reset", "--hard", "origin/main", cwd=REPO_DIR)
+    print(f"updated {REPO} to origin/main")
 
 %cd {REPO_DIR}
 # Colab already ships numpy, nibabel, jax and torch; install only this package.

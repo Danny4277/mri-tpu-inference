@@ -23,7 +23,10 @@ import torch
 import torch.nn as nn
 
 BUNDLE_NAME = "wholeBrainSeg_Large_UNEST_segmentation"
-BUNDLE_VERSION = "0.2.8"
+# The copy MONAI downloads from Hugging Face (the model zoo's GitHub lists 0.2.8, but neither
+# download source accepts a version pin), checked by version and weights checksum instead.
+BUNDLE_VERSION = "0.2.7"
+MODEL_SHA256 = "79a52ccd77bc35d05410f39788a1b063af3eb3b809b42241335c18aed27ec422"
 NUM_CLASSES = 133
 ROI = (96, 96, 96)
 SW_BATCH_SIZE = 4
@@ -39,12 +42,24 @@ UNEST_ARGS = dict(
 
 
 def fetch_bundle(bundle_root: Path = Path("data/bundles")) -> Path:
-    """Download the pinned bundle once; returns its directory."""
+    """Download the bundle once and check it is the pinned version; returns its directory."""
+    import hashlib
+    import json
+
     path = Path(bundle_root) / BUNDLE_NAME
-    if not (path / "models" / "model.pt").exists():
+    weights = path / "models" / "model.pt"
+    if not weights.exists():
         from monai.bundle import download
 
-        download(name=BUNDLE_NAME, version=BUNDLE_VERSION, bundle_dir=str(bundle_root))
+        download(name=BUNDLE_NAME, bundle_dir=str(bundle_root))
+    version = json.loads((path / "configs" / "metadata.json").read_text())["version"]
+    digest = hashlib.sha256(weights.read_bytes()).hexdigest()
+    if version != BUNDLE_VERSION or digest != MODEL_SHA256:
+        raise RuntimeError(
+            f"{BUNDLE_NAME}: got version {version}, weights sha256 {digest[:12]}...; expected "
+            f"{BUNDLE_VERSION}, {MODEL_SHA256[:12]}.... Delete {path} to re-download, or update "
+            "the pin in seg.py if the new release should be used."
+        )
     return path
 
 
