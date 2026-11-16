@@ -1,0 +1,59 @@
+# Running Experiment 1 on a Cloud TPU VM
+
+These scripts ran the TPU part of the Colab notebook on a Cloud TPU v6e-1 in
+November 2026. Jobs go through the TPU agent suite's `compute` command
+(`gce_tpu_vm` backend), which copies a script and its inputs to the VM and runs it there.
+
+| File | What it does |
+|---|---|
+| `setup_venv.sh` | Builds `~/tpu_venv` on the VM: Python 3.12, `torch_tpu` (brings its torch), the suite's TPU requirements (JAX, libtpu, ...), `flax>=0.12.7`, `nibabel`. Ends with a matmul on the TPU in PyTorch and JAX. |
+| `tpu_sweep.sh` | The notebook's TPU section: JAX at default and `highest` matmul precision; PyTorch in compile, DeferAndFuse and eager modes; PyTorch compile at `highest`; then the float64 reference and `numerics.csv`. Packs `results/` into `tpu_results.tar.gz`. |
+| `diagnose_layers.py` | Per-stage timing (fp32 vs bf16) and per-layer error against float64 with `highest` precision, eager vs compiled. |
+
+## Cost rules
+
+The VM bills for as long as it exists (v6e on-demand: $2.70 per chip-hour in us-east1
+and us-east5, from https://cloud.google.com/tpu/pricing). Create it only when ready
+to run, and delete it as soon as results are downloaded. The study's cap is $150 of
+credits without explicit approval.
+
+## Steps
+
+The VM is created and deleted by hand (`gcloud`), not by the suite.
+
+```bash
+gcloud compute tpus tpu-vm create mri-bench-v6e --zone=us-east5-b \
+  --accelerator-type=v6e-1 --version=v2-alpha-tpuv6e --project=tpuresearch-513003
+gcloud compute tpus tpu-vm scp scripts/cloud/setup_venv.sh mri-bench-v6e:~/ \
+  --zone=us-east5-b --project=tpuresearch-513003
+gcloud compute tpus tpu-vm ssh mri-bench-v6e --zone=us-east5-b \
+  --project=tpuresearch-513003 --command='bash ~/setup_venv.sh'
+```
+
+The compute profile's `python_interpreter` is `~/tpu_venv/bin/python3`. From the
+workspace that holds `.tpu-agent-suite/` (the `tpu-work` folder), package the commit
+under test and submit the sweep:
+
+```bash
+git -C mri-tpu-inference archive --format=tar.gz -o /tmp/repo.tar.gz HEAD
+RT=~/.tpu-agent-suite/packages/tpu-agent-suite@0.7.0/framework/runtime.py
+python3 $RT compute --package tpu-agent-suite@0.7.0 submit \
+  --recipe mri-tpu-inference/scripts/cloud/tpu_sweep.sh --name mri-tpu-sweep \
+  --input /tmp/repo.tar.gz:repo.tar.gz --output tpu_results.tar.gz \
+  -- "$(git -C mri-tpu-inference rev-parse --short HEAD)"
+python3 $RT compute --package tpu-agent-suite@0.7.0 job wait --job-id <id> --until done --timeout 590
+python3 $RT compute --package tpu-agent-suite@0.7.0 job artifacts --job-id <id>
+```
+
+Then delete the VM:
+
+```bash
+gcloud compute tpus tpu-vm delete mri-bench-v6e --zone=us-east5-b \
+  --project=tpuresearch-513003 --quiet
+```
+
+## Notes
+
+* The repo is private, so the VM never clones it: each job gets a `git archive`
+  tarball, and the commit it was built from is written to `results/commit.txt`.
+* The full sweep took about 25 minutes on a v6e-1, and the VM setup about 10 minutes.
