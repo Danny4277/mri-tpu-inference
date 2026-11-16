@@ -4,7 +4,7 @@
 Python 3.12.16, torch 2.13.0, torch_tpu 0.3.0, jax/jaxlib 0.12.0.1, libtpu 0.0.53,
 flax 0.12.12. 10,000 patches, repeats 10, warm-up 2.
 
-**Superseded for PyTorch.** At this commit PyTorch extracted patches with one
+**Superseded for PyTorch** (see `../cloud-v6e-20261116-83e026b/`). At this commit PyTorch extracted patches with one
 advanced-indexing gather *outside* the model, from a volume stored in the compute
 dtype. On torch_tpu 0.3.0 a bf16 gather of 1,000+ patches took about 0.55 ms per
 patch, so every PyTorch bf16 run at batch size 1,000 and above (3.1-5.5 s) measures
