@@ -144,3 +144,10 @@ def test_seg_cli_end_to_end(tmp_path, monkeypatch):
     assert len(lines) == 3  # header + fp32 + bf16 of the second run
     fp32 = next(line for line in lines if ",fp32," in line)
     assert ",fp32,0,0.0," in fp32  # same network and input: identical label map
+
+
+def test_pipeline_keeps_last_output(image):
+    pipe = SegPipeline(image, TinyNet(), roi=(8, 8, 8), sw_batch_size=4)
+    assert pipe.last_output is None
+    out = pipe()
+    assert pipe.last_output is out
