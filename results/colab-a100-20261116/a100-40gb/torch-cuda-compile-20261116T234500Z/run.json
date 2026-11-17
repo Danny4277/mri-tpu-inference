@@ -1,0 +1,85 @@
+{
+  "config": {
+    "command": "bench",
+    "scan": null,
+    "weights": "weights/brain_cnn_seed0.npz",
+    "num_patches": 10000,
+    "patch_size": 32,
+    "seed": 42,
+    "framework": "torch",
+    "device": "cuda",
+    "mode": "compile",
+    "compile_dynamic": "false",
+    "batch_sizes": [
+      100,
+      250,
+      500,
+      1000,
+      2000,
+      10000
+    ],
+    "dtypes": [
+      "fp32"
+    ],
+    "matmul_precision": "highest",
+    "repeats": 10,
+    "warmup": 2,
+    "out": "/content/drive/MyDrive/mri-tpu-inference/results/cuda"
+  },
+  "environment": {
+    "timestamp_utc": "2026-11-16T23:45:00.465189+00:00",
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 12,
+    "colab": true,
+    "packages": {
+      "numpy": "2.4.6",
+      "jax": "0.11.1",
+      "jaxlib": "0.11.1",
+      "flax": "0.12.12",
+      "torch": "2.14.1+cu130",
+      "torch_tpu": null,
+      "libtpu": null,
+      "nibabel": "5.4.2"
+    },
+    "env_flags": {},
+    "device_kind": "NVIDIA A100-SXM4-40GB"
+  },
+  "peak_memory_bytes_session": 6071153152,
+  "dynamo_counters": {
+    "frames": {
+      "total": 6,
+      "ok": 6
+    },
+    "stats": {
+      "calls_captured": 192,
+      "unique_graphs": 6
+    },
+    "aot_autograd": {
+      "total": 6,
+      "autograd_cache_miss": 6,
+      "autograd_cache_saved": 6,
+      "ok": 6
+    },
+    "inductor": {
+      "fxgraph_cache_miss": 6,
+      "async_compile_cache_miss": 108,
+      "extern_calls": 24,
+      "async_compile_cache_hit": 54,
+      "triton_bundler_save_kernel": 1136,
+      "triton_bundler_save_static_autotuner": 6,
+      "benchmarking.InductorBenchmarker.benchmark": 141,
+      "benchmarking.InductorBenchmarker.benchmark_gpu": 143,
+      "pad_mm_bench": 1
+    },
+    "aten_mm_info": {
+      "aten.addmm_100_64_64": 1,
+      "aten.addmm_250_64_64": 1,
+      "aten.addmm_500_64_64": 1,
+      "aten.addmm_1000_64_64": 1,
+      "aten.addmm_2000_64_64": 1,
+      "aten.addmm_10000_64_64": 1
+    }
+  }
+}
