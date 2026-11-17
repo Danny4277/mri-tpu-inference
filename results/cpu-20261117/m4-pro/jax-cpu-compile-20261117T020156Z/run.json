@@ -1,0 +1,46 @@
+{
+  "config": {
+    "command": "bench",
+    "scan": null,
+    "weights": "weights/brain_cnn_seed0.npz",
+    "num_patches": 10000,
+    "patch_size": 32,
+    "seed": 42,
+    "framework": "jax",
+    "device": "cpu",
+    "mode": "compile",
+    "compile_dynamic": "false",
+    "batch_sizes": [
+      1000,
+      10000
+    ],
+    "dtypes": [
+      "fp32"
+    ],
+    "matmul_precision": "default",
+    "repeats": 5,
+    "warmup": 1,
+    "out": "/private/tmp/claude-501/-Users-danielhernandez-Documents-tpu-work/7d4df721-ad54-491a-961f-b68e2a33c47d/scratchpad/m4cpu"
+  },
+  "environment": {
+    "timestamp_utc": "2026-11-17T02:01:56.668744+00:00",
+    "python": "3.12.8",
+    "platform": "macOS-15.6.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpu_count": 14,
+    "colab": false,
+    "packages": {
+      "numpy": "2.5.4",
+      "jax": "0.12.0.1",
+      "jaxlib": "0.12.0.1",
+      "flax": "0.12.12",
+      "torch": "2.15.0",
+      "torch_tpu": null,
+      "libtpu": null,
+      "nibabel": "5.5.0"
+    },
+    "env_flags": {},
+    "device_kind": "cpu"
+  },
+  "peak_memory_bytes_session": null
+}

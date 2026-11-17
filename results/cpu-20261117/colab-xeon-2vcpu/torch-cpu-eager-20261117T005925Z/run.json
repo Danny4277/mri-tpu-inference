@@ -1,0 +1,47 @@
+{
+  "config": {
+    "command": "bench",
+    "scan": null,
+    "weights": "weights/brain_cnn_seed0.npz",
+    "num_patches": 10000,
+    "patch_size": 32,
+    "seed": 42,
+    "framework": "torch",
+    "device": "cpu",
+    "mode": "eager",
+    "compile_dynamic": "false",
+    "batch_sizes": [
+      1000,
+      10000
+    ],
+    "dtypes": [
+      "fp32"
+    ],
+    "matmul_precision": "default",
+    "repeats": 5,
+    "warmup": 1,
+    "out": "/content/drive/MyDrive/mri-tpu-inference/results/cpu"
+  },
+  "environment": {
+    "timestamp_utc": "2026-11-17T00:59:25.691219+00:00",
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 2,
+    "colab": true,
+    "packages": {
+      "numpy": "2.4.6",
+      "jax": "0.11.1",
+      "jaxlib": "0.11.1",
+      "flax": "0.12.12",
+      "torch": "2.14.1+cpu",
+      "torch_tpu": null,
+      "libtpu": null,
+      "nibabel": "5.4.2"
+    },
+    "env_flags": {},
+    "device_kind": "cpu"
+  },
+  "peak_memory_bytes_session": null,
+  "dynamo_counters": {}
+}
