@@ -292,6 +292,7 @@ def cmd_seg(args) -> None:
                 "experiment": 2,
                 "model": seg.BUNDLE_NAME,
                 "bundle_version": seg.BUNDLE_VERSION,
+                "model_sha256": seg.MODEL_SHA256,
                 "device": args.device,
                 "mode": args.mode,
                 "compile_dynamic": args.compile_dynamic if args.mode == "compile" else None,
@@ -314,7 +315,12 @@ def cmd_seg(args) -> None:
                 }
                 print(f"{c.name:>6}  FAILED at {c.failed_stage}: {c.error[:120]}")
             else:
-                np.save(run_dir / "outputs" / f"{c.name}.npy", c.run())
+                # The last call's label map: a whole volume can take an hour on CPU, so do
+                # not run it again just to save it.
+                labels = getattr(c.run, "last_output", None)
+                if labels is None:
+                    labels = c.run()
+                np.save(run_dir / "outputs" / f"{c.name}.npy", labels)
                 timed = (
                     c.summary(num_items=1)
                     if c.times_ms

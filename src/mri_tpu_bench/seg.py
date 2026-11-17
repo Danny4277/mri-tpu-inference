@@ -138,6 +138,7 @@ class SegPipeline:
         self.sw_batch_size = sw_batch_size
         self.overlap = overlap
         self.roi = roi
+        self.last_output: np.ndarray | None = None  # saved without another full run
 
     @torch.inference_mode()
     def __call__(self) -> np.ndarray:
@@ -150,7 +151,8 @@ class SegPipeline:
             predictor=self.model,
             overlap=self.overlap,
         )
-        return logits.argmax(dim=1)[0].to(torch.uint8).cpu().numpy()
+        self.last_output = logits.argmax(dim=1)[0].to(torch.uint8).cpu().numpy()
+        return self.last_output
 
 
 def num_windows(shape: tuple[int, ...], roi=ROI, overlap: float = OVERLAP) -> int:
