@@ -1,0 +1,51 @@
+{
+  "config": {
+    "command": "bench",
+    "scan": null,
+    "weights": "weights/brain_cnn_seed0.npz",
+    "num_patches": 10000,
+    "patch_size": 32,
+    "seed": 42,
+    "framework": "jax",
+    "device": "cuda",
+    "mode": "compile",
+    "compile_dynamic": "false",
+    "batch_sizes": [
+      100,
+      250,
+      500,
+      1000,
+      2000,
+      10000
+    ],
+    "dtypes": [
+      "fp32",
+      "bf16"
+    ],
+    "matmul_precision": "default",
+    "repeats": 10,
+    "warmup": 2,
+    "out": "/content/drive/MyDrive/mri-tpu-inference/results/cuda"
+  },
+  "environment": {
+    "timestamp_utc": "2026-11-16T19:07:32.872050+00:00",
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 12,
+    "colab": true,
+    "packages": {
+      "numpy": "2.4.6",
+      "jax": "0.11.1",
+      "jaxlib": "0.11.1",
+      "flax": "0.12.12",
+      "torch": "2.14.1+cu130",
+      "torch_tpu": null,
+      "libtpu": null,
+      "nibabel": "5.4.2"
+    },
+    "env_flags": {},
+    "device_kind": "NVIDIA A100-SXM4-80GB"
+  },
+  "peak_memory_bytes_session": 18138139136
+}
