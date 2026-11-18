@@ -41,6 +41,8 @@ The CPU run's summary was written as bundle "0.2.8" by the code at 38bd556; it i
 A100 medians are over 3 rounds (95% CIs within +/-0.002 s); TPU runs are single timed rounds.
 Worst structure: on the A100 at TF32 and bf16, label 4 Left-Accumbens-Area (1,466 voxels in
 the reference); on the TPU at default precision and bf16, label 6 Left-Amygdala.
+The largest volume change is not always in the lowest-Dice structure: on the TPU default it
+is label 78, left medial postcentral gyrus (431 voxels).
 `seg_agreement.csv` has the full rows.
 
 ## TorchTPU `torch.compile` crash
@@ -63,8 +65,10 @@ and DeferAndFuse ran the same model correctly. Not isolated to a single layer (t
   differ; TPU: worst Dice 0.9999).
 * **Default "fp32" differs by platform, and it matters for segmentation.** The A100's default
   (TF32 convolutions) changes 0.02% of voxels; the TPU's default (one bf16 pass) changes 0.22%,
-  about 12x more, with a 1.9-2.1% volume change in the left amygdala. The TPU default sits
-  between the A100's TF32 and bf16; bf16 on either platform changes 0.35-0.51%.
+  about 12x more. Its lowest-Dice structure is the left amygdala (0.983; volume 0.8-1.3% off),
+  and the largest volume change, 1.9-2.1%, is in a small structure (left medial postcentral
+  gyrus, 431 voxels). The TPU default sits between the A100's TF32 and bf16; bf16 on either
+  platform changes 0.35-0.51% (A100 bf16: left accumbens, Dice 0.967, volume 2.1% off).
 * **Mean Dice hides this**: 0.9945 on the TPU default, while the worst structure is 0.983.
 * **TorchTPU 0.3.0 could not compile the unmodified MONAI UNesT model**, so the TPU ran in
   eager modes: 10.7 s (DeferAndFuse, after a 407 s first call) or 14.0 s per volume, against
