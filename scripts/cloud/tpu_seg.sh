@@ -15,4 +15,8 @@ step seg --device tpu --mode compile --dtypes fp32 bf16 --repeats 3 --warmup 1 -
 step seg --device tpu --mode compile --dtypes fp32 --matmul-precision highest --repeats 3 --warmup 1 --out "$OUT"
 step seg --device tpu --mode defer_fuse --dtypes fp32 --repeats 1 --warmup 0 --out "$OUT"
 step seg --device tpu --mode eager --dtypes fp32 --repeats 1 --warmup 0 --out "$OUT"
+# torch.compile crashed in the XLA TPU compiler on 2026-11-18 (libtpu 0.0.53.1), so full
+# precision and bf16 also run eagerly.
+step seg --device tpu --mode eager --dtypes fp32 --matmul-precision highest --repeats 1 --warmup 0 --out "$OUT"
+step seg --device tpu --mode eager --dtypes bf16 --repeats 1 --warmup 0 --out "$OUT"
 cd .. && tar -czf seg_results.tar.gz results && echo "packed $(du -h seg_results.tar.gz | cut -f1)"
