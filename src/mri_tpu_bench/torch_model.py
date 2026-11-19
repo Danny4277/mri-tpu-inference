@@ -21,9 +21,8 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-from .weights import flat_to_torch_state_dict
+from .weights import FILTERS, filters_from_weights, flat_to_torch_state_dict
 
-FILTERS = (16, 32, 64)
 KERNEL = 3
 STRIDE = 2
 LN_EPS = 1e-6
@@ -39,14 +38,14 @@ def same_padding(size: int, kernel: int = KERNEL, stride: int = STRIDE) -> tuple
 class TorchBrainPatchCNN3D(nn.Module):
     """Batched model: input (B, P, P, P) -> output (B, features_dim)."""
 
-    def __init__(self, features_dim: int = 64):
+    def __init__(self, features_dim: int = 64, filters: tuple[int, ...] = FILTERS):
         super().__init__()
-        chans = (1, *FILTERS)
+        chans = (1, *filters)
         self.convs = nn.ModuleList(
-            nn.Conv3d(chans[i], chans[i + 1], KERNEL, stride=STRIDE) for i in range(len(FILTERS))
+            nn.Conv3d(chans[i], chans[i + 1], KERNEL, stride=STRIDE) for i in range(len(filters))
         )
-        self.norms = nn.ModuleList(nn.LayerNorm(c, eps=LN_EPS) for c in FILTERS)
-        self.dense = nn.Linear(FILTERS[-1], features_dim)
+        self.norms = nn.ModuleList(nn.LayerNorm(c, eps=LN_EPS) for c in filters)
+        self.dense = nn.Linear(filters[-1], features_dim)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = x.unsqueeze(1)  # (B, 1, D, H, W)
@@ -61,7 +60,7 @@ class TorchBrainPatchCNN3D(nn.Module):
 
 
 def build_model(flat_weights: dict[str, np.ndarray], device="cpu", dtype=torch.float32):
-    model = TorchBrainPatchCNN3D()
+    model = TorchBrainPatchCNN3D(filters=filters_from_weights(flat_weights))
     state = flat_to_torch_state_dict(flat_weights)
     sd = {k: torch.from_numpy(np.array(v)) for k, v in state.items()}
     model.load_state_dict(sd)

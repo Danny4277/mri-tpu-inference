@@ -3,12 +3,15 @@
 Weights are stored as a flat ``.npz`` in Flax layout so the JAX and PyTorch
 models load *identical* parameters without either framework importing the other.
 
+The channel counts are not fixed: a width-``k`` model (``export-weights --width k``) has
+``k`` times the channels of every conv layer, and both models read them from the file.
+
 Keys (Flax layout):
     conv{i}.kernel  (3, 3, 3, C_in, C_out)
     conv{i}.bias    (C_out,)
     ln{i}.scale     (C_out,)
     ln{i}.bias      (C_out,)
-    dense.kernel    (64, features_dim)
+    dense.kernel    (C_last, features_dim)
     dense.bias      (features_dim,)
 """
 
@@ -19,6 +22,12 @@ from pathlib import Path
 import numpy as np
 
 NUM_CONV = 3
+FILTERS = (16, 32, 64)  # conv channels of the original (width-1) model
+
+
+def filters_from_weights(flat: dict[str, np.ndarray]) -> tuple[int, ...]:
+    """Output channels of each conv layer, read from the weights (sets the model width)."""
+    return tuple(int(flat[f"conv{i}.kernel"].shape[-1]) for i in range(NUM_CONV))
 
 
 def flax_params_to_flat(params) -> dict[str, np.ndarray]:

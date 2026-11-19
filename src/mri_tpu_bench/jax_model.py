@@ -7,9 +7,7 @@ import jax.numpy as jnp
 import numpy as np
 from flax import linen as nn
 
-from .weights import flat_to_flax_params, flax_params_to_flat
-
-FILTERS = (16, 32, 64)
+from .weights import FILTERS, filters_from_weights, flat_to_flax_params, flax_params_to_flat
 
 
 class BrainPatchCNN3D(nn.Module):
@@ -19,10 +17,11 @@ class BrainPatchCNN3D(nn.Module):
     """
 
     features_dim: int = 64
+    filters: tuple[int, ...] = FILTERS
 
     @nn.compact
     def __call__(self, x):
-        for filters in FILTERS:
+        for filters in self.filters:
             x = nn.Conv(features=filters, kernel_size=(3, 3, 3), strides=(2, 2, 2))(x)
             x = nn.LayerNorm()(x)
             x = nn.gelu(x)
@@ -30,9 +29,12 @@ class BrainPatchCNN3D(nn.Module):
         return nn.Dense(features=self.features_dim)(x)
 
 
-def init_flat_weights(seed: int = 0, patch_size: int = 32) -> dict[str, np.ndarray]:
-    """Initialise weights exactly as the notebook did (``jax.random.key(0)``)."""
-    model = BrainPatchCNN3D()
+def init_flat_weights(seed: int = 0, patch_size: int = 32, width: int = 1) -> dict[str, np.ndarray]:
+    """Initialise weights exactly as the notebook did (``jax.random.key(0)``).
+
+    ``width`` multiplies every conv layer's channels (1 = the original 16/32/64 model).
+    """
+    model = BrainPatchCNN3D(filters=tuple(f * width for f in FILTERS))
     params = model.init(jax.random.key(seed), jnp.zeros((patch_size, patch_size, patch_size, 1)))
     return flax_params_to_flat(params)
 
@@ -50,7 +52,7 @@ def make_pipeline(
     an integer uses ``lax.map(..., batch_size=...)`` (chunked execution).
     ``dtype`` sets the precision of weights, input and compute (e.g. ``jnp.bfloat16``).
     """
-    model = BrainPatchCNN3D()
+    model = BrainPatchCNN3D(filters=filters_from_weights(flat_weights))
     params = jax.tree_util.tree_map(
         lambda a: jnp.asarray(a, dtype=dtype), flat_to_flax_params(flat_weights)
     )
