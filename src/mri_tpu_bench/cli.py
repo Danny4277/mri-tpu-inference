@@ -27,7 +27,7 @@ import numpy as np
 from . import data, environment
 from .numerics import compare_outputs
 from .timing import Candidate, is_out_of_memory, run_interleaved
-from .weights import load_weights, save_weights
+from .weights import FILTERS, filters_from_weights, load_weights, save_weights
 
 DEFAULT_WEIGHTS = Path("weights/brain_cnn_seed0.npz")
 DTYPES = ("fp32", "bf16")
@@ -52,7 +52,7 @@ def cmd_export_weights(args) -> None:
     from .jax_model import init_flat_weights
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    save_weights(args.out, init_flat_weights(seed=args.init_seed))
+    save_weights(args.out, init_flat_weights(seed=args.init_seed, width=args.width))
     print(f"wrote {args.out}")
 
 
@@ -142,9 +142,26 @@ def _torch_candidates(args, volume, coords, weights):
     return cands, peak, kind, torch_model.release_memory, torch_model.dynamo_counters
 
 
+def _profile_jax(cands, profile_dir: Path) -> None:
+    """One extra call per working configuration under the JAX profiler (XProf trace)."""
+    import jax
+
+    for c in cands:
+        if c.error is not None:
+            continue
+        out = profile_dir / c.name
+        out.mkdir(parents=True, exist_ok=True)
+        with jax.profiler.trace(str(out)):
+            c.run()  # returns a host array, so the trace covers the whole call
+        print(f"{c.name:>14}  profile in {out}")
+
+
 def cmd_bench(args) -> None:
     volume, coords = _load_inputs(args)
     weights = load_weights(args.weights)
+    if args.profile_dir is not None and args.framework != "jax":
+        sys.exit("--profile-dir is supported for --framework jax only")
+    filters = filters_from_weights(weights)
     build = _jax_candidates if args.framework == "jax" else _torch_candidates
     cands, peak_mem, device_kind, release, counters = build(args, volume, coords, weights)
 
@@ -156,7 +173,8 @@ def cmd_bench(args) -> None:
     mode = args.mode
     if args.framework == "torch" and mode == "compile" and args.compile_dynamic != "false":
         mode = f"compile_dynamic-{args.compile_dynamic}"
-    run_dir = args.out / f"{args.framework}-{args.device}-{mode}-{stamp}"
+    width = "" if filters == FILTERS else f"-w{filters[0] // FILTERS[0]}"
+    run_dir = args.out / f"{args.framework}-{args.device}-{mode}{width}-{stamp}"
     (run_dir / "outputs").mkdir(parents=True, exist_ok=True)
     env = environment.collect({"device_kind": device_kind})
     config = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()}
@@ -169,6 +187,7 @@ def cmd_bench(args) -> None:
                 "device": args.device,
                 "mode": args.mode,
                 "matmul_precision": args.matmul_precision,
+                "filters": list(filters),
             }
             if args.framework == "torch":
                 base["compile_dynamic"] = args.compile_dynamic if args.mode == "compile" else None
@@ -204,6 +223,8 @@ def cmd_bench(args) -> None:
                 f"first call {row['first_call_s']:.2f} s  "
                 f"{row['throughput_per_s']:,.0f} patches/s"
             )
+    if args.profile_dir is not None:
+        _profile_jax(cands, args.profile_dir)
     meta = {"config": config, "environment": env, "peak_memory_bytes_session": peak_mem()}
     if counters is not None:
         meta["dynamo_counters"] = counters()
@@ -385,6 +406,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("export-weights", help="create the shared weights file (JAX)")
     p.add_argument("--out", type=Path, default=DEFAULT_WEIGHTS)
     p.add_argument("--init-seed", type=int, default=0)
+    p.add_argument(
+        "--width", type=int, default=1, help="multiply every conv layer's channels (1 = 16/32/64)"
+    )
     p.set_defaults(func=cmd_export_weights)
 
     p = sub.add_parser("reference", help="float64 CPU reference outputs (PyTorch)")
@@ -415,6 +439,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--repeats", type=int, default=10)
     p.add_argument("--warmup", type=int, default=2)
     p.add_argument("--out", type=Path, default=Path("results"))
+    p.add_argument(
+        "--profile-dir",
+        type=Path,
+        default=None,
+        help="jax only: after timing, capture an XProf trace of one call per configuration "
+        "into <dir>/<config> (not part of the timed rounds)",
+    )
     p.set_defaults(func=cmd_bench)
 
     p = sub.add_parser("compare", help="compare saved outputs with a reference")

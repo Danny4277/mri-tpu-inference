@@ -16,6 +16,7 @@ from mri_tpu_bench.torch_model import (  # noqa: E402
     same_padding,
 )
 from mri_tpu_bench.weights import (  # noqa: E402
+    filters_from_weights,
     flat_to_flax_params,
     flax_params_to_flat,
     load_weights,
@@ -170,3 +171,29 @@ def test_configure_cuda_highest_turns_off_conv_tf32():
         assert flags["cudnn_tf32"] is False and flags["cudnn_benchmark"] is True
     finally:
         torch.backends.cudnn.benchmark, torch.backends.cudnn.allow_tf32 = saved
+
+
+@pytest.mark.parametrize("width", [2, 4])
+def test_wider_model_matches_across_frameworks(small_volume, small_coords, width):
+    wide = init_flat_weights(seed=0, width=width)
+    assert filters_from_weights(wide) == (16 * width, 32 * width, 64 * width)
+    jax_out = np.asarray(make_pipeline(small_volume, wide)(small_coords))
+    torch_out = TorchPipeline(small_volume, small_coords, wide)()
+    assert jax_out.shape == torch_out.shape == (len(small_coords), 64)
+    np.testing.assert_allclose(torch_out, jax_out, rtol=1e-4, atol=1e-5)
+
+
+def test_width_one_is_the_original_model(weights):
+    same = init_flat_weights(seed=0, width=1)
+    for k in weights:
+        np.testing.assert_array_equal(same[k], weights[k])
+
+
+def test_profile_dir_writes_trace(tmp_path, small_volume, small_coords, weights):
+    from mri_tpu_bench.cli import _profile_jax
+    from mri_tpu_bench.timing import Candidate
+
+    fn = make_pipeline(small_volume, weights)
+    cand = Candidate("bs-all-fp32", lambda: np.asarray(fn(small_coords)))
+    _profile_jax([cand], tmp_path)
+    assert any((tmp_path / "bs-all-fp32").rglob("*.xplane.pb"))
