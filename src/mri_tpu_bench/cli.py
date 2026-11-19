@@ -98,6 +98,7 @@ def _jax_candidates(args, volume, coords, weights):
             args.patch_size,
             batch_size=None if bs >= len(coords) else bs,
             dtype={"fp32": jnp.float32, "bf16": jnp.bfloat16}[dt],
+            gather=args.gather,
         )
         # np.asarray copies to host: same end point as the PyTorch runs.
         cands.append(Candidate(f"bs{bs}-{dt}", lambda fn=fn: np.asarray(fn(dev_coords))))
@@ -161,6 +162,8 @@ def cmd_bench(args) -> None:
     weights = load_weights(args.weights)
     if args.profile_dir is not None and args.framework != "jax":
         sys.exit("--profile-dir is supported for --framework jax only")
+    if args.gather != "slice" and args.framework != "jax":
+        sys.exit("--gather is a jax option (PyTorch always gathers each batch by indexing)")
     filters = filters_from_weights(weights)
     build = _jax_candidates if args.framework == "jax" else _torch_candidates
     cands, peak_mem, device_kind, release, counters = build(args, volume, coords, weights)
@@ -174,7 +177,8 @@ def cmd_bench(args) -> None:
     if args.framework == "torch" and mode == "compile" and args.compile_dynamic != "false":
         mode = f"compile_dynamic-{args.compile_dynamic}"
     width = "" if filters == FILTERS else f"-w{filters[0] // FILTERS[0]}"
-    run_dir = args.out / f"{args.framework}-{args.device}-{mode}{width}-{stamp}"
+    gather = "" if args.gather == "slice" else f"-gather_{args.gather}"
+    run_dir = args.out / f"{args.framework}-{args.device}-{mode}{width}{gather}-{stamp}"
     (run_dir / "outputs").mkdir(parents=True, exist_ok=True)
     env = environment.collect({"device_kind": device_kind})
     config = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()}
@@ -189,6 +193,8 @@ def cmd_bench(args) -> None:
                 "matmul_precision": args.matmul_precision,
                 "filters": list(filters),
             }
+            if args.framework == "jax":
+                base["gather"] = args.gather
             if args.framework == "torch":
                 base["compile_dynamic"] = args.compile_dynamic if args.mode == "compile" else None
                 if args.device == "cuda":
@@ -439,6 +445,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--repeats", type=int, default=10)
     p.add_argument("--warmup", type=int, default=2)
     p.add_argument("--out", type=Path, default=Path("results"))
+    p.add_argument(
+        "--gather",
+        choices=("slice", "index", "rows", "planes", "block"),
+        default="slice",
+        help="jax only: patch extraction. slice = dynamic_slice per patch (the original; a serial "
+        "loop on TPU); the others = one lax.gather per batch reading single voxels (index, as in "
+        "PyTorch), 32-voxel rows, 32x32 planes or whole 32^3 blocks",
+    )
     p.add_argument(
         "--profile-dir",
         type=Path,
