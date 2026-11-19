@@ -231,6 +231,30 @@ SEG = "/content/drive/MyDrive/mri-tpu-inference/seg_results"
 from google.colab import files; files.download("/content/exp2_gpu.zip")
 """)
 
+md("""
+## 8. Experiment 1b: model-width sweep (GPU runtime)
+
+The same patch CNN at 1x, 2x, 4x and 8x the channels (74k to 4.5M parameters), matching
+`scripts/cloud/tpu_width_sweep.sh` on the TPU: default fp32 (TF32 convolutions) and bf16 for
+JAX and compiled PyTorch, and true fp32 (`highest`, TF32 off) for JAX. It asks whether the
+TPU catches up with the A100 once the model is large enough to fill it. About 15-25 minutes
+on an A100; a width that runs out of memory at 10,000 patches is logged and skipped.
+""")
+code("""
+assert RUNTIME == "gpu"
+WIDTH = "/content/drive/MyDrive/mri-tpu-inference/width_results"
+BS = "--batch-sizes 250 1000 2000 10000 --repeats 10"
+!nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
+for w in [1, 2, 4, 8]:
+    W = f"weights/width{w}.npz"
+    !python -m mri_tpu_bench export-weights --width {w} --out {W}
+    !python -m mri_tpu_bench bench --framework jax --device cuda --weights {W} {BS} --dtypes fp32 bf16 --out {WIDTH}
+    !python -m mri_tpu_bench bench --framework jax --device cuda --weights {W} {BS} --dtypes fp32 --matmul-precision highest --out {WIDTH}
+    !python -m mri_tpu_bench bench --framework torch --device cuda --mode compile --weights {W} {BS} --dtypes fp32 bf16 --out {WIDTH}
+!cd {WIDTH} && zip -qr /content/exp1b_gpu.zip . && echo zipped
+from google.colab import files; files.download("/content/exp1b_gpu.zip")
+""")
+
 nb = {
     "cells": cells,
     "metadata": {
