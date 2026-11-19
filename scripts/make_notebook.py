@@ -255,6 +255,31 @@ for w in [1, 2, 4, 8]:
 from google.colab import files; files.download("/content/exp1b_gpu.zip")
 """)
 
+md("""
+## 9. Experiment 1b, tuned tier: patch extraction (GPU runtime)
+
+The JAX runs of section 8 with each patch-extraction method (`--gather`): `slice` (the original
+per-patch `dynamic_slice`) and one `lax.gather` per batch reading single voxels (`index`),
+32-voxel rows, 32x32 planes or whole 32^3 blocks. Matches `scripts/cloud/tpu_gather_sweep.sh`
+on the TPU. About 30-45 minutes on an A100.
+""")
+code("""
+assert RUNTIME == "gpu"
+GATHER = "/content/drive/MyDrive/mri-tpu-inference/gather_results"
+BS = "--batch-sizes 250 1000 2000 10000 --repeats 10"
+!nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
+for w in [1, 2, 4, 8]:
+    !python -m mri_tpu_bench export-weights --width {w} --out weights/width{w}.npz
+for w in [1, 2, 4, 8]:
+    for g in ["slice", "index", "rows", "planes", "block"]:
+        !python -m mri_tpu_bench bench --framework jax --device cuda --weights weights/width{w}.npz --gather {g} {BS} --dtypes fp32 bf16 --out {GATHER}
+for w in [1, 8]:
+    for g in ["slice", "index", "rows", "planes", "block"]:
+        !python -m mri_tpu_bench bench --framework jax --device cuda --weights weights/width{w}.npz --gather {g} {BS} --dtypes fp32 --matmul-precision highest --out {GATHER}
+!cd {GATHER} && zip -qr /content/exp1b_gather_gpu.zip . && echo zipped
+from google.colab import files; files.download("/content/exp1b_gather_gpu.zip")
+""")
+
 nb = {
     "cells": cells,
     "metadata": {

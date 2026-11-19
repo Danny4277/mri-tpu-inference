@@ -197,3 +197,34 @@ def test_profile_dir_writes_trace(tmp_path, small_volume, small_coords, weights)
     cand = Candidate("bs-all-fp32", lambda: np.asarray(fn(small_coords)))
     _profile_jax([cand], tmp_path)
     assert any((tmp_path / "bs-all-fp32").rglob("*.xplane.pb"))
+
+
+@pytest.mark.parametrize("gather", ["index", "rows", "planes", "block"])
+@pytest.mark.parametrize("batch_size", [None, 8])
+@pytest.mark.parametrize("dtype", ["float32", "bfloat16"])
+def test_batched_gather_matches_slice(
+    small_volume, small_coords, weights, gather, batch_size, dtype
+):
+    dt = getattr(jax.numpy, dtype)
+    kw = dict(batch_size=batch_size, dtype=dt)
+    ref = np.asarray(make_pipeline(small_volume, weights, **kw)(small_coords))
+    got = np.asarray(make_pipeline(small_volume, weights, gather=gather, **kw)(small_coords))
+    assert got.shape == ref.shape == (len(small_coords), 64)
+    tol = 1e-6 if dtype == "float32" else 1e-2
+    np.testing.assert_allclose(got, ref, rtol=tol, atol=tol)
+
+
+@pytest.mark.parametrize("gather", ["index", "rows", "planes", "block"])
+def test_batched_gather_patches_are_bit_identical(small_volume, small_coords, gather):
+    import jax.numpy as jnp
+
+    from mri_tpu_bench.jax_model import gather_patches
+
+    got = gather_patches(jnp.asarray(small_volume), jnp.asarray(small_coords), 32, gather)
+    np.testing.assert_array_equal(np.asarray(got), extract_patches(small_volume, small_coords))
+
+
+def test_index_gather_rejects_uneven_batches(small_volume, small_coords, weights):
+    fn = make_pipeline(small_volume, weights, batch_size=7, gather="index")
+    with pytest.raises(ValueError, match="must divide"):
+        fn(small_coords)
