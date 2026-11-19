@@ -1,7 +1,7 @@
 # Experiment 1b: model-width sweep, A100 40GB on Colab (2026-11-19)
 
 Notebook section 8 at `main` e90a44e (NVIDIA A100-SXM4-40GB, Colab, Python 3.13; package versions
-in each `run.json`). Same sweep as `results/cloud-v6e-20261119-width-e90a44e/`: widths 1/2/4/8,
+in each `run.json`: jax 0.11.1, torch 2.14.1+cu130; the TPU used jax 0.12.1, torch 2.13.0). Same sweep as `results/cloud-v6e-20261119-width-e90a44e/`: widths 1/2/4/8,
 batch sizes 250-10,000, static shapes, 2 warm-up calls, 10 timed rounds.
 
 ## TPU v6e-1 vs A100, best batch size per platform (median ms per 10,000 patches)
