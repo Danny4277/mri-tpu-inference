@@ -1,0 +1,51 @@
+{
+  "config": {
+    "command": "bench",
+    "scan": null,
+    "weights": "weights/width2.npz",
+    "num_patches": 10000,
+    "patch_size": 32,
+    "seed": 42,
+    "framework": "jax",
+    "device": "tpu",
+    "mode": "compile",
+    "compile_dynamic": "false",
+    "batch_sizes": [
+      250,
+      1000,
+      2000,
+      10000
+    ],
+    "dtypes": [
+      "fp32",
+      "bf16"
+    ],
+    "matmul_precision": "default",
+    "repeats": 10,
+    "warmup": 2,
+    "out": "/tmp/tpu_agent_suite_jobs/job-20261120004120-60b6f8/results/gather",
+    "gather": "block",
+    "profile_dir": null
+  },
+  "environment": {
+    "timestamp_utc": "2026-11-20T00:54:46.061804+00:00",
+    "python": "3.12.16",
+    "platform": "Linux-6.8.0-1015-gcp-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "cpu_count": 44,
+    "colab": false,
+    "packages": {
+      "numpy": "2.5.5",
+      "jax": "0.12.1",
+      "jaxlib": "0.12.1",
+      "flax": "0.12.12",
+      "torch": "2.13.0",
+      "torch_tpu": "0.3.0",
+      "libtpu": "0.0.53.1",
+      "nibabel": "5.5.0"
+    },
+    "env_flags": {},
+    "device_kind": "TPU v6 lite"
+  },
+  "peak_memory_bytes_session": 276882944
+}

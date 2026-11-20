@@ -8,7 +8,7 @@
 # memory) is logged and the next runs.
 # index and rows are left out by default: on the v6e-1 (2026-11-19, jax 0.12.1) index took
 # 3-9 s per call at most batch sizes (slice: ~50 ms) and rows had not finished its first
-# configuration after 51 minutes. Pass GATHERS="${GATHERS:-slice planes block}" to run them.
+# configuration after 51 minutes. Pass GATHERS="slice index rows planes block" to run them.
 # Usage (on the VM, next to repo.tar.gz from `git archive`): tpu_gather_sweep.sh <commit>
 set -uo pipefail
 PY="$TPU_AGENT_SUITE_PYTHON"
