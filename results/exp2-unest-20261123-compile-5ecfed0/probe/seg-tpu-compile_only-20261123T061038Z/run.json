@@ -1,0 +1,62 @@
+{
+  "config": {
+    "command": "seg",
+    "scan": null,
+    "seed": 42,
+    "device": "tpu",
+    "mode": "compile",
+    "compile_dynamic": "false",
+    "dtypes": [
+      "fp32"
+    ],
+    "matmul_precision": "default",
+    "repeats": 1,
+    "warmup": 0,
+    "overlap": 0.7,
+    "sw_batch_size": 4,
+    "compile_only": [
+      "decoder5"
+    ],
+    "compile_skip": [],
+    "bundle_root": "data/bundles",
+    "out": "/tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe"
+  },
+  "environment": {
+    "timestamp_utc": "2026-11-23T06:10:38.140350+00:00",
+    "python": "3.12.16",
+    "platform": "Linux-6.8.0-1015-gcp-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "cpu_count": 44,
+    "colab": false,
+    "packages": {
+      "numpy": "2.5.5",
+      "jax": "0.12.1",
+      "jaxlib": "0.12.1",
+      "flax": "0.12.12",
+      "torch": "2.13.0",
+      "torch_tpu": "0.3.0",
+      "libtpu": "0.0.53.1",
+      "nibabel": "5.5.0"
+    },
+    "env_flags": {
+      "TORCH_TPU_INTERNAL_TOPMOST_PID": "27048"
+    },
+    "device_kind": "tpu"
+  },
+  "dynamo_counters": {
+    "frames": {
+      "total": 1,
+      "ok": 1
+    },
+    "stats": {
+      "calls_captured": 11,
+      "unique_graphs": 1
+    },
+    "aot_autograd": {
+      "total": 1,
+      "autograd_cache_miss": 1,
+      "autograd_cache_saved": 1,
+      "ok": 1
+    }
+  }
+}
