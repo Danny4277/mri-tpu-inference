@@ -95,6 +95,61 @@ def preprocess(raw: np.ndarray) -> np.ndarray:
     return np.asarray(out, dtype=np.float32)
 
 
+def compile_regions(
+    net: nn.Module,
+    compile_fn,
+    only: list[str] | tuple[str, ...] = (),
+    skip: list[str] | tuple[str, ...] = (),
+) -> list[str]:
+    """Compile parts of ``net`` in place instead of the whole network; returns the compiled paths.
+
+    ``only``: compile exactly these submodules (dotted paths such as ``"decoder5"`` or
+    ``"decoder5.conv_block"``); everything else runs eagerly. ``skip``: compile every top-level
+    child except these; a dotted path descends into its parent, so ``skip=["decoder5.transp_conv"]``
+    compiles decoder5's other children and every other block. Used to find and route around a
+    layer that crashes the TPU compiler. Glue code in each parent's ``forward`` stays eager.
+    """
+    if bool(only) == bool(skip):
+        raise ValueError("give exactly one of only= or skip=")
+    names = dict(net.named_modules())
+    for path in (*only, *skip):
+        if path not in names or path == "":
+            raise ValueError(
+                f"no submodule {path!r}; top-level: {[n for n, _ in net.named_children()]}"
+            )
+
+    compiled: list[str] = []
+
+    def replace(path: str) -> None:
+        module = names[path]
+        if isinstance(module, (nn.ModuleList, nn.ModuleDict)):
+            # A container is iterated or indexed by its parent, never called: compile its items.
+            for name, _ in list(module.named_children()):
+                replace(f"{path}.{name}")
+            return
+        parent, _, leaf = path.rpartition(".")
+        setattr(names[parent] if parent else net, leaf, compile_fn(module))
+        compiled.append(path)
+
+    if only:
+        for path in only:
+            replace(path)
+        return compiled
+
+    def walk(module: nn.Module, prefix: str) -> None:
+        for name, _child in list(module.named_children()):
+            path = f"{prefix}{name}"
+            if path in skip:
+                continue
+            if any(s.startswith(path + ".") for s in skip):
+                walk(names[path], path + ".")
+            else:
+                replace(path)
+
+    walk(net, "")
+    return compiled
+
+
 class PaddedPredictor(nn.Module):
     """Runs ``net`` on window batches always shaped (sw_batch_size, 1, *ROI)."""
 
@@ -127,11 +182,21 @@ class SegPipeline:
         sw_batch_size: int = SW_BATCH_SIZE,
         overlap: float = OVERLAP,
         roi: tuple[int, int, int] = ROI,
+        compile_only: list[str] | tuple[str, ...] = (),
+        compile_skip: list[str] | tuple[str, ...] = (),
     ):
         self.device = torch.device(device)
         self.image = torch.from_numpy(image[None]).to(self.device)  # (1, 1, D, H, W)
         net = net.to(self.device, dtype).eval()
-        if compile_backend:
+        self.compiled_regions: list[str] | None = None  # None: whole network or eager
+        if compile_backend and (compile_only or compile_skip):
+            self.compiled_regions = compile_regions(
+                net,
+                lambda m: torch.compile(m, backend=compile_backend, dynamic=compile_dynamic),
+                only=compile_only,
+                skip=compile_skip,
+            )
+        elif compile_backend:
             # Only the network is compiled; padding and the copy happen before Dynamo sees it.
             net = torch.compile(net, backend=compile_backend, dynamic=compile_dynamic)
         self.model = PaddedPredictor(net, sw_batch_size, dtype)

@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import pytest
 
@@ -151,3 +153,181 @@ def test_pipeline_keeps_last_output(image):
     assert pipe.last_output is None
     out = pipe()
     assert pipe.last_output is out
+
+
+class TwoBlockNet(torch.nn.Module):
+    """Stand-in with nested blocks, like UNesT's encoders and decoders."""
+
+    def __init__(self):
+        super().__init__()
+        torch.manual_seed(0)
+        self.enc = torch.nn.Sequential(torch.nn.Conv3d(1, 4, 3, padding=1), torch.nn.ReLU())
+        self.dec = torch.nn.ModuleDict(
+            {"up": torch.nn.Conv3d(4, 4, 1), "out": torch.nn.Conv3d(4, 5, 1)}
+        )
+
+    def forward(self, x):
+        return self.dec["out"](self.dec["up"](self.enc(x)))
+
+
+class Marked(torch.nn.Module):
+    def __init__(self, inner):
+        super().__init__()
+        self.inner = inner
+
+    def forward(self, x):
+        return self.inner(x)
+
+
+def _marked_paths(net):
+    return sorted(n for n, m in net.named_modules() if isinstance(m, Marked))
+
+
+def test_compile_regions_skip_descends_into_dotted_paths():
+    from mri_tpu_bench.seg import compile_regions
+
+    net = TwoBlockNet()
+    done = compile_regions(net, Marked, skip=["dec.up"])
+    assert sorted(done) == ["dec.out", "enc"]
+    assert _marked_paths(net) == ["dec.out", "enc"]
+
+
+def test_compile_regions_only_and_validation():
+    from mri_tpu_bench.seg import compile_regions
+
+    net = TwoBlockNet()
+    assert compile_regions(net, Marked, only=["enc.0"]) == ["enc.0"]
+    assert _marked_paths(net) == ["enc.0"]
+    net = TwoBlockNet()
+    assert sorted(compile_regions(net, Marked, only=["dec"])) == ["dec.out", "dec.up"]
+    with pytest.raises(ValueError, match="no submodule"):
+        compile_regions(TwoBlockNet(), Marked, only=["nope"])
+    with pytest.raises(ValueError, match="exactly one"):
+        compile_regions(TwoBlockNet(), Marked)
+    with pytest.raises(ValueError, match="exactly one"):
+        compile_regions(TwoBlockNet(), Marked, only=["enc"], skip=["dec"])
+
+
+def test_regional_compile_matches_eager(image):
+    import torch._dynamo
+
+    torch._dynamo.reset()
+    eager = SegPipeline(image, TwoBlockNet(), roi=(8, 8, 8), sw_batch_size=5)
+    regional = SegPipeline(
+        image,
+        TwoBlockNet(),
+        roi=(8, 8, 8),
+        sw_batch_size=5,
+        compile_backend="eager",
+        compile_skip=["dec.up"],
+    )
+    assert eager.compiled_regions is None
+    assert sorted(regional.compiled_regions) == ["dec.out", "enc"]
+    np.testing.assert_array_equal(regional(), eager())
+
+
+def _patch_seg_cli(monkeypatch, tmp_path, net_cls, backend="eager", fail=False):
+    from mri_tpu_bench import cli, seg
+
+    raw = np.random.default_rng(1).uniform(0, 100, (12, 10, 14)).astype(np.float32)
+    monkeypatch.setattr(seg, "fetch_bundle", lambda root: tmp_path)
+    monkeypatch.setattr(seg, "load_unest", lambda bundle: net_cls().eval())
+    monkeypatch.setattr(seg, "load_raw_scan", lambda path: raw)
+
+    def pipe(image, net, **kw):
+        kw["roi"] = (8, 8, 8)
+        if kw.get("compile_backend"):
+            kw["compile_backend"] = backend  # keep CI off inductor
+        p = seg.SegPipeline(image, net, **kw)
+        if fail:
+
+            def boom():
+                raise RuntimeError("RESOURCE_EXHAUSTED: simulated out of memory")
+
+            return boom
+        return p
+
+    monkeypatch.setattr(cli, "_seg_pipeline", pipe, raising=False)
+    return cli
+
+
+def test_seg_cli_regional_compile_records_regions(monkeypatch, tmp_path):
+    cli = _patch_seg_cli(monkeypatch, tmp_path, TwoBlockNet)
+    out = tmp_path / "res"
+    cli.main(
+        [
+            "seg",
+            "--device",
+            "cpu",
+            "--mode",
+            "compile",
+            "--compile-skip",
+            "dec.up",
+            "--sw-batch-size",
+            "2",
+            "--repeats",
+            "1",
+            "--warmup",
+            "0",
+            "--out",
+            str(out),
+        ]
+    )
+    (run,) = out.glob("seg-cpu-compile_regional-sw2-*")
+    (row,) = [json.loads(line) for line in open(run / "summary.jsonl")]
+    assert row["status"] == "ok"
+    assert sorted(row["compiled_regions"]) == ["dec.out", "enc"]
+    assert row["eager_regions"] == ["dec.up"]
+
+
+def test_seg_cli_exits_nonzero_when_a_config_is_skipped(monkeypatch, tmp_path):
+    cli = _patch_seg_cli(monkeypatch, tmp_path, TwoBlockNet, fail=True)
+    out = tmp_path / "res"
+    with pytest.raises(SystemExit) as exc:
+        cli.main(
+            [
+                "seg",
+                "--device",
+                "cpu",
+                "--mode",
+                "eager",
+                "--repeats",
+                "1",
+                "--warmup",
+                "0",
+                "--out",
+                str(out),
+            ]
+        )
+    assert exc.value.code == 3
+    (run,) = out.glob("seg-cpu-eager-*")
+    (row,) = [json.loads(line) for line in open(run / "summary.jsonl")]
+    assert row["status"] == "failed" and "simulated" in row["error"]
+
+
+def test_seg_cli_other_errors_propagate(monkeypatch, tmp_path):
+    """A compiler error is not skipped: the process fails, which the probe script relies on."""
+    from mri_tpu_bench import seg
+
+    cli = _patch_seg_cli(monkeypatch, tmp_path, TwoBlockNet)
+    monkeypatch.setattr(
+        seg.SegPipeline,
+        "__call__",
+        lambda self: (_ for _ in ()).throw(RuntimeError("fusion_emitter check failed")),
+    )
+    with pytest.raises(RuntimeError, match="fusion_emitter"):
+        cli.main(
+            [
+                "seg",
+                "--device",
+                "cpu",
+                "--mode",
+                "eager",
+                "--repeats",
+                "1",
+                "--warmup",
+                "0",
+                "--out",
+                str(tmp_path / "res"),
+            ]
+        )
