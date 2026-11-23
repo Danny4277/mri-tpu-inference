@@ -1,0 +1,29 @@
+step	args	exit
+whole-sw1	--mode compile --sw-batch-size 1 --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	0
+whole-sw2	--mode compile --sw-batch-size 2 --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	0
+whole-sw8	--mode compile --sw-batch-size 8 --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	134
+only-nestViT	--mode compile --compile-only nestViT --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	134
+only-encoder1	--mode compile --compile-only encoder1 --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	0
+only-encoder2	--mode compile --compile-only encoder2 --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	0
+only-encoder3	--mode compile --compile-only encoder3 --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	0
+only-encoder4	--mode compile --compile-only encoder4 --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	0
+only-decoder5	--mode compile --compile-only decoder5 --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	0
+only-decoder4	--mode compile --compile-only decoder4 --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	0
+only-decoder3	--mode compile --compile-only decoder3 --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	0
+only-decoder2	--mode compile --compile-only decoder2 --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	0
+only-decoder1	--mode compile --compile-only decoder1 --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	0
+only-encoder10	--mode compile --compile-only encoder10 --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	0
+only-out	--mode compile --compile-only out --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	0
+only-nestViT.patch_embed	--mode compile --compile-only nestViT.patch_embed --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	0
+only-nestViT.levels	--mode compile --compile-only nestViT.levels --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	134
+only-nestViT.norm	--mode compile --compile-only nestViT.norm --dtypes fp32 --repeats 1 --warmup 0 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/probe	0
+regional-highest	--mode compile --compile-skip nestViT.levels --dtypes fp32 --matmul-precision highest --repeats 3 --warmup 1 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/seg	0
+regional-high	--mode compile --compile-skip nestViT.levels --dtypes fp32 --matmul-precision high --repeats 3 --warmup 1 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/seg	0
+regional-default	--mode compile --compile-skip nestViT.levels --dtypes fp32 bf16 --repeats 3 --warmup 1 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/seg	0
+whole-sw1-highest	--mode compile --sw-batch-size 1 --dtypes fp32 --matmul-precision highest --repeats 3 --warmup 1 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/seg	0
+whole-sw1-high	--mode compile --sw-batch-size 1 --dtypes fp32 --matmul-precision high --repeats 3 --warmup 1 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/seg	0
+whole-sw1-default	--mode compile --sw-batch-size 1 --dtypes fp32 bf16 --repeats 3 --warmup 1 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/seg	0
+eager-default	--mode eager --dtypes fp32 bf16 --repeats 3 --warmup 1 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/seg	0
+eager-high	--mode eager --dtypes fp32 --matmul-precision high --repeats 3 --warmup 1 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/seg	0
+eager-highest	--mode eager --dtypes fp32 --matmul-precision highest --repeats 3 --warmup 1 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/seg	0
+defer_fuse	--mode defer_fuse --dtypes fp32 --repeats 3 --warmup 1 --out /tmp/tpu_agent_suite_jobs/job-20261123055916-bc1d02/results/seg	0
