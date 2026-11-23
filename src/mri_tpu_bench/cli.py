@@ -293,7 +293,10 @@ def cmd_seg(args) -> None:
             compile_dynamic=dynamic,
             sw_batch_size=args.sw_batch_size,
             overlap=args.overlap,
+            compile_only=args.compile_only,
+            compile_skip=args.compile_skip,
         )
+        regions = getattr(pipe, "compiled_regions", None)
         cands.append(Candidate(dt, pipe))
     run_interleaved(
         cands,
@@ -310,6 +313,10 @@ def cmd_seg(args) -> None:
         else (f"compile_dynamic-{args.compile_dynamic}")
     )
     prec = "" if args.matmul_precision == "default" else f"-{args.matmul_precision}"
+    if regions is not None:
+        mode += "_only" if args.compile_only else "_regional"
+    if args.sw_batch_size != 4:
+        mode += f"-sw{args.sw_batch_size}"
     run_dir = args.out / f"seg-{args.device}-{mode}{prec}-{stamp}"
     (run_dir / "outputs").mkdir(parents=True, exist_ok=True)
     kind = torch.cuda.get_device_name() if args.device == "cuda" else args.device
@@ -328,6 +335,8 @@ def cmd_seg(args) -> None:
                 "windows": windows,
                 "sw_batch_size": args.sw_batch_size,
                 "overlap": args.overlap,
+                "compiled_regions": regions,
+                "eager_regions": list(args.compile_skip) or None,
             }
             if args.device == "cuda":
                 base.update(torch_model.cuda_flags())
@@ -369,6 +378,10 @@ def cmd_seg(args) -> None:
     meta = {"config": config, "environment": env, "dynamo_counters": torch_model.dynamo_counters()}
     (run_dir / "run.json").write_text(json.dumps(meta, indent=2))
     print(f"results in {run_dir}")
+    if any(c.error is not None for c in cands):
+        # A skipped (out-of-memory) config: results are written, and the exit code lets a probe
+        # script see it. Other errors, such as a compiler failure, propagate and fail the process.
+        sys.exit(3)
 
 
 def _seg_pipeline(image, net, **kw):
@@ -480,6 +493,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--warmup", type=int, default=1)
     p.add_argument("--overlap", type=float, default=0.7, help="bundle default 0.7")
     p.add_argument("--sw-batch-size", type=int, default=4, help="bundle default 4")
+    region = p.add_mutually_exclusive_group()
+    region.add_argument(
+        "--compile-only",
+        nargs="+",
+        default=[],
+        metavar="MODULE",
+        help="compile only these submodules (dotted paths); the rest runs eagerly",
+    )
+    region.add_argument(
+        "--compile-skip",
+        nargs="+",
+        default=[],
+        metavar="MODULE",
+        help="compile every top-level block except these (dotted paths descend into a block)",
+    )
     p.add_argument("--bundle-root", type=Path, default=Path("data/bundles"))
     p.add_argument("--out", type=Path, default=Path("results"))
     p.set_defaults(func=cmd_seg)
@@ -496,6 +524,9 @@ def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
     if args.command == "bench" and args.framework == "jax" and args.mode != "compile":
         sys.exit("--mode applies to torch only; JAX always uses jax.jit")
+    regional = args.command == "seg" and (args.compile_only or args.compile_skip)
+    if regional and args.mode != "compile":
+        sys.exit("--compile-only/--compile-skip need --mode compile")
     args.func(args)
 
 

@@ -57,3 +57,23 @@ def test_full_cli_flow(tmp_path, small_volume):
 def test_jax_rejects_torch_only_mode():
     with pytest.raises(SystemExit):
         main(["bench", "--framework", "jax", "--device", "cpu", "--mode", "eager"])
+
+
+def test_seg_region_flags_need_compile_mode():
+    import pytest as _pytest
+
+    from mri_tpu_bench.cli import main
+
+    with _pytest.raises(SystemExit, match="need --mode compile"):
+        main(["seg", "--device", "cpu", "--mode", "eager", "--compile-skip", "decoder5"])
+
+
+def test_seg_region_flags_are_exclusive(capsys):
+    import pytest as _pytest
+
+    from mri_tpu_bench.cli import build_parser
+
+    with _pytest.raises(SystemExit):
+        build_parser().parse_args(
+            ["seg", "--device", "cpu", "--compile-only", "a", "--compile-skip", "b"]
+        )

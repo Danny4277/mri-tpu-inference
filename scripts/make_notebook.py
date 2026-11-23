@@ -280,6 +280,34 @@ for w in [1, 8]:
 from google.colab import files; files.download("/content/exp1b_gather_gpu.zip")
 """)
 
+md("""
+## 10. "high" precision (GPU runtime)
+
+`--matmul-precision high` next to default and `highest`, matching `scripts/cloud/tpu_high.sh`
+(Experiment 1) and the precision steps of `scripts/cloud/tpu_seg_compile.sh` (Experiment 2).
+On the TPU "high" is 3 bf16 passes; on the A100 it allows TF32 matmuls, and cuDNN convolutions
+use TF32 unless `highest` turns it off, so "high" may match default here: this records it.
+Width 1 is compared against the float64 reference; width 8 is timed only. About 20 minutes.
+""")
+code("""
+assert RUNTIME == "gpu"
+!pip install -q "monai==1.6.1" "huggingface_hub>=0.24"
+HIGH = "/content/drive/MyDrive/mri-tpu-inference/high_results"
+BS = "--batch-sizes 250 1000 2000 10000 --repeats 10"
+!nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
+!python -m mri_tpu_bench export-weights --width 8 --out weights/width8.npz
+for prec in ["default", "high", "highest"]:
+    !python -m mri_tpu_bench bench --framework jax --device cuda {BS} --dtypes fp32 --matmul-precision {prec} --out {HIGH}/w1
+    !python -m mri_tpu_bench bench --framework torch --device cuda --mode compile {BS} --dtypes fp32 --matmul-precision {prec} --out {HIGH}/w1
+    !python -m mri_tpu_bench bench --framework jax --device cuda --weights weights/width8.npz {BS} --dtypes fp32 --matmul-precision {prec} --out {HIGH}/w8
+    !python -m mri_tpu_bench bench --framework torch --device cuda --mode compile --weights weights/width8.npz {BS} --dtypes fp32 --matmul-precision {prec} --out {HIGH}/w8
+!python -m mri_tpu_bench reference --out {HIGH}/reference_fp64.npy
+!python -m mri_tpu_bench compare --reference {HIGH}/reference_fp64.npy --results {HIGH}/w1 --out {HIGH}/numerics_high.csv
+!python -m mri_tpu_bench seg --device cuda --mode compile --dtypes fp32 --matmul-precision high --out {HIGH}/seg
+!cd {HIGH} && zip -qr /content/high_gpu.zip . && echo zipped
+from google.colab import files; files.download("/content/high_gpu.zip")
+""")
+
 nb = {
     "cells": cells,
     "metadata": {
