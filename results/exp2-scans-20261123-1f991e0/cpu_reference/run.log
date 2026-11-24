@@ -1,0 +1,19 @@
+=== sub-01 Sun Nov 22 23:58:55 PST 2026
+  fp32  single run 298.0 s per volume
+results in results/exp2-scans-cpu/sub-01/seg-cpu-eager-sw1-20261123T080356Z
+=== sub-02 Mon Nov 23 00:03:57 PST 2026
+  fp32  single run 343.2 s per volume
+results in results/exp2-scans-cpu/sub-02/seg-cpu-eager-sw1-20261123T080942Z
+=== sub-03 Mon Nov 23 00:09:44 PST 2026
+  fp32  single run 338.7 s per volume
+results in results/exp2-scans-cpu/sub-03/seg-cpu-eager-sw1-20261123T081524Z
+=== sub-04 Mon Nov 23 00:15:25 PST 2026
+  fp32  single run 321.3 s per volume
+results in results/exp2-scans-cpu/sub-04/seg-cpu-eager-sw1-20261123T082049Z
+=== sub-05 Mon Nov 23 00:20:50 PST 2026
+  fp32  single run 291.9 s per volume
+results in results/exp2-scans-cpu/sub-05/seg-cpu-eager-sw1-20261123T082543Z
+=== pilot sw1 check Mon Nov 23 00:25:44 PST 2026
+  fp32  single run 321.2 s per volume
+results in results/exp2-scans-cpu/pilot-sw1/seg-cpu-eager-sw1-20261123T083108Z
+=== done Mon Nov 23 00:31:09 PST 2026
