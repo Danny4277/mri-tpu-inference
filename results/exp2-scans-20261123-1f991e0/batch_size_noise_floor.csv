@@ -1,0 +1,2 @@
+scan,reference,voxels_differing,pct,dice_min
+pilot,sw4 CPU reference 2026-11-16 vs sw1 2026-11-23,5,0.0000489,0.99985
