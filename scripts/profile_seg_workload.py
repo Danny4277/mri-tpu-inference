@@ -82,8 +82,11 @@ def main() -> None:
     def run_volume() -> float:
         t0 = time.perf_counter()
         logits = sliding_window_inference(
-            image, roi_size=(96, 96, 96), sw_batch_size=args.sw_batch_size,
-            predictor=model, overlap=0.7,
+            image,
+            roi_size=(96, 96, 96),
+            sw_batch_size=args.sw_batch_size,
+            predictor=model,
+            overlap=0.7,
         )
         logits.argmax(dim=1)[0].to(torch.uint8).cpu().numpy()
         return time.perf_counter() - t0

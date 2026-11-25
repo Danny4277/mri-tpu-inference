@@ -1,4 +1,4 @@
-"""Experiment 2: test ways to stitch sliding windows that avoid rewriting the whole output each window.
+"""Experiment 2: sliding-window stitching that avoids rewriting the whole output per window.
 
 The 2026-11-25 profile showed MONAI's ``out[idx] += p`` runs eagerly on TPU as programs that
 copy the full (1, 133, D, H, W) fp32 accumulator (5.4 GB) for every one of the 196 windows: 58%
@@ -53,8 +53,8 @@ def main() -> None:
 
 
 def run(args) -> dict:
-    import torch_tpu  # noqa: F401
     import torch._dynamo
+    import torch_tpu  # noqa: F401
     from monai.data.utils import dense_patch_slices
     from monai.inferers import sliding_window_inference
     from monai.inferers.utils import _get_scan_interval
@@ -71,7 +71,7 @@ def run(args) -> dict:
     image_np = seg.preprocess(seg.load_raw_scan())  # (1, D, H, W)
     image = torch.from_numpy(image_np[None]).to(dev)  # (1, 1, D, H, W)
     spatial = tuple(image.shape[2:])
-    if any(s < r for s, r in zip(spatial, ROI)):
+    if any(s < r for s, r in zip(spatial, ROI, strict=True)):
         raise RuntimeError("volume smaller than the window; this test does not pad")
     net = seg.load_unest(seg.fetch_bundle()).to(dev).eval()
     net = torch.compile(net, backend="tpu", dynamic=False)
