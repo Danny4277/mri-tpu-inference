@@ -1,0 +1,389 @@
+[
+ {
+  "trace_name": "select_reduce_fusion.3",
+  "hlo_op": "fusion",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:101",
+  "per_call_us": 1989.6,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": "select_reduce_fusion.3",
+  "fused_with": [
+   "broadcast.1706 (broadcast)",
+   "fusion.7.clone.1 (fusion)",
+   "fusion.2302 (fusion)",
+   "convolution.125.clone.1 (convolution)",
+   "broadcast.1695 (broadcast)",
+   "select.100 (select)",
+   "select.95 (select)",
+   "reduce.117 (reduce)",
+   "multiply.164.clone.1.clone.1 (multiply)",
+   "select.94.clone.1 (select)",
+   "reduce.116.clone.1 (reduce)"
+  ],
+  "note": "category=convolution fusion; total 779.9 ms over 392 calls (2 volumes x 196 windows); output (f32[32]{0:T(128)S(1)}, f32[32]{0:T(128)S(1)}, f32[96,96,8,13,32]{4,2,3,1,0:T(8,128)}); framework op decoder1[UNesTBlock]/conv_block[UnetResBlock]/conv1[Convolution]/conv[Conv3d]/convolution/convolution:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:101:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "select_reduce_fusion.7",
+  "hlo_op": "fusion",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:101",
+  "per_call_us": 1549.9,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": "select_reduce_fusion.7",
+  "fused_with": [
+   "broadcast.1710 (broadcast)",
+   "fusion.51.clone.1 (fusion)",
+   "fusion.2304 (fusion)",
+   "convolution.131.clone.1 (convolution)",
+   "broadcast.1703 (broadcast)",
+   "select.103 (select)",
+   "select.99 (select)",
+   "reduce.121 (reduce)",
+   "multiply.140.clone.1.clone.1 (multiply)",
+   "select.98.clone.1 (select)",
+   "reduce.120.clone.1 (reduce)"
+  ],
+  "note": "category=convolution fusion; total 607.6 ms over 392 calls (2 volumes x 196 windows); output (f32[32]{0:T(128)S(1)}, f32[32]{0:T(128)S(1)}, f32[96,96,8,13,32]{4,2,3,1,0:T(8,128)}); framework op encoder1[UNesTConvBlock]/layer[UnetResBlock]/conv1[Convolution]/conv[Conv3d]/convolution/convolution:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:101:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "copy.1006",
+  "hlo_op": "copy",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:268",
+  "per_call_us": 1079.9,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": null,
+  "fused_with": [],
+  "note": "category=data formatting; total 423.3 ms over 392 calls (2 volumes x 196 windows); output f32[96,96,8,12,133]{1,0,4,3,2:T(8,128)}; framework op out[UnetOutBlock]/conv[Convolution]/conv[Conv3d]/convolution/convolution:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:268:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "select_reduce_fusion.1",
+  "hlo_op": "fusion",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:104",
+  "per_call_us": 1021.6,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": "select_reduce_fusion.1",
+  "fused_with": [
+   "broadcast.1711 (broadcast)",
+   "fusion.2.clone.1 (fusion)",
+   "fusion.2301 (fusion)",
+   "convolution.124.clone.1 (convolution)",
+   "broadcast.1700 (broadcast)",
+   "select.93 (select)",
+   "reduce.115 (reduce)",
+   "multiply.172.clone.1.clone.1 (multiply)",
+   "select.92.clone.1 (select)",
+   "reduce.114.clone.1 (reduce)"
+  ],
+  "note": "category=convolution fusion; total 400.5 ms over 392 calls (2 volumes x 196 windows); output (f32[32]{0:T(128)S(1)}, f32[32]{0:T(128)S(1)}, f32[96,96,8,13,32]{4,2,3,1,0:T(8,128)}); framework op decoder1[UNesTBlock]/conv_block[UnetResBlock]/conv2[Convolution]/conv[Conv3d]/convolution/convolution:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:104:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "select_reduce_fusion.5",
+  "hlo_op": "fusion",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:104",
+  "per_call_us": 1021.0,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": "select_reduce_fusion.5",
+  "fused_with": [
+   "broadcast.1708 (broadcast)",
+   "fusion.11.clone.1 (fusion)",
+   "fusion.2303 (fusion)",
+   "convolution.126.clone.1 (convolution)",
+   "broadcast.1698 (broadcast)",
+   "select.97 (select)",
+   "reduce.119 (reduce)",
+   "multiply.148.clone.1.clone.1 (multiply)",
+   "select.96.clone.1 (select)",
+   "reduce.118.clone.1 (reduce)"
+  ],
+  "note": "category=convolution fusion; total 400.2 ms over 392 calls (2 volumes x 196 windows); output (f32[32]{0:T(128)S(1)}, f32[32]{0:T(128)S(1)}, f32[96,96,8,13,32]{4,2,3,1,0:T(8,128)}); framework op encoder1[UNesTConvBlock]/layer[UnetResBlock]/conv2[Convolution]/conv[Conv3d]/convolution/convolution:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:104:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "copy.1007",
+  "hlo_op": "copy",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:268",
+  "per_call_us": 922.5,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": null,
+  "fused_with": [],
+  "note": "category=data formatting; total 361.6 ms over 392 calls (2 volumes x 196 windows); output f32[1,133,96,96,96]{4,3,2,1,0:T(8,128)}; framework op out[UnetOutBlock]/conv[Convolution]/conv[Conv3d]/convolution/convolution:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:268:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "broadcast_multiply_fusion",
+  "hlo_op": "fusion",
+  "hlo_module": "tt_jit_mul(15909083258761154728)",
+  "source": "empty in trace",
+  "per_call_us": 884.4,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": "broadcast_multiply_fusion",
+  "fused_with": [
+   "as_strided.0 (broadcast)",
+   "mul.0 (multiply)"
+  ],
+  "note": "category=loop fusion; total 344.9 ms over 390 calls (2 volumes x 196 windows); output f32[1,133,96,96,96]{4,3,2,1,0:T(8,128)}; framework op mul/mul:; bound_by=HBM; inferred origin (MONAI source read on the VM, module tt_jit_mul): monai/inferers/utils.py:322 `sw_device_buffer[ss] *= w_t` (importance-map weighting, eager, outside the compiled network)"
+ },
+ {
+  "trace_name": "broadcast_add_fusion",
+  "hlo_op": "fusion",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:268",
+  "per_call_us": 753.4,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": "broadcast_add_fusion",
+  "fused_with": [
+   "fusion.2264 (fusion)",
+   "fusion.1722 (fusion)",
+   "convolution.127 (convolution)",
+   "broadcast.1652 (broadcast)",
+   "convolution.91.clone.1 (add)"
+  ],
+  "note": "category=convolution fusion; total 295.3 ms over 392 calls (2 volumes x 196 windows); output f32[96,96,8,12,133]{4,2,3,1,0:T(8,128)}; framework op out[UnetOutBlock]/conv[Convolution]/conv[Conv3d]/convolution/convolution:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:268:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "subtract_multiply_fusion",
+  "hlo_op": "fusion",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:105",
+  "per_call_us": 676.6,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": "subtract_multiply_fusion",
+  "fused_with": [
+   "broadcast.1686 (broadcast)",
+   "subtract.43.clone.1 (subtract)",
+   "broadcast.1685 (broadcast)",
+   "multiply.175.clone.1 (multiply)"
+  ],
+  "note": "category=loop fusion; total 265.2 ms over 392 calls (2 volumes x 196 windows); output f32[96,96,8,13,32]{4,2,3,1,0:T(8,128)}; framework op decoder1[UNesTBlock]/conv_block[UnetResBlock]/norm2[InstanceNorm3d]/native_batch_norm_legit/native_batch_norm:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:105:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "subtract_multiply_fusion.1",
+  "hlo_op": "fusion",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:105",
+  "per_call_us": 675.9,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": "subtract_multiply_fusion.1",
+  "fused_with": [
+   "broadcast.1690 (broadcast)",
+   "subtract.37.clone.1 (subtract)",
+   "broadcast.1689 (broadcast)",
+   "multiply.151.clone.1 (multiply)"
+  ],
+  "note": "category=loop fusion; total 265.0 ms over 392 calls (2 volumes x 196 windows); output f32[96,96,8,13,32]{4,2,3,1,0:T(8,128)}; framework op encoder1[UNesTConvBlock]/layer[UnetResBlock]/norm2[InstanceNorm3d]/native_batch_norm_legit/native_batch_norm:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:105:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "subtract_multiply_fusion.2",
+  "hlo_op": "fusion",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:109",
+  "per_call_us": 621.7,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": "subtract_multiply_fusion.2",
+  "fused_with": [
+   "broadcast.1716 (broadcast)",
+   "subtract.45.clone.1 (subtract)",
+   "broadcast.1715 (broadcast)",
+   "multiply.183.clone.1 (multiply)"
+  ],
+  "note": "category=loop fusion; total 243.7 ms over 392 calls (2 volumes x 196 windows); output f32[96,96,8,12,32]{4,2,3,1,0:T(8,128)}; framework op decoder1[UNesTBlock]/conv_block[UnetResBlock]/norm3[InstanceNorm3d]/native_batch_norm_legit/native_batch_norm:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:109:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "subtract_multiply_fusion.3",
+  "hlo_op": "fusion",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:109",
+  "per_call_us": 621.6,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": "subtract_multiply_fusion.3",
+  "fused_with": [
+   "broadcast.1718 (broadcast)",
+   "subtract.39.clone.1 (subtract)",
+   "broadcast.1717 (broadcast)",
+   "multiply.159.clone.1 (multiply)"
+  ],
+  "note": "category=loop fusion; total 243.7 ms over 392 calls (2 volumes x 196 windows); output f32[96,96,8,12,32]{4,2,3,1,0:T(8,128)}; framework op encoder1[UNesTConvBlock]/layer[UnetResBlock]/norm3[InstanceNorm3d]/native_batch_norm_legit/native_batch_norm:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:109:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "fusion.18",
+  "hlo_op": "fusion",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:103",
+  "per_call_us": 500.3,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": "fusion.18",
+  "fused_with": [
+   "broadcast.1712 (broadcast)",
+   "broadcast.1699 (broadcast)",
+   "select.105 (select)",
+   "broadcast.1694 (broadcast)",
+   "subtract.35.clone.1 (subtract)",
+   "broadcast.1693 (broadcast)",
+   "multiply.143.clone.1 (multiply)",
+   "leaky_relu.68.clone.5 (compare)",
+   "broadcast.1692 (broadcast)",
+   "leaky_relu.69.clone.5 (multiply)",
+   "leaky_relu.70.clone.5 (select)",
+   "select.88 (select)"
+  ],
+  "note": "category=loop fusion; total 196.1 ms over 392 calls (2 volumes x 196 windows); output bf16[96,96,1,8,13,32]{5,3,4,1,0,2:T(8,128)(2,1)}; framework op encoder1[UNesTConvBlock]/layer[UnetResBlock]/lrelu[LeakyReLU]/leaky_relu/leaky_relu:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:103:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "fusion.20",
+  "hlo_op": "fusion",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:103",
+  "per_call_us": 500.0,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": "fusion.20",
+  "fused_with": [
+   "broadcast.1714 (broadcast)",
+   "broadcast.1696 (broadcast)",
+   "select.102 (select)",
+   "broadcast.1688 (broadcast)",
+   "subtract.41.clone.1 (subtract)",
+   "broadcast.1687 (broadcast)",
+   "multiply.167.clone.1 (multiply)",
+   "leaky_relu.110.clone.5 (compare)",
+   "broadcast.1691 (broadcast)",
+   "leaky_relu.111.clone.5 (multiply)",
+   "leaky_relu.112.clone.5 (select)",
+   "select.91 (select)"
+  ],
+  "note": "category=loop fusion; total 196.0 ms over 392 calls (2 volumes x 196 windows); output bf16[96,96,1,8,13,32]{5,3,4,1,0,2:T(8,128)(2,1)}; framework op decoder1[UNesTBlock]/conv_block[UnetResBlock]/lrelu[LeakyReLU]/leaky_relu/leaky_relu:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:103:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "fusion.2227",
+  "hlo_op": "fusion",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:107",
+  "per_call_us": 464.7,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": "fusion.2227",
+  "fused_with": [
+   "fusion.2294 (fusion)",
+   "fusion.2376 (fusion)",
+   "convolution.296 (convolution)",
+   "reduce.184 (reduce)",
+   "multiply.180.clone.1.clone.1 (multiply)",
+   "reduce.122.clone.1 (reduce)"
+  ],
+  "note": "category=convolution fusion; total 182.2 ms over 392 calls (2 volumes x 196 windows); output (f32[32]{0:T(128)S(1)}, f32[32]{0:T(128)S(1)}, f32[96,96,8,12,32]{4,2,3,1,0:T(8,128)}); framework op decoder1[UNesTBlock]/conv_block[UnetResBlock]/conv3[Convolution]/conv[Conv3d]/convolution/convolution:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:107:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "copy.994",
+  "hlo_op": "copy",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:109",
+  "per_call_us": 452.6,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": null,
+  "fused_with": [],
+  "note": "category=data formatting; total 177.4 ms over 392 calls (2 volumes x 196 windows); output f32[96,96,8,12,32]{1,4,3,2,0:T(8,128)}; framework op encoder1[UNesTConvBlock]/layer[UnetResBlock]/norm3[InstanceNorm3d]/native_batch_norm_legit/native_batch_norm:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:109:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "copy.990",
+  "hlo_op": "copy",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:105",
+  "per_call_us": 448.8,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": null,
+  "fused_with": [],
+  "note": "category=data formatting; total 175.9 ms over 392 calls (2 volumes x 196 windows); output f32[96,96,8,13,32]{1,4,3,2,0:T(8,128)}; framework op encoder1[UNesTConvBlock]/layer[UnetResBlock]/norm2[InstanceNorm3d]/native_batch_norm_legit/native_batch_norm:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:105:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "copy.998",
+  "hlo_op": "copy",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:105",
+  "per_call_us": 448.3,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": null,
+  "fused_with": [],
+  "note": "category=data formatting; total 175.7 ms over 392 calls (2 volumes x 196 windows); output f32[96,96,8,13,32]{1,4,3,2,0:T(8,128)}; framework op decoder1[UNesTBlock]/conv_block[UnetResBlock]/norm2[InstanceNorm3d]/native_batch_norm_legit/native_batch_norm:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:105:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "copy.1000",
+  "hlo_op": "copy",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:107",
+  "per_call_us": 417.9,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": null,
+  "fused_with": [],
+  "note": "category=data formatting; total 163.8 ms over 392 calls (2 volumes x 196 windows); output bf16[64,96,96,8,12]{0,3,4,2,1:T(8,128)(2,1)}; framework op decoder1[UNesTBlock]/conv_block[UnetResBlock]/conv3[Convolution]/conv[Conv3d]/convolution/convolution:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:107:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "copy.1002",
+  "hlo_op": "copy",
+  "hlo_module": "patchEmbed3D_L174_split0_fwd(4260864323585418926)",
+  "source": "monai/networks/blocks/dynunet_block.py:109",
+  "per_call_us": 408.9,
+  "source_tool": "get_top_hlo_ops",
+  "fusion": null,
+  "fused_with": [],
+  "note": "category=data formatting; total 160.3 ms over 392 calls (2 volumes x 196 windows); output f32[96,96,8,12,32]{1,4,3,2,0:T(8,128)}; framework op decoder1[UNesTBlock]/conv_block[UnetResBlock]/norm3[InstanceNorm3d]/native_batch_norm_legit/native_batch_norm:; bound_by=HBM; first non-framework stack frames: monai/networks/blocks/dynunet_block.py:109:0 <- tpu_agent_suite_run_job-20261125034736-ab492f/profile_seg_workload.py:48:0 <- monai/inferers/utils.py:264:0"
+ },
+ {
+  "trace_name": "as_strided_inverse.0",
+  "hlo_op": "dynamic-update-slice",
+  "hlo_module": "tt_jit_add_as_strided_inverse (x392 per-window-offset programs)",
+  "source": "empty in trace",
+  "per_call_us": 4483.9,
+  "source_tool": "get_hlo_stats",
+  "fusion": null,
+  "fused_with": [],
+  "note": "Aggregated over 392 programs (one compiled per window offset, offsets baked in as constants), 3515.4 ms over 784 calls; output f32[1,133,256,156,256]{4,2,3,1,0:T(8,128)}. No per-op row reaches the top 20 because the cost is split across programs. Inferred origin (from module name, shapes and MONAI source read on the VM, not from trace metadata): monai/inferers/utils.py:396 `out[ensure_tuple(idx_zm)] += p` in _compute_coords, called from utils.py:324. The 784 calls mix two kinds: 392 full 133-channel output-buffer updates, about 9.0 ms each (get_device_time_attribution: 8991 us and 8926 us averages for the two name variants it reports), and 392 tiny 1-channel count-map updates from utils.py:310 that run at the first window of each volume. The per-call average mixes the two."
+ },
+ {
+  "trace_name": "as_strided_inverse.0",
+  "hlo_op": "dynamic-update-slice",
+  "hlo_module": "tt_jit_copy__as_strided (x195 per-window-offset programs)",
+  "source": "empty in trace",
+  "per_call_us": 8843.2,
+  "source_tool": "get_hlo_stats",
+  "fusion": null,
+  "fused_with": [],
+  "note": "Aggregated over 195 programs (one compiled per window offset, offsets baked in as constants), 3448.9 ms over 390 calls; output f32[1,133,256,156,256]{4,2,3,1,0:T(8,128)}. No per-op row reaches the top 20 because the cost is split across programs. Inferred origin (from module name, shapes and MONAI source read on the VM, not from trace metadata): monai/inferers/utils.py:396 `out[ensure_tuple(idx_zm)] += p` in _compute_coords, called from utils.py:324. This DUS writes a slice of copy.4 back into copy.4, the same data, at a fixed offset. Inferred: it is the functionalized setitem (`copy_`) half of the Python `out[idx] += p` statement."
+ },
+ {
+  "trace_name": "copy.4",
+  "hlo_op": "copy",
+  "hlo_module": "tt_jit_copy__as_strided (x195 per-window-offset programs)",
+  "source": "empty in trace",
+  "per_call_us": 7526.7,
+  "source_tool": "get_hlo_stats",
+  "fusion": null,
+  "fused_with": [],
+  "note": "Aggregated over 195 programs (one compiled per window offset, offsets baked in as constants), 2935.4 ms over 390 calls; output f32[1,133,256,156,256]{4,2,3,1,0:T(8,128)}. No per-op row reaches the top 20 because the cost is split across programs. Inferred origin (from module name, shapes and MONAI source read on the VM, not from trace metadata): monai/inferers/utils.py:396 `out[ensure_tuple(idx_zm)] += p` in _compute_coords, called from utils.py:324. A full copy of the f32[1,133,256,156,256] logits accumulator (5.44 GB), made once per window. The module has no input_output_alias."
+ },
+ {
+  "trace_name": "copy_add_fusion",
+  "hlo_op": "fusion",
+  "hlo_module": "tt_jit_add_as_strided_inverse (x196 per-window-offset programs)",
+  "source": "empty in trace",
+  "per_call_us": 1774.6,
+  "source_tool": "get_hlo_stats",
+  "fusion": "copy_add_fusion",
+  "fused_with": [
+   "as_strided.2 (slice)",
+   "copy.1 (copy)",
+   "add.8 (add)"
+  ],
+  "note": "Aggregated over 196 programs (one compiled per window offset, offsets baked in as constants), 695.6 ms over 392 calls; output f32[1,133,96,96,96]{4,2,3,1,0:T(8,128)}. No per-op row reaches the top 20 because the cost is split across programs. Inferred origin (from module name, shapes and MONAI source read on the VM, not from trace metadata): monai/inferers/utils.py:396 `out[ensure_tuple(idx_zm)] += p` in _compute_coords, called from utils.py:324."
+ },
+ {
+  "trace_name": "as_strided.0",
+  "hlo_op": "slice",
+  "hlo_module": "tt_jit_copy__as_strided (x195 per-window-offset programs)",
+  "source": "empty in trace",
+  "per_call_us": 1378.7,
+  "source_tool": "get_hlo_stats",
+  "fusion": null,
+  "fused_with": [],
+  "note": "Aggregated over 195 programs (one compiled per window offset, offsets baked in as constants), 537.7 ms over 390 calls; output f32[1,133,96,96,96]{4,2,3,1,0:T(8,128)}. No per-op row reaches the top 20 because the cost is split across programs. Inferred origin (from module name, shapes and MONAI source read on the VM, not from trace metadata): monai/inferers/utils.py:396 `out[ensure_tuple(idx_zm)] += p` in _compute_coords, called from utils.py:324."
+ }
+]
