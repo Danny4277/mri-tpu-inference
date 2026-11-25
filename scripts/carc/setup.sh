@@ -5,6 +5,8 @@
 # Usage, with repo.tar.gz, scans.tar.gz and this script in ~/mri_bench:
 #   cd ~/mri_bench && bash setup.sh
 set -euo pipefail
+# The shared login node refuses OpenBLAS's default of one thread per core (it hung importing scipy).
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 cd ~/mri_bench
 chmod 700 ~ ~/mri_bench
 rm -rf repo scans && mkdir repo scans

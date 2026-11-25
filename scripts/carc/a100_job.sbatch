@@ -15,6 +15,9 @@
 #SBATCH --time=04:00:00
 #SBATCH --output=%x-%j.out
 set -uo pipefail
+# Size CPU thread pools to the job's 4 CPUs, not the node's cores (GPU timings are unaffected).
+N=${SLURM_CPUS_PER_TASK:-4}
+export OPENBLAS_NUM_THREADS=$N OMP_NUM_THREADS=$N MKL_NUM_THREADS=$N NUMEXPR_NUM_THREADS=$N
 cd ~/mri_bench
 module load gcc 2>/dev/null || true  # Triton builds a small launcher with the C compiler
 COMMIT=$(cat repo/.commit 2>/dev/null || echo unknown)
