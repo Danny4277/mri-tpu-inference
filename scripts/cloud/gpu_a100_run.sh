@@ -10,15 +10,20 @@
 # Each step is its own process capped at 20 minutes; a failed step is logged and the next runs.
 # Usage (on the VM, next to repo.tar.gz and scans.tar.gz):
 #   nohup bash gpu_a100_run.sh <commit> > gpu_run.log 2>&1 &
+# On USC CARC, scripts/carc/a100_job.sbatch calls it with PY set and UNPACKED=1 (the login node
+# already unpacked repo/ and scans/ and downloaded the pilot scan and the bundle into repo/data).
 set -uo pipefail
-PY=~/gpu_venv/bin/python3
+PY="${PY:-$HOME/gpu_venv/bin/python3}"
 export TORCHINDUCTOR_FX_GRAPH_CACHE=0 TORCHINDUCTOR_AUTOGRAD_CACHE=0
 ROOT="$PWD/results"
-rm -rf repo scans results && mkdir -p repo scans "$ROOT"
-tar -xzf repo.tar.gz -C repo && tar -xzf scans.tar.gz -C scans
+rm -rf results && mkdir -p "$ROOT"
+if [ "${UNPACKED:-0}" != 1 ]; then
+  rm -rf repo scans && mkdir -p repo scans
+  tar -xzf repo.tar.gz -C repo && tar -xzf scans.tar.gz -C scans
+fi
 (cd scans && sha256sum -c ../repo/scripts/cloud/ds000114_scans.sha256) || { echo "scan checksum mismatch"; exit 1; }
 cd repo
-"$PY" -m pip install -q -e . --no-deps
+[ "${UNPACKED:-0}" = 1 ] || "$PY" -m pip install -q -e . --no-deps
 echo "${1:?pass the commit the tarball was built from}" > "$ROOT/commit.txt"
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv > "$ROOT/gpu.txt"
 "$PY" -c "import importlib.metadata as m; [print(p, m.version(p)) for p in ['torch','jax','jaxlib','flax','monai','numpy']]" > "$ROOT/versions.txt"
