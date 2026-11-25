@@ -2,7 +2,7 @@
 
 The 2026-11-25 profile showed MONAI's ``out[idx] += p`` runs eagerly on TPU as programs that
 copy the full (1, 133, D, H, W) fp32 accumulator (5.4 GB) for every one of the 196 windows: 58%
-of device time. The network is the same in every variant (compiled whole, fp32, 1 window per
+of device time. The network is the same in every variant (compiled whole, 1 window per
 batch, padded and copied as in ``mri_tpu_bench.seg``); only the stitching changes:
 
 * ``monai``            MONAI ``sliding_window_inference`` as in the benchmark (the baseline)
@@ -14,6 +14,8 @@ batch, padded and copied as in ``mri_tpu_bench.seg``); only the stitching change
 
 The own-loop variants use MONAI's window positions (``dense_patch_slices``) and constant
 blending, so they compute the same sum; the count map is built once on the host.
+``--dtype bf16`` runs the network in bf16 (as ``seg --dtypes bf16``: windows cast to bf16, logits
+back to fp32, so the stitching is fp32 either way). ``--scan`` picks the volume.
 Writes ``timings.json`` and ``label.npy`` (uint8, D x H x W) into ``--out``.
 """
 
@@ -36,10 +38,18 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--variant", required=True)
     ap.add_argument("--volumes", type=int, default=2)
+    ap.add_argument("--scan", default=None, help="NIfTI path (default: the pilot scan)")
+    ap.add_argument("--dtype", choices=("fp32", "bf16"), default="fp32")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    record = {"variant": args.variant, "status": "error", "error": None}
+    record = {
+        "variant": args.variant,
+        "dtype": args.dtype,
+        "scan": Path(args.scan).name if args.scan else "pilot",
+        "status": "error",
+        "error": None,
+    }
     try:
         record.update(run(args))
         record["status"] = "ok"
@@ -68,14 +78,15 @@ def run(args) -> dict:
         torch._dynamo.config.accumulated_recompile_limit = 4096
 
     dev = torch.device("tpu")
-    image_np = seg.preprocess(seg.load_raw_scan())  # (1, D, H, W)
+    image_np = seg.preprocess(seg.load_raw_scan(args.scan))  # (1, D, H, W)
     image = torch.from_numpy(image_np[None]).to(dev)  # (1, 1, D, H, W)
     spatial = tuple(image.shape[2:])
     if any(s < r for s, r in zip(spatial, ROI, strict=True)):
         raise RuntimeError("volume smaller than the window; this test does not pad")
-    net = seg.load_unest(seg.fetch_bundle()).to(dev).eval()
+    dtype = {"fp32": torch.float32, "bf16": torch.bfloat16}[args.dtype]
+    net = seg.load_unest(seg.fetch_bundle()).to(dev, dtype).eval()
     net = torch.compile(net, backend="tpu", dynamic=False)
-    model = seg.PaddedPredictor(net, 1, torch.float32)
+    model = seg.PaddedPredictor(net, 1, dtype)
 
     v = args.variant
     if v.startswith("monai"):
