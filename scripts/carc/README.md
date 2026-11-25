@@ -11,5 +11,5 @@ name (`bench`), user, node and run time in `squeue`.
 3. Submit: `cd ~/mri_bench && sbatch repo/scripts/carc/a100_job.sbatch`; watch with `squeue --me`.
 4. When it ends, copy back `~/mri_bench/gpu_results.tar.gz` and `~/mri_bench/bench-<jobid>.out`.
 
-Cost: 1 A100 (8 SU/min) + 4 CPUs (4) + 24 GB (6) = 18 SU per minute, about 2,200 SU for two
-hours. The job stops itself after 3 hours at most.
+Cost: 1 A100 (8 SU/min) + 4 CPUs (4) + 24 GB (6) = 18 SU per minute, about 2,700 SU for two and a
+half hours. The job stops itself after 4 hours at most (4,320 SU).

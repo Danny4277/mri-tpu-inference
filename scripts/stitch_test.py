@@ -15,7 +15,9 @@ batch, padded and copied as in ``mri_tpu_bench.seg``); only the stitching change
 The own-loop variants use MONAI's window positions (``dense_patch_slices``) and constant
 blending, so they compute the same sum; the count map is built once on the host.
 ``--dtype bf16`` runs the network in bf16 (as ``seg --dtypes bf16``: windows cast to bf16, logits
-back to fp32, so the stitching is fp32 either way). ``--scan`` picks the volume.
+back to fp32, so the stitching is fp32 either way). ``--scan`` picks the volume. ``--device cuda``
+runs the same test on a GPU (Inductor instead of the "tpu" backend); ``--sw-batch-size`` sets the
+windows per network call (MONAI variants only; the own-loop variants always use 1).
 Writes ``timings.json`` and ``label.npy`` (uint8, D x H x W) into ``--out``.
 """
 
@@ -40,6 +42,8 @@ def main() -> None:
     ap.add_argument("--volumes", type=int, default=2)
     ap.add_argument("--scan", default=None, help="NIfTI path (default: the pilot scan)")
     ap.add_argument("--dtype", choices=("fp32", "bf16"), default="fp32")
+    ap.add_argument("--device", choices=("tpu", "cuda"), default="tpu")
+    ap.add_argument("--sw-batch-size", type=int, default=1)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -47,6 +51,8 @@ def main() -> None:
         "variant": args.variant,
         "dtype": args.dtype,
         "scan": Path(args.scan).name if args.scan else "pilot",
+        "device": args.device,
+        "sw_batch_size": args.sw_batch_size,
         "status": "error",
         "error": None,
     }
@@ -64,7 +70,6 @@ def main() -> None:
 
 def run(args) -> dict:
     import torch._dynamo
-    import torch_tpu  # noqa: F401
     from monai.data.utils import dense_patch_slices
     from monai.inferers import sliding_window_inference
     from monai.inferers.utils import _get_scan_interval
@@ -77,7 +82,10 @@ def run(args) -> dict:
     if hasattr(torch._dynamo.config, "accumulated_recompile_limit"):
         torch._dynamo.config.accumulated_recompile_limit = 4096
 
-    dev = torch.device("tpu")
+    if args.device == "tpu":
+        import torch_tpu  # noqa: F401  registers the "tpu" device
+    backend = {"tpu": "tpu", "cuda": "inductor"}[args.device]
+    dev = torch.device(args.device)
     image_np = seg.preprocess(seg.load_raw_scan(args.scan))  # (1, D, H, W)
     image = torch.from_numpy(image_np[None]).to(dev)  # (1, 1, D, H, W)
     spatial = tuple(image.shape[2:])
@@ -85,10 +93,11 @@ def run(args) -> dict:
         raise RuntimeError("volume smaller than the window; this test does not pad")
     dtype = {"fp32": torch.float32, "bf16": torch.bfloat16}[args.dtype]
     net = seg.load_unest(seg.fetch_bundle()).to(dev, dtype).eval()
-    net = torch.compile(net, backend="tpu", dynamic=False)
-    model = seg.PaddedPredictor(net, 1, dtype)
-
+    net = torch.compile(net, backend=backend, dynamic=False)
     v = args.variant
+    sw = args.sw_batch_size if v.startswith("monai") else 1
+    model = seg.PaddedPredictor(net, sw, dtype)
+
     if v.startswith("monai"):
         kw = {}
         if v == "monai_buf1":
@@ -100,7 +109,7 @@ def run(args) -> dict:
 
         def volume() -> torch.Tensor:
             return sliding_window_inference(
-                image, roi_size=ROI, sw_batch_size=1, predictor=model, overlap=OVERLAP, **kw
+                image, roi_size=ROI, sw_batch_size=sw, predictor=model, overlap=OVERLAP, **kw
             )
 
     elif v in ("compiled_static", "compiled_dynamic"):
@@ -115,7 +124,7 @@ def run(args) -> dict:
         def add_window(out: torch.Tensor, p: torch.Tensor, z: int, y: int, x: int) -> None:
             out[:, :, z : z + ROI[0], y : y + ROI[1], x : x + ROI[2]] += p
 
-        add = torch.compile(add_window, backend="tpu", dynamic=(v == "compiled_dynamic"))
+        add = torch.compile(add_window, backend=backend, dynamic=(v == "compiled_dynamic"))
 
         def volume() -> torch.Tensor:
             out = None

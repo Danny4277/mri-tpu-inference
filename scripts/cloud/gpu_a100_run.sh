@@ -6,6 +6,9 @@
 #   2. Experiment 2 on the pilot scan: compiled at 4 windows per batch (the bundle's) and at 1
 #      (the TPU's), default / "high" / "highest", plus bf16 and eager default.
 #   3. The five ds000114 scans: compiled, 4 windows per batch, default / "high" / "highest".
+#   4. The TPU stitching test (scripts/stitch_test.py --device cuda): MONAI default vs
+#      buffer_steps=1 on the pilot at 4 and 1 windows per batch, fp32 and bf16; then buffer_steps=1
+#      at 4 windows per batch, fp32, on the five scans. So the GPU gets the same fix the TPU got.
 # The Inductor caches are off so no compiled program is reused across precisions.
 # Each step is its own process capped at 20 minutes; a failed step is logged and the next runs.
 # Usage (on the VM, next to repo.tar.gz and scans.tar.gz):
@@ -62,5 +65,22 @@ for f in $(ls ../scans/*.nii.gz | sort); do
   for prec in default high highest; do
     step seg --device cuda --scan "$f" --mode compile --dtypes fp32 --matmul-precision $prec $TIMED --out "$ROOT/exp2/$sub"
   done
+done
+# 4. Stitching: the TPU's fix (MONAI buffer_steps=1) on the GPU
+stitch() {  # stitch <out name> <scan path or ""> <variant> <dtype> <windows per batch>
+  echo "=== $(date -u +%H:%M:%S) stitch $*"
+  scan_arg=(); [ -n "$2" ] && scan_arg=(--scan "$2")
+  timeout 1200 "$PY" scripts/stitch_test.py --device cuda --variant "$3" --dtype "$4" \
+    --sw-batch-size "$5" --volumes 3 "${scan_arg[@]}" --out "$ROOT/stitch/$1/$3-$4-sw$5" 2>&1 | tail -4
+  local rc=${PIPESTATUS[0]}; echo "=== exit $rc"; printf 'stitch %s\t%s\n' "$*" "$rc" >> "$LOG"
+}
+for sw in 4 1; do
+  for dt in fp32 bf16; do
+    stitch pilot "" monai "$dt" "$sw"
+    stitch pilot "" monai_buf1 "$dt" "$sw"
+  done
+done
+for f in $(ls ../scans/*.nii.gz | sort); do
+  stitch "$(basename "$f" | cut -d_ -f1)" "$f" monai_buf1 fp32 4
 done
 cd .. && tar -czf gpu_results.tar.gz results && echo "packed $(du -h gpu_results.tar.gz | cut -f1)"
