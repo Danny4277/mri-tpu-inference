@@ -1,0 +1,20 @@
+{
+ "variant": "monai_buf1",
+ "dtype": "fp32",
+ "scan": "sub-01_ses-test_T1w.nii.gz",
+ "status": "ok",
+ "error": null,
+ "warmup_s": 83.34019032800006,
+ "times_s": [
+  8.124807895000004,
+  8.131646425000099,
+  8.133994315000109
+ ],
+ "median_s": 8.131646425000099,
+ "shape": [
+  256,
+  156,
+  256
+ ],
+ "torch": "2.13.0+cu130"
+}
