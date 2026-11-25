@@ -1,0 +1,5 @@
+{
+ "variant": "compiled_dynamic",
+ "status": "error",
+ "error": "BackendCompilerFailed: backend='tpu' raised:\nNotImplementedError: TPU backend does not support torch.compile(..., dynamic=True, ...). Please run torch.compile() with dynamic=None or default dynamism i.e. torch.compile(model) and try again.\n\nSet TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS=\"+dynamo\"\n"
+}
