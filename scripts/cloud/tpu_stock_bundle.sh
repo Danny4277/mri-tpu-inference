@@ -13,8 +13,8 @@ rm -rf repo && mkdir repo && tar -xzf repo.tar.gz -C repo && cd repo
 "$PY" -m pip install -q "pytorch-ignite>=0.4.11"   # MONAI's evaluator engine
 echo "${1:?pass the commit the tarball was built from}" > "$OUT/../commit.txt"
 "$PY" -c "import importlib.metadata as m; [print(p, m.version(p)) for p in ['torch','torch_tpu','monai','pytorch-ignite']]" | tee "$OUT/../versions.txt"
-SCAN=$("$PY" -c "from mri_tpu_bench import data; print(data.fetch_default_scan().resolve())")
-BUNDLE=$("$PY" -c "from mri_tpu_bench import seg; print(seg.fetch_bundle().resolve())")
+SCAN=$("$PY" -c "from mri_tpu_bench import data; print(data.fetch_default_scan().resolve())" | tail -n 1)
+BUNDLE=$("$PY" -c "from mri_tpu_bench import seg; print(seg.fetch_bundle().resolve())" | tail -n 1)
 LOG="$OUT/../step_log.tsv"; printf 'mode\texit\n' > "$LOG"
 for mode in eager compile; do
   flag=""; [ "$mode" = compile ] && flag="--compile"

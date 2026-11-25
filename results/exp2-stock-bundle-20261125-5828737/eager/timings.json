@@ -1,0 +1,19 @@
+{
+  "mode": "eager",
+  "device": "tpu",
+  "status": "ok",
+  "error": null,
+  "scan": "ds114_sub009_highres.nii",
+  "copies": 4,
+  "first_s": 23.323393373000044,
+  "steady_median_s": 14.798411319000024,
+  "times_s": [
+    23.323393373000044,
+    14.82737176799992,
+    14.798411319000024,
+    14.78571671099985
+  ],
+  "total_s": 68.90734282999995,
+  "torch": "2.13.0+cu130",
+  "sw_batch_size": 4
+}

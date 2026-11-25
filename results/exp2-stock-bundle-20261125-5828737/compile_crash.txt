@@ -1,0 +1,6 @@
+    @     0x7a5ab9956bbf  xla::jellyfish::FusionEmitter::AddInput()
+    @     0x7a5ab98f07e1  xla::jellyfish::SpatialMajorConvolution::InitFusionEmitters()
+    @     0x7a5ab98f4677  xla::jellyfish::SpatialMajorConvolution::Emit()
+*** SIGABRT received by PID 10082 (TID 10614) on cpu 33, si_code=-6, from PID 10082; ***
+F1125 03:41:12.607031   10614 fusion_emitter.cc:3281] Check failed: CollapsedBoundIsAdmissible(current_scaled_dim_window_bound, scaled_base_bound, operand_chunk_counts, bitcast_input_info.collapsed_dims) Scaled window bound is not full coverage nor a power of 2 with rectangular placements.
+=== exit 134
