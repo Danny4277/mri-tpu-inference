@@ -18,6 +18,8 @@ blending, so they compute the same sum; the count map is built once on the host.
 back to fp32, so the stitching is fp32 either way). ``--scan`` picks the volume. ``--device cuda``
 runs the same test on a GPU (Inductor instead of the "tpu" backend); ``--sw-batch-size`` sets the
 windows per network call (MONAI variants only; the own-loop variants always use 1).
+``--precision`` sets ``torch.set_float32_matmul_precision`` before compiling (TPU: default is one
+bf16 pass, "high" 3, "highest" 6; CUDA: "highest" also turns cuDNN TF32 off, as ``seg`` does).
 Writes ``timings.json`` and ``label.npy`` (uint8, D x H x W) into ``--out``.
 """
 
@@ -44,6 +46,7 @@ def main() -> None:
     ap.add_argument("--dtype", choices=("fp32", "bf16"), default="fp32")
     ap.add_argument("--device", choices=("tpu", "cuda"), default="tpu")
     ap.add_argument("--sw-batch-size", type=int, default=1)
+    ap.add_argument("--precision", choices=("default", "high", "highest"), default="default")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -53,6 +56,7 @@ def main() -> None:
         "scan": Path(args.scan).name if args.scan else "pilot",
         "device": args.device,
         "sw_batch_size": args.sw_batch_size,
+        "precision": args.precision,
         "status": "error",
         "error": None,
     }
@@ -85,6 +89,13 @@ def run(args) -> dict:
     if args.device == "tpu":
         import torch_tpu  # noqa: F401  registers the "tpu" device
     backend = {"tpu": "tpu", "cuda": "inductor"}[args.device]
+    if args.precision != "default":
+        torch.set_float32_matmul_precision(args.precision)
+    flags = {"float32_matmul_precision": torch.get_float32_matmul_precision()}
+    if args.device == "cuda":
+        from mri_tpu_bench import torch_model
+
+        flags.update(torch_model.configure_cuda(args.precision))
     dev = torch.device(args.device)
     image_np = seg.preprocess(seg.load_raw_scan(args.scan))  # (1, D, H, W)
     image = torch.from_numpy(image_np[None]).to(dev)  # (1, 1, D, H, W)
@@ -158,6 +169,7 @@ def run(args) -> dict:
         "median_s": float(np.median(times)),
         "shape": list(label.shape),
         "torch": torch.__version__,
+        "flags": flags,
     }
     if v.startswith("compiled"):
         rec["windows"] = record_windows
