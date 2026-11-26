@@ -17,6 +17,7 @@ November 2026. Jobs go through the TPU agent suite's `compute` command
 | `tpu_stock_bundle.sh` | Experiment 2, stock: the MONAI bundle's own `inference.json` (SlidingWindowInferer, 4 windows per batch, postprocessing, SaveImaged) with only the device switched to TPU, via `scripts/stock_bundle.py`; eager, then `torch.compile(backend="tpu")`. Pilot scan run 4 times, end-to-end time per scan. Packs `stock_results.tar.gz`. |
 | `tpu_stitch_test.sh` | Experiment 2: compiled UNesT (fp32, 1 window per batch) on the pilot scan with different sliding-window stitching (MONAI default, MONAI `buffer_steps` 1 and 4, an own loop with a compiled add, static and dynamic), via `scripts/stitch_test.py`. Packs `stitch_results.tar.gz`. |
 | `tpu_stitch_scans.sh` | Experiment 2: the stitching fix (MONAI `buffer_steps=1`) with bf16 on the pilot, and default fp32, fix fp32 and fix bf16 on ds000114 sub-01..05, via `scripts/stitch_test.py`. Needs `scans.tar.gz`. Packs `stitch_scans_results.tar.gz`. |
+| `tpu_arch_pilot.sh` | Architecture pilot: network-only time per 96^3 window and error against CPU fp32 for SegResNet, SwinUNETR (feature size 12/24/48), UNETR and UNesT (1 -> 133 channels; random weights except UNesT), fp32 at `highest`/`high`/default and bf16, via `scripts/arch_pilot.py`. Each step compiled from scratch with clean caches, capped at 15 minutes. Packs `arch_pilot_results.tar.gz`. |
 | `diagnose_layers.py` | Per-stage timing (fp32 vs bf16) and per-layer error against float64 with `highest` precision, eager vs compiled. |
 
 ## Cost rules
