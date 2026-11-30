@@ -70,17 +70,62 @@ The A100 leads at base CNN width; the TPU leads at larger widths in this control
 
 ---
 
-## 04 — Expected Contribution
+## 04 — Expected vs. Found
 
-Establish a reproducible understanding of how model architecture, accelerator hardware, compilation, and numerical precision interact to influence medical imaging inference.
-
-**Research in progress:** Matched-precision GPU validation, GPU architecture comparisons, and cost-per-scan analysis remain pending.
+| We expected… | What we found | Verdict |
+| --- | --- | :---: |
+| AI accelerators would be far faster than a CPU | 50–60× faster than the Apple M4 Pro (2.56 s vs. 39–61 ms per 10,000 patches) | ✅ Confirmed |
+| The TPU would match or beat the A100 | The A100 is faster on the smallest model (1.07–1.89×). The TPU leads from 2–4× width, and at 8× width it is 3× faster at default precision and 8× faster at true FP32 | ⚠️ Depends on model size |
+| …including on the real whole-brain model | A100 3.20 s vs. TPU 8.1 s per brain (configurations not yet matched) | ❌ Not yet |
+| JAX would run best on the TPU | JAX is 1.3× faster than compiled PyTorch | ✅ Confirmed |
+| The TPU's default precision would change more of the output than the GPU's | 0.22% vs. 0.019% of voxels differ from the CPU FP32 reference, about 12× more | ✅ Confirmed |
 
 ---
 
-## 05 — Technical Documentation
+## 05 — What the Results Mean
 
-Expand the sections below for detailed evidence, experimental controls, reproduction instructions and references. The [full write-up](docs/DETAILS.md) also has the expected-vs-found table with the evidence for each claim.
+- **There is no single best chip.** The winner depends on model size and on the precision required. Larger, compute-heavy models favor the TPU; small models and today's whole-brain pipeline favor the A100.
+- **"FP32" is not the same arithmetic on every chip.** By default the TPU does one bfloat16 pass and the A100 uses TF32, so benchmarks that don't state precision are not comparable. For medical outputs, set precision explicitly: on the TPU, `high` gives near-full-precision segmentations for 1.5× the time.
+- **Current 3D medical networks leave the TPU mostly idle.** Six architectures run in 15–35 ms per window although their FLOPs differ 14×, reaching about 3% of peak. Something other than arithmetic limits them, so model and kernel design may matter as much as chip choice.
+- **Software matters as much as hardware.**
+  - Framework and compilation choices change speed.
+  - Compiler behavior can silently change results: a cached program ran at the wrong precision.
+
+**Expected contribution:** a reproducible understanding of how model architecture, accelerator hardware, compilation and numerical precision interact in medical imaging inference.
+
+---
+
+## 06 — Limitations
+
+- **Hardware scope.** The study uses one TPU generation on a single chip (v6e-1) and an older-generation GPU (A100). An H100 would be the current-generation peer.
+- **Uncontrolled GPU environment.** The Experiment 1 GPU runs used Colab, where software versions are not under our control. The TPU runs used pinned versions on Google Cloud.
+- **Whole-brain comparison not yet matched.** The A100 UNesT run predates the TPU's stitching fix and used different settings.
+- **Agreement is not accuracy.** "Voxels differing" is measured against a CPU FP32 reference, not expert ground-truth labels.
+  - UNesT ran on scans that are not skull-stripped.
+  - The scans come from one public dataset (6 people).
+- **Architecture pilot is preliminary.**
+  - TPU only, batch size 1.
+  - Five of the six networks use random weights.
+- **Experiment 1 at base width is dominated by patch extraction,** not the CNN itself.
+- **Cost is list price only.** The TPU v6e is $2.70 per chip-hour in us-east1/us-east5 ([Cloud TPU pricing](https://cloud.google.com/tpu/pricing)). Cost per scan has not been computed.
+- **TorchTPU is early software (0.3.0).** Results may change with later releases.
+
+---
+
+## 07 — Future Work
+
+1. **Matched whole-brain comparison:** A100 UNesT runs at matched precision with the stitching fix (queued on USC CARC).
+2. **Architecture pilot on the A100:** decide whether the latency floor is the TPU's or the models'.
+3. **Profile the TPU's per-window floor:** check full-resolution layers with few channels, and layout padding.
+4. **Remove the patch-extraction loop** from Experiment 1.
+5. **Cost per scan** at matched numerical agreement.
+6. **Report the TorchTPU issues** found to the developers.
+
+---
+
+## 08 — Technical Documentation
+
+Expand the sections below for detailed evidence, experimental controls, reproduction instructions and references. The [full write-up](docs/DETAILS.md) lists the results folder behind each claim.
 
 <details>
 <summary><b>Detailed experimental findings and evidence</b></summary>
@@ -134,25 +179,6 @@ Across all six configurations, relative numerical error separates by precision: 
 These are network-only TPU measurements; the corresponding A100 runs are required before attributing the observed latency floor to the TPU rather than the models.
 
 Evidence: [architecture pilot](results/arch-pilot-20261127-10c2263/).
-
-</details>
-
-<details>
-<summary><b>Limitations and future work</b></summary>
-
-### Current status and future work
-
-The preliminary results suggest that no single accelerator is best for every workload or precision requirement. Matched numerical agreement, equivalent inference pipelines and comparable execution settings are essential for interpreting performance differences.
-
-**Remaining work:**
-
-1. Complete A100 UNesT runs at matched numerical agreement with the stitching fix (queued on USC CARC as of the reported update).
-2. Run the architecture pilot on the A100 (`scripts/arch_pilot.py --device cuda`).
-3. Profile the TPU per-window latency floor, including full-resolution layers with few channels and possible layout padding.
-4. Investigate removal of the patch-extraction loop that dominates Experiment 1 at base width.
-5. Calculate cost per scan at matched numerical agreement and document the TorchTPU compiler issues.
-
-Cost context: the reported TPU v6e price is $2.70 per chip-hour in us-east1/us-east5 ([Cloud TPU pricing](https://cloud.google.com/tpu/pricing)). Cost per scan remains to be established.
 
 </details>
 
