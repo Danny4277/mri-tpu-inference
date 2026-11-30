@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" width="760" height="150" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <title>UNesT on the TPU v6e: 89% of network execution time is memory-bound operations, 11% other operations</title>
+  <rect width="760" height="150" rx="10" fill="#ffffff"/>
+  <text x="30" y="34" font-size="18" font-weight="600" fill="#1f2328">UNesT TPU execution profile</text>
+  <text x="30" y="54" font-size="13" fill="#59636e">Share of network execution time, by XProf's classification</text>
+  <rect x="30" y="70" width="623" height="34" fill="#1a73e8"/>
+  <rect x="653" y="70" width="77" height="34" fill="#c9d1d9"/>
+  <text x="46" y="93" font-size="14" font-weight="600" fill="#ffffff">Memory-bound operations · 89%</text>
+  <text x="691" y="93" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">11%</text>
+  <text x="30" y="132" font-size="11" fill="#59636e">UNesT only; not measured across the six networks. Source: results/exp2-profile-20261125-d1ac7e0/</text>
+</svg>
