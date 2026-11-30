@@ -1,0 +1,5 @@
+torch 2.13.0
+torch_tpu 0.3.0
+monai 1.6.1
+libtpu 0.0.53.2
+einops 0.8.2
