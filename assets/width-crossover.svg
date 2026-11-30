@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<title>Median time per 10,000 MRI patches by CNN width. Default FP32: TPU 46, 53, 62, 91 ms; A100 40, 64, 120, 273 ms. True FP32: TPU 61, 89, 135, 244 ms; A100 57, 156, 528, 1958 ms.</title>
+<rect width="760" height="400" rx="10" fill="#ffffff"/>
+<text x="30" y="32" font-size="18" font-weight="600" fill="#1f2328">Which accelerator is faster depends on model size</text>
+<text x="30" y="52" font-size="13" fill="#59636e">Median ms per 10,000 patches (lower is better) · <tspan fill="#1a73e8" font-weight="600">● TPU v6e-1 (JAX)</tspan>   <tspan fill="#5e8e00" font-weight="600">● A100 40GB (JAX)</tspan></text>
+<g transform="translate(0,16)">
+<text x="50" y="68" font-size="15" font-weight="600" fill="#1f2328">Default FP32 (TPU: 1 bf16 pass · A100: TF32)</text>
+<line x1="50" x2="350" y1="290.0" y2="290.0" stroke="#e5e7eb"/>
+<text x="42" y="294.0" font-size="11" fill="#59636e" text-anchor="end">0</text>
+<line x1="50" x2="350" y1="223.3" y2="223.3" stroke="#e5e7eb"/>
+<text x="42" y="227.3" font-size="11" fill="#59636e" text-anchor="end">100</text>
+<line x1="50" x2="350" y1="156.7" y2="156.7" stroke="#e5e7eb"/>
+<text x="42" y="160.7" font-size="11" fill="#59636e" text-anchor="end">200</text>
+<line x1="50" x2="350" y1="90.0" y2="90.0" stroke="#e5e7eb"/>
+<text x="42" y="94.0" font-size="11" fill="#59636e" text-anchor="end">300</text>
+<text x="70.0" y="308" font-size="12" fill="#59636e" text-anchor="middle">1×</text>
+<text x="156.7" y="308" font-size="12" fill="#59636e" text-anchor="middle">2×</text>
+<text x="243.3" y="308" font-size="12" fill="#59636e" text-anchor="middle">4×</text>
+<text x="330.0" y="308" font-size="12" fill="#59636e" text-anchor="middle">8×</text>
+<polyline points="70.0,263.6 156.7,247.7 243.3,209.7 330.0,107.9" fill="none" stroke="#5e8e00" stroke-width="3"/>
+<circle cx="70.0" cy="263.6" r="4" fill="#5e8e00"/>
+<circle cx="156.7" cy="247.7" r="4" fill="#5e8e00"/>
+<circle cx="243.3" cy="209.7" r="4" fill="#5e8e00"/>
+<circle cx="330.0" cy="107.9" r="4" fill="#5e8e00"/>
+<polyline points="70.0,259.1 156.7,254.8 243.3,248.9 330.0,229.6" fill="none" stroke="#1a73e8" stroke-width="3"/>
+<circle cx="70.0" cy="259.1" r="4" fill="#1a73e8"/>
+<circle cx="156.7" cy="254.8" r="4" fill="#1a73e8"/>
+<circle cx="243.3" cy="248.9" r="4" fill="#1a73e8"/>
+<circle cx="330.0" cy="229.6" r="4" fill="#1a73e8"/>
+<text x="322.0" y="99.9" font-size="12" font-weight="600" fill="#5e8e00" text-anchor="end">A100 273 ms</text>
+<text x="322.0" y="219.6" font-size="12" font-weight="600" fill="#1a73e8" text-anchor="end">TPU 91 ms</text>
+<text x="200.0" y="328" font-size="12" fill="#59636e" text-anchor="middle">CNN width (1× = 74k parameters, 8× = 4.5M)</text>
+<text x="430" y="68" font-size="15" font-weight="600" fill="#1f2328">True FP32 ("highest")</text>
+<line x1="430" x2="730" y1="290.0" y2="290.0" stroke="#e5e7eb"/>
+<text x="422" y="294.0" font-size="11" fill="#59636e" text-anchor="end">0</text>
+<line x1="430" x2="730" y1="240.0" y2="240.0" stroke="#e5e7eb"/>
+<text x="422" y="244.0" font-size="11" fill="#59636e" text-anchor="end">500</text>
+<line x1="430" x2="730" y1="190.0" y2="190.0" stroke="#e5e7eb"/>
+<text x="422" y="194.0" font-size="11" fill="#59636e" text-anchor="end">1,000</text>
+<line x1="430" x2="730" y1="140.0" y2="140.0" stroke="#e5e7eb"/>
+<text x="422" y="144.0" font-size="11" fill="#59636e" text-anchor="end">1,500</text>
+<line x1="430" x2="730" y1="90.0" y2="90.0" stroke="#e5e7eb"/>
+<text x="422" y="94.0" font-size="11" fill="#59636e" text-anchor="end">2,000</text>
+<text x="450.0" y="308" font-size="12" fill="#59636e" text-anchor="middle">1×</text>
+<text x="536.7" y="308" font-size="12" fill="#59636e" text-anchor="middle">2×</text>
+<text x="623.3" y="308" font-size="12" fill="#59636e" text-anchor="middle">4×</text>
+<text x="710.0" y="308" font-size="12" fill="#59636e" text-anchor="middle">8×</text>
+<polyline points="450.0,284.3 536.7,274.4 623.3,237.2 710.0,94.2" fill="none" stroke="#5e8e00" stroke-width="3"/>
+<circle cx="450.0" cy="284.3" r="4" fill="#5e8e00"/>
+<circle cx="536.7" cy="274.4" r="4" fill="#5e8e00"/>
+<circle cx="623.3" cy="237.2" r="4" fill="#5e8e00"/>
+<circle cx="710.0" cy="94.2" r="4" fill="#5e8e00"/>
+<polyline points="450.0,283.9 536.7,281.1 623.3,276.5 710.0,265.6" fill="none" stroke="#1a73e8" stroke-width="3"/>
+<circle cx="450.0" cy="283.9" r="4" fill="#1a73e8"/>
+<circle cx="536.7" cy="281.1" r="4" fill="#1a73e8"/>
+<circle cx="623.3" cy="276.5" r="4" fill="#1a73e8"/>
+<circle cx="710.0" cy="265.6" r="4" fill="#1a73e8"/>
+<text x="702.0" y="86.2" font-size="12" font-weight="600" fill="#5e8e00" text-anchor="end">A100 1,958 ms</text>
+<text x="702.0" y="255.6" font-size="12" font-weight="600" fill="#1a73e8" text-anchor="end">TPU 244 ms</text>
+<text x="580.0" y="328" font-size="12" fill="#59636e" text-anchor="middle">CNN width (1× = 74k parameters, 8× = 4.5M)</text>
+</g>
+<text x="30" y="384" font-size="11" fill="#59636e">Best batch size per platform. The A100 is faster at 1× width; the TPU from 2× (default and true FP32). Source: results/colab-a100-20261119-width/</text>
+</svg>

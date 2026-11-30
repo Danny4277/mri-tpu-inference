@@ -45,6 +45,8 @@ Three-dimensional medical imaging requires significant computational resources. 
 
 <sub>Hardware and framework coverage varies by experiment: Experiment 1 compares JAX and PyTorch; Experiment 2 uses PyTorch/MONAI; the architecture pilot is currently TPU-only.</sub>
 
+> **Experimental reproducibility.** Controlled comparisons use shared model weights, identical inputs, the same timing end point (output on the host), interleaved randomized benchmark rounds (Experiment 1), and validation against common reference outputs. Hardware, software versions, execution settings and results are recorded with every run to support independent reproduction.
+
 ---
 
 ## 03 — Preliminary Results
@@ -60,66 +62,91 @@ Three-dimensional medical imaging requires significant computational resources. 
 </tr>
 </table>
 
-### Accelerator performance at 8× model width
+### Impact of model width on accelerator performance
 
-<p align="center"><img src="assets/accelerator-latency.svg" alt="True FP32 latency for 10,000 MRI patches: Google TPU v6e 244 milliseconds; NVIDIA A100 1,958 milliseconds. Lower is better." width="760"></p>
+<p align="center"><img src="assets/width-crossover.svg" alt="Median time per 10,000 MRI patches by CNN width. Default FP32: TPU 46, 53, 62, 91 ms; A100 40, 64, 120, 273 ms. True FP32: TPU 61, 89, 135, 244 ms; A100 57, 156, 528, 1,958 ms." width="760"></p>
 
-*Source: [model-width sweep](results/colab-a100-20261119-width/). Preliminary results through November 27, 2026.*
+The A100 leads at the smallest width. The TPU leads from 2× width, and its advantage grows to 3× at default precision and 8× at true FP32. *Source: [model-width sweep](results/colab-a100-20261119-width/).*
 
-The A100 leads at base CNN width; the TPU leads at larger widths in this controlled sweep. Voxel disagreement measures numerical agreement with CPU FP32, not clinical segmentation accuracy.
+### Improving numerical reproducibility on the TPU
 
----
+<p align="center"><img src="assets/precision-tradeoff.svg" alt="Compiled UNesT on TPU v6e, seconds per brain and disagreement with CPU FP32: default 8.1 s and 0.18–0.28% of voxels; high 12.2 s and 0.0014–0.0023%; highest 17.0–18.3 s and 8–19 voxels." width="760"></p>
 
-## 04 — Expected vs. Found
+Raising the TPU's matmul precision makes its segmentations nearly identical to the CPU FP32 output, at a cost in time. All three times are measured. *Source: [six-scan precision sweep](results/exp2-stitch-precision-20261126-459e320/).*
 
-| We expected… | What we found | Verdict |
-| --- | --- | :---: |
-| AI accelerators would be far faster than a CPU | 50–60× faster than the Apple M4 Pro (2.56 s vs. 39–61 ms per 10,000 patches) | ✅ Confirmed |
-| The TPU would match or beat the A100 | The A100 is faster on the smallest model (1.07–1.89×). The TPU leads from 2–4× width, and at 8× width it is 3× faster at default precision and 8× faster at true FP32 | ⚠️ Depends on model size |
-| …including on the real whole-brain model | A100 3.20 s vs. TPU 8.1 s per brain (configurations not yet matched) | ❌ Not yet |
-| JAX would run best on the TPU | JAX is 1.3× faster than compiled PyTorch | ✅ Confirmed |
-| The TPU's default precision would change more of the output than the GPU's | 0.22% vs. 0.019% of voxels differ from the CPU FP32 reference, about 12× more | ✅ Confirmed |
+*Preliminary results through November 27, 2026. Voxel disagreement measures numerical agreement with CPU FP32, not clinical segmentation accuracy.*
 
 ---
 
-## 05 — What the Results Mean
+## 04 — Hypotheses & Experimental Findings
 
-- **There is no single best chip.** The winner depends on model size and on the precision required. Larger, compute-heavy models favor the TPU; small models and today's whole-brain pipeline favor the A100.
-- **"FP32" is not the same arithmetic on every chip.** By default the TPU does one bfloat16 pass and the A100 uses TF32, so benchmarks that don't state precision are not comparable. For medical outputs, set precision explicitly: on the TPU, `high` gives near-full-precision segmentations for 1.5× the time.
-- **Current 3D medical networks leave the TPU mostly idle.** Six architectures run in 15–35 ms per window although their FLOPs differ 14×, reaching about 3% of peak. Something other than arithmetic limits them, so model and kernel design may matter as much as chip choice.
-- **Software matters as much as hardware.**
-  - Framework and compilation choices change speed.
-  - Compiler behavior can silently change results: a cached program ran at the wrong precision.
-
-**Expected contribution:** a reproducible understanding of how model architecture, accelerator hardware, compilation and numerical precision interact in medical imaging inference.
-
----
-
-## 06 — Limitations
-
-- **Hardware scope.** The study uses one TPU generation on a single chip (v6e-1) and an older-generation GPU (A100). An H100 would be the current-generation peer.
-- **Uncontrolled GPU environment.** The Experiment 1 GPU runs used Colab, where software versions are not under our control. The TPU runs used pinned versions on Google Cloud.
-- **Whole-brain comparison not yet matched.** The A100 UNesT run predates the TPU's stitching fix and used different settings.
-- **Agreement is not accuracy.** "Voxels differing" is measured against a CPU FP32 reference, not expert ground-truth labels.
-  - UNesT ran on scans that are not skull-stripped.
-  - The scans come from one public dataset (6 people).
-- **Architecture pilot is preliminary.**
-  - TPU only, batch size 1.
-  - Five of the six networks use random weights.
-- **Experiment 1 at base width is dominated by patch extraction,** not the CNN itself.
-- **Cost is list price only.** The TPU v6e is $2.70 per chip-hour in us-east1/us-east5 ([Cloud TPU pricing](https://cloud.google.com/tpu/pricing)). Cost per scan has not been computed.
-- **TorchTPU is early software (0.3.0).** Results may change with later releases.
+| Research hypothesis | Experimental finding | Assessment |
+| --- | --- | --- |
+| Hardware accelerators substantially outperform CPUs. | In Experiment 1, TPU and GPU inference are about 50–60× faster than the CPU baseline: 2.56 s on the M4 Pro vs. 39–61 ms. | **Supported** |
+| TPU inference matches or exceeds GPU performance. | The A100 leads at the smallest CNN width (1.07–1.89×). The TPU leads at larger widths: at 8× width it is 3× faster at default precision and 8× faster at true FP32. | **Workload-dependent** |
+| TPU advantages generalize to pretrained medical imaging models. | Preliminary UNesT results favor the A100: 3.20 s vs. 8.1 s per brain. Comparisons at matched execution settings and precision are still pending. | **Inconclusive** |
+| JAX provides stronger inference performance on the TPU than PyTorch. | In the controlled benchmark, JAX is about 1.3× faster than compiled PyTorch at default precision. At true FP32 the two are close: 71–92 ms vs. 83–93 ms. | **Supported** (at default precision) |
+| Default numerical precision differs across accelerator platforms. | At default settings, the TPU's outputs differ more from the reference than the A100's in both experiments: 7.7e-3 vs. about 1e-3 maximum error in Experiment 1, and 0.22% vs. 0.019% of UNesT voxels. | **Supported** |
 
 ---
 
-## 07 — Future Work
+## 05 — Discussion & Research Implications
 
-1. **Matched whole-brain comparison:** A100 UNesT runs at matched precision with the stitching fix (queued on USC CARC).
-2. **Architecture pilot on the A100:** decide whether the latency floor is the TPU's or the models'.
-3. **Profile the TPU's per-window floor:** check full-resolution layers with few channels, and layout padding.
-4. **Remove the patch-extraction loop** from Experiment 1.
-5. **Cost per scan** at matched numerical agreement.
-6. **Report the TorchTPU issues** found to the developers.
+**Accelerator performance is workload-dependent.** No single accelerator outperforms the others in every configuration tested. Model size, computational intensity and execution strategy determine which platform is fastest.
+
+**Numerical precision must be explicitly controlled.** "FP32" does not mean the same arithmetic on every platform: by default the TPU runs one bfloat16 pass and the A100 uses TF32. Meaningful accelerator comparisons need explicit precision settings and validation against common reference outputs.
+
+**Theoretical performance does not guarantee practical efficiency.**
+- Six 3D segmentation network configurations take 15–35 ms per window on the TPU, although their FLOPs differ 14×.
+- The highest effective throughput, counting convolution and matmul FLOPs only, is about 3% of the TPU's theoretical bf16 peak.
+- A profile of UNesT attributes 89% of the network's TPU time to memory-bound operations.
+- These results point to data movement rather than arithmetic as the limit, but the other networks have not been profiled.
+
+**Software execution is a critical performance factor.**
+- Framework choice and compilation mode change TPU performance: JAX is 1.3× faster than compiled PyTorch, and shape-generic graphs were 1.7–380× slower than static ones.
+- Compiler behavior also affected reproducibility: a cached program silently ran at the wrong precision.
+- Hardware capabilities alone do not predict inference efficiency.
+
+**Research contribution.** This research aims to establish a reproducible benchmarking methodology. It also provides practical guidance on choosing hardware, model architectures and execution strategies that balance computational efficiency, numerical reliability and cost in 3D medical imaging.
+
+---
+
+## 06 — Research Limitations
+
+| Category | Limitation |
+| --- | --- |
+| Hardware generalizability | The study evaluates a Google TPU v6e-1 (single chip), an NVIDIA A100 40 GB (Ampere architecture) and an Apple M4 Pro. Findings may not generalize to other accelerator generations, such as the NVIDIA H100, or to multi-chip configurations. |
+| Environmental reproducibility | The GPU runs for Experiment 1 used Colab, where hardware and software configurations are not fully controlled. The A100 and TPU software versions were not identical. |
+| Experimental comparability | Fully matched A100 whole-brain segmentation experiments are still pending. The existing A100 UNesT run predates the stitching fix used on the TPU. In the width sweep, numerical agreement was checked only at the base width. |
+| Clinical validation | Numerical agreement is measured against computational reference outputs, not expert-annotated segmentation labels. |
+| Dataset diversity | Whole-brain segmentation experiments use six T1 MRI scans from a single public dataset. The scans are not skull-stripped. |
+| Architecture analysis | The architecture pilot is TPU-only, at batch size 1. Five of its six networks use randomly initialized weights. |
+| Task scope | Experiment 1 uses a randomly initialized CNN. It measures computational performance, not clinical task performance. At base width, most of its TPU time goes to patch extraction. |
+| Timing scope | Warm inference latency excludes compilation. Compilation is recorded separately and takes up to about 9 minutes on the TPU (UNesT at "highest"), which matters for small or one-off workloads. |
+| Memory measurement | Peak memory is recorded only where a backend reports it, and reporting methods differ, so memory is not compared across platforms. |
+| Economic evaluation | Cost is based on published pricing: $2.70 per chip-hour for the TPU v6e in us-east1/us-east5 ([Cloud TPU pricing](https://cloud.google.com/tpu/pricing)). Matched cost-per-scan comparisons are not yet complete. |
+| Software maturity | TorchTPU (0.3.0) is still evolving, so the observed compiler behavior may be specific to the versions evaluated. |
+
+---
+
+## 07 — Future Research Directions
+
+**Experimental validation**
+
+1. Complete matched-precision A100 experiments on USC CARC, with the same inference and stitching settings as the TPU runs.
+2. Extend the architecture pilot to NVIDIA GPUs, to find out whether the observed bottlenecks are specific to the hardware.
+
+**Performance optimization**
+
+3. Profile accelerator execution across the six networks to identify bottlenecks: memory bandwidth, tensor layouts, kernel execution and compute utilization.
+4. Reduce patch-extraction and data-movement overhead in the smaller-model workloads.
+
+**Practical deployment**
+
+5. Measure inference throughput and cost per scan at comparable levels of numerical agreement.
+6. Document TorchTPU's compilation, recompilation and precision-cache behavior, to improve the reproducibility of accelerator benchmarks.
+
+*Longer term: additional MRI datasets and newer accelerator generations.*
 
 ---
 
