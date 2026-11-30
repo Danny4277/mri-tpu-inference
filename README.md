@@ -4,7 +4,7 @@
 
 <p align="center"><code>JAX</code> &nbsp; <code>PyTorch</code> &nbsp; <code>TorchTPU</code> &nbsp; <code>MONAI</code> &nbsp; <code>CUDA</code> &nbsp; <code>OpenXLA</code></p>
 
-> **Key research insight:** Accelerator performance is not determined by hardware alone. Model architecture, computational intensity, numerical precision and software execution together determine the efficiency of 3D medical imaging workloads.
+> **Key research insight:** Accelerator performance is not determined by hardware alone. Model architecture, computational intensity, numerical precision and software execution collectively influence the efficiency of 3D medical imaging workloads.
 
 <table>
 <tr>
@@ -57,7 +57,7 @@ Understanding how these interact is essential for building efficient, reproducib
 
 <table>
 <tr>
-<td width="50%"><h2>54–66×</h2><b>Accelerator speedup</b><br>Over the CPU in the controlled benchmark, using the best configuration on each platform: 2.56 s on the CPU vs. 47 ms on the TPU and 39 ms on the A100.</td>
+<td width="50%"><h2>54–66×</h2><b>Accelerator speedup over CPU</b><br>Best observed configurations: 2.56 s on the CPU, 47 ms on the TPU and 39 ms on the A100.<br><sub>The accelerators use default precision and the CPU uses full FP32, so these are best-observed performance comparisons, not matched-precision speedups. Sources: the Experiment 1 runs of Nov 16–18 (<a href="results/cpu-20261117/">CPU</a>, <a href="results/cloud-v6e-20261118-8194d4e/">TPU</a>, <a href="results/colab-a100-20261116/">A100</a>). The width chart below is a separate Nov 19 sweep (46.4 and 39.6 ms at base width).</sub></td>
 <td width="50%"><h2>8×</h2><b>TPU speed advantage</b><br>Over the A100 at 8× CNN width, under explicit FP32 precision settings.</td>
 </tr>
 <tr>
@@ -133,7 +133,7 @@ Silent eager fallback, recompilation overhead, shape-dependent performance (1.7�
 - Compiler behavior also affected reproducibility: a cached program silently ran at the wrong precision.
 - Hardware capabilities alone do not predict inference efficiency.
 
-**Research contribution.** This research aims to establish a reproducible benchmarking methodology. It also provides practical guidance on choosing hardware, model architectures and execution strategies that balance computational efficiency, numerical reliability and cost in 3D medical imaging.
+**Research contribution.** This study establishes a reproducible benchmarking methodology for evaluating 3D medical imaging inference across heterogeneous computing platforms. It characterizes how model architecture, numerical precision and compiler behavior influence performance, providing a foundation for hardware-aware execution strategies that balance inference efficiency, numerical reliability and computational cost.
 
 ---
 
