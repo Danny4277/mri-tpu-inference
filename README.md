@@ -313,7 +313,7 @@ The scan downloads into `data/` on first use (about 40 MB, SHA-256 verified) and
 
 - **Google Cloud TPU:** see [`scripts/cloud/`](scripts/cloud/) for VM setup, sweeps and diagnostic scripts.
 - **USC CARC:** see [`scripts/carc/`](scripts/carc/) for A100 batch jobs.
-- **Colab:** open [`notebooks/colab_pilot.ipynb`](notebooks/colab_pilot.ipynb) through File → Open notebook → GitHub, then run setup and the section for the active runtime. The private repository requires a read-only GitHub token stored in Colab Secrets as `GITHUB_TOKEN`. Results are written to `MyDrive/mri-tpu-inference/results/`.
+- **Colab:** open [`notebooks/colab_pilot.ipynb`](notebooks/colab_pilot.ipynb) through File → Open notebook → GitHub, then run setup and the section for the active runtime. The repository is public, so no GitHub token is needed. Results are written to `MyDrive/mri-tpu-inference/results/`.
 
 Colab is a pilot environment: hardware and software versions can vary between sessions. Controlled accelerator runs provide the basis for final comparisons. TorchTPU installation on a Cloud TPU VM is documented; installation in Colab remains to be verified in this project.
 

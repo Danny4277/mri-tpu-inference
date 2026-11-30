@@ -1,6 +1,6 @@
 # XProf profile: compiled MONAI UNesT whole-brain segmentation, TPU v6e-1, fp32, sw_batch_size 1
 
-Run `20261114T012919Z-36d8ed54d563`. Measured with xprof 2.24.2 (`/Users/danielhernandez/.tpu-agent-venv/bin/python`).
+Run `20261114T012919Z-36d8ed54d563`. Measured with xprof 2.24.2 (`~/.tpu-agent-venv/bin/python`).
 
 ## What ran and how
 - Capture wrapper `capture_seg.py` imports the unmodified `profile_seg_workload.py` (its `PaddedPredictor`, constants and UNesT bundle) and repeats its setup: `torch.compile(net, backend="tpu", dynamic=False)`, `sliding_window_inference(roi 96^3, sw_batch_size=1, overlap=0.7)`, then argmax, uint8 and `.cpu().numpy()`. `LIBTPU_INIT_ARGS=--xla_xprof_register_llo_debug_info=true` was set before torch_tpu was imported (no custom-call tracing).

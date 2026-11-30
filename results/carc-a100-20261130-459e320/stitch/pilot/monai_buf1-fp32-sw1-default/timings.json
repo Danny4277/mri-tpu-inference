@@ -1,0 +1,10 @@
+{
+ "variant": "monai_buf1",
+ "dtype": "fp32",
+ "scan": "pilot",
+ "device": "cuda",
+ "sw_batch_size": 1,
+ "precision": "default",
+ "status": "error",
+ "error": "InductorError: CalledProcessError: Command '['/apps/generic/gcc/13.3.0/bin/gcc', '/tmp/SLURM_14864370/tmppl307u1b/cuda_utils.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/SLURM_14864370/tmppl307u1b/cuda_utils.cpython-312-x86_64-linux-gnu.so', '-l:libcuda.so.1', '-L~/mri_bench/venv/lib/python3.12/site-packages/triton/backends/nvidia/lib', '-L/lib64', '-L/lib', '-I~/mri_bench/venv/lib/python3.12/site-packages/triton/backends/nvidia/include', '-I/tmp/SLURM_14864370/tmppl307u1b', '-I/usr/include/python3.12']' returned non-zero exit status 1.\n\nSet TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS=\"+dynamo\"\n"
+}

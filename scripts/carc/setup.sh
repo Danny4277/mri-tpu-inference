@@ -12,7 +12,10 @@ chmod 700 ~ ~/mri_bench
 rm -rf repo scans && mkdir repo scans
 tar -xzf repo.tar.gz -C repo && tar -xzf scans.tar.gz -C scans
 (cd scans && sha256sum -c ../repo/scripts/cloud/ds000114_scans.sha256)
-if command -v python3.12 >/dev/null; then
+# Triton (torch.compile on CUDA) builds a C launcher against Python.h, so the base Python needs its
+# headers. CARC's system python3.12 has none (job 14864370 failed every compiled step on that).
+if command -v python3.12 >/dev/null && python3.12 -c \
+    "import os, sysconfig, sys; sys.exit(not os.path.exists(sysconfig.get_paths()['include'] + '/Python.h'))"; then
   BASE=python3.12
 else
   module load conda
@@ -29,4 +32,4 @@ $PY -m pip check || true
 cd repo
 $PY -c "from mri_tpu_bench import data, seg; print(data.fetch_default_scan()); print(seg.fetch_bundle())"
 $PY -c "import importlib.metadata as m; [print(p, m.version(p)) for p in ['torch','jax','jaxlib','flax','monai','numpy']]"
-echo "setup done: submit with  cd ~/mri_bench && sbatch repo/scripts/carc/a100_job.sbatch"
+echo "setup done: submit with  cd ~/mri_bench && sbatch -A <your_allocation> repo/scripts/carc/a100_job.sbatch"

@@ -154,7 +154,7 @@ The scan downloads into `data/` on first use (about 40 MB, SHA-256 verified) and
 
 ## Colab pilot
 
-Open `notebooks/colab_pilot.ipynb` in Colab: File, then Open notebook, then the GitHub tab. Run setup, then the section for the current runtime (TPU, GPU or CPU). The repo is private, so the notebook clones it with a read-only GitHub token stored in Colab Secrets as `GITHUB_TOKEN`. Results go to `MyDrive/mri-tpu-inference/results/`.
+Open `notebooks/colab_pilot.ipynb` in Colab: File, then Open notebook, then the GitHub tab. Run setup, then the section for the current runtime (TPU, GPU or CPU). The repo is public, so the notebook clones it without a token. Results go to `MyDrive/mri-tpu-inference/results/`.
 
 **Caveats:**
 * Colab is a pilot environment. Hardware and software versions are not under our control and can change between sessions, so the final numbers will come from Cloud runs.
