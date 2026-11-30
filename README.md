@@ -1,99 +1,286 @@
-# Which chip should run brain-MRI AI? TPU vs GPU vs CPU
+<h1 align="center">Accelerator-Aware Deep Learning for 3D Brain MRI Inference</h1>
 
-> We ran the same brain-MRI AI models on three kinds of computer chip and measured how fast
-> each one is, what it costs, and whether it gives the same answer.
+<p align="center"><em>Investigating Hardware Performance, Numerical Precision, and Computational Efficiency</em></p>
 
-| Google TPU v6e | NVIDIA A100 GPU | Apple M4 Pro CPU |
-|:---:|:---:|:---:|
-| Google's chip built for AI<br/>*the chip under study* | The most common AI chip<br/>*the GPU reference* | An ordinary laptop processor<br/>*the CPU reference* |
+<p align="center"><code>JAX</code> &nbsp; <code>PyTorch</code> &nbsp; <code>TorchTPU</code> &nbsp; <code>MONAI</code> &nbsp; <code>CUDA</code> &nbsp; <code>OpenXLA</code></p>
 
----
+<table>
+<tr>
+<td align="center" width="50%"><img src="assets/mri-input.png" alt="Coronal slice of the pilot T1 brain MRI from OpenNeuro ds000114" width="360"><br><b>Input — 3D Brain MRI</b></td>
+<td align="center" width="50%"><img src="assets/mri-segmentation.png" alt="UNesT whole-brain segmentation of the same slice, computed on the TPU v6e" width="360"><br><b>Output — Whole-brain segmentation</b></td>
+</tr>
+</table>
 
-## The problem
-
-AI can outline the structures of the brain in a 3D MRI scan automatically. Hospitals and
-researchers have to choose which hardware runs these models, but most benchmarks are about
-chatbots and photos, not 3D medical scans.
-
-Chips also cut corners on arithmetic to go faster. Nobody checks how much that changes a
-medical result. So this project asks: **for 3D brain MRI, which chip is fastest and cheapest,
-and does the choice change the answer?**
-
-## Methods
-
-```mermaid
-flowchart LR
-    S["3D brain MRI scans<br/>6 people, public data"] --> M["Same AI models,<br/>same weights everywhere"]
-    M --> T["Google TPU v6e"]
-    M --> G["NVIDIA A100 GPU"]
-    M --> C["Apple M4 Pro CPU"]
-    T --> R["Compare speed, cost<br/>and accuracy"]
-    G --> R
-    C --> R
-    REF["Full-precision<br/>reference answer"] --> R
-```
-
-* **Two models.**
-  * A small test network, made bigger step by step (1x to 8x wider).
-  * A real one, MONAI's UNesT, which labels every 3D pixel of the brain as one of 133
-    structures.
-* **Two programming frameworks.** Google's JAX and Meta's PyTorch, so a result reflects the chip,
-  not one piece of software.
-* **Three measurements.** Speed, cost per hour, and how many 3D pixels change compared with a
-  full-precision reference answer.
-
-## Expected results
-
-| We expected... | Result |
-|---|---|
-| AI chips to be far faster than a laptop CPU | **Confirmed** |
-| Google's TPU to match or beat the GPU | **Only for larger models** |
-| Google's software (JAX) to run best on Google's chip | **Confirmed** |
-| The TPU's speed shortcuts to change more of the brain map | **Confirmed** |
-
-## Key findings
-
-### 1. AI chips are about 50x faster than a laptop
-The same job takes **2.6 s on the CPU** and about **0.05 s** on either AI chip.
-
-### 2. Which chip wins depends on model size
-```mermaid
-xychart-beta
-    title "Time to run the test model (ms, lower is better)"
-    x-axis "Model size (width)" ["1x", "2x", "4x", "8x"]
-    y-axis "Milliseconds" 0 --> 300
-    line [46.4, 52.8, 61.7, 90.6]
-    line [39.6, 63.5, 120.4, 273.2]
-```
-*Flat line: TPU. Steep line: GPU.*
-
-* The GPU is slightly faster on the smallest model.
-* The TPU barely slows down as the model grows. At 8x it is **3x faster**, and **8x faster** at
-  full precision.
-
-### 3. Speed shortcuts change the brain map, and one setting fixes it
-* **Default settings:** the TPU changes **0.22%** of the brain's 3D pixels compared with the
-  full-precision answer, and the GPU changes **0.02%**, about **12x** fewer.
-* **The TPU's `high` setting:** cuts the change to **0.002%** on all six brains, for **1.5x**
-  the time.
-
-### 4. On the real model, the GPU is still ahead
-* **Whole brain:** the GPU takes **3.2 s per brain** and the TPU **8.1 s**. The GPU run is
-  being repeated with the same settings as the TPU's.
-* **Six different brain-segmentation models:** the TPU takes almost the same time whatever their
-  size, using only about **3%** of its peak power.
-
-So today's medical models leave most of the TPU idle.
-
-## Future work
-
-1. Run the six segmentation models on the GPU, to find out whether that limit is the TPU's or
-   the models'.
-2. Compare cost per scan at equal accuracy. GPU runs at matched settings are queued on USC's
-   CARC cluster.
-3. Profile the TPU to find what holds it back, and report the software issues found to Google.
+<p align="center"><sub>Real data from this project: the same slice of the pilot scan (OpenNeuro ds000114) and UNesT's 133-structure segmentation of it, computed on the TPU v6e. The scan is not skull-stripped, so a few labels fall outside the brain. The benchmark measures agreement between chips, not anatomical accuracy.</sub></p>
 
 ---
 
-**[Full details](docs/DETAILS.md)** has every result, the method, the sources behind each
-number, and how to run the code. Raw results are in [`results/`](results/).
+## 01 — Research Problem
+
+Three-dimensional medical imaging requires significant computational resources. However, specialized hardware does not always guarantee faster or numerically equivalent inference.
+
+**Research question:** How do hardware and software execution strategies affect the latency, throughput, cost, and numerical reproducibility of 3D brain MRI inference?
+
+---
+
+## 02 — Experimental Methodology
+
+<table>
+<tr><td colspan="3" align="center"><b>Real Brain MRI Data</b><br><a href="https://openneuro.org/datasets/ds000114">OpenNeuro ds000114</a></td></tr>
+<tr><td colspan="3" align="center">↓</td></tr>
+<tr>
+<td align="center" width="33%"><sub>Experiment 1</sub><br><b>Controlled CNN</b><h2>10,000</h2>MRI patches<br><sub>Model scaling and compilation</sub></td>
+<td align="center" width="33%"><sub>Experiment 2</sub><br><b>MONAI UNesT</b><h2>133</h2>Brain structures<br><sub>Whole-brain segmentation</sub></td>
+<td align="center" width="33%"><sub>Architecture pilot</sub><br><b>Network analysis</b><h2>6</h2>Model configurations<br><sub>Architectural bottlenecks</sub></td>
+</tr>
+<tr><td colspan="3" align="center">↓</td></tr>
+<tr>
+<td align="center"><b>TPU</b><br>Google v6e-1</td>
+<td align="center"><b>GPU</b><br>NVIDIA A100 40 GB</td>
+<td align="center"><b>CPU</b><br>Apple M4 Pro</td>
+</tr>
+<tr><td colspan="3" align="center">↓</td></tr>
+<tr><td colspan="3" align="center"><b>Performance Evaluation</b><br>Latency · Throughput · Precision · Memory · Cost</td></tr>
+</table>
+
+<sub>Hardware and framework coverage varies by experiment: Experiment 1 compares JAX and PyTorch; Experiment 2 uses PyTorch/MONAI; the architecture pilot is currently TPU-only.</sub>
+
+---
+
+## 03 — Preliminary Results
+
+<table>
+<tr>
+<td width="50%"><h2>50–60×</h2><b>Accelerator speedup</b><br>Compared with CPU inference in the controlled benchmark.</td>
+<td width="50%"><h2>8×</h2><b>TPU speed advantage</b><br>Over A100 at 8× CNN width and true FP32.</td>
+</tr>
+<tr>
+<td><h2>~100×</h2><b>Lower voxel disagreement</b><br>Using high versus default TPU precision for UNesT.</td>
+<td><h2>14×</h2><b>FLOP variation</b><br>Across six model configurations, despite TPU window latencies of 15–35 ms.</td>
+</tr>
+</table>
+
+### Accelerator performance at 8× model width
+
+<p align="center"><img src="assets/accelerator-latency.svg" alt="True FP32 latency for 10,000 MRI patches: Google TPU v6e 244 milliseconds; NVIDIA A100 1,958 milliseconds. Lower is better." width="760"></p>
+
+*Source: [model-width sweep](results/colab-a100-20261119-width/). Preliminary results through November 27, 2026.*
+
+The A100 leads at base CNN width; the TPU leads at larger widths in this controlled sweep. Voxel disagreement measures numerical agreement with CPU FP32, not clinical segmentation accuracy.
+
+---
+
+## 04 — Expected Contribution
+
+Establish a reproducible understanding of how model architecture, accelerator hardware, compilation, and numerical precision interact to influence medical imaging inference.
+
+**Research in progress:** Matched-precision GPU validation, GPU architecture comparisons, and cost-per-scan analysis remain pending.
+
+---
+
+## 05 — Technical Documentation
+
+Expand the sections below for detailed evidence, experimental controls, reproduction instructions and references. The [full write-up](docs/DETAILS.md) also has the expected-vs-found table with the evidence for each claim.
+
+<details>
+<summary><b>Detailed experimental findings and evidence</b></summary>
+
+### Finding 1 — Accelerator performance depends on model size
+
+At 1× width, the A100 is 1.07–1.89× faster than the TPU. The reported sweep shows the TPU taking the lead around the 2×–4× width range. At 8× width:
+
+| Precision | TPU v6e | A100 | TPU speedup |
+| --- | ---: | ---: | ---: |
+| Default | 91 ms | 273 ms | 3.0× |
+| True FP32 | 244 ms | 1,958 ms | 8.0× |
+
+*Lower latency is better. Default FP32 matmul precision differs across devices; the true FP32 comparison controls this precision distinction.*
+
+Evidence: [CPU results](results/cpu-20261117/), [model-width sweep](results/colab-a100-20261119-width/).
+
+### Finding 2 — Precision affects both speed and output agreement
+
+On the TPU, the default FP32 matmul setting uses one BF16 pass; the A100 default uses TF32 in the reported configurations. For Experiment 1, the reported numerical error is 7.7e-3 on the TPU versus about 1e-3 on the A100.
+
+In Experiment 2, default-precision UNesT output differs from CPU FP32 in about 0.22% of voxels on the TPU versus 0.019% on the A100. On the TPU, increasing compilation precision substantially reduces this disagreement:
+
+| TPU precision | Time per volume | Disagreement with CPU FP32 |
+| --- | ---: | --- |
+| Default | 8.1 s | 0.22% of voxels |
+| `high` | 12.2 s (~1.5× default) | 0.0014–0.0023% of voxels |
+| `highest` | ~2.25× default | 8–19 voxels |
+
+The compiled A100 UNesT pilot measured 3.20 s per volume versus 8.1 s on the TPU. The TPU result includes a stitching fix that the earlier A100 run did not use; this is not yet a matched-configuration comparison. Voxel disagreement measures numerical reproducibility relative to a reference implementation, not clinical accuracy against ground-truth annotations.
+
+Evidence: [controlled GPU results](results/colab-a100-20261116/), [UNesT pilot](results/exp2-unest-20261117/), [six-scan stitching results](results/exp2-stitch-scans-20261125-899564e/), [six-scan precision sweep](results/exp2-stitch-precision-20261126-459e320/).
+
+### Finding 3 — Framework and compiler behavior matter
+
+JAX is about 1.3× faster than compiled PyTorch on the TPU at default precision in the controlled benchmark. Compiler behavior also introduces practical pitfalls:
+
+- Dynamic-shape graphs were 1.7–380× slower than static-shape graphs on TorchTPU 0.3.0.
+- Storage-offset guards can trigger repeated recompilation when passing slices of a shared coordinate tensor; separate tensors avoid this particular issue.
+- Silent eager fallback and a whole-network compile crash at four windows per batch were observed during development.
+- PyTorch's on-disk compilation cache reused a program compiled at one matmul precision in a later process at a different precision, silently producing default-precision results. Precision recipes now use a clean cache for each precision.
+
+Evidence: [framework benchmark](results/cloud-v6e-20261118-8194d4e/), [dynamic-shape diagnostics](results/cloud-v6e-20261116-78ea3d2/), [precision sweep](results/exp2-stitch-precision-20261126-459e320/).
+
+### Finding 4 — FLOPs alone do not explain TPU latency
+
+The architecture pilot covers SegResNet, SwinUNETR at three sizes, UNETR and UNesT. These six network configurations take 15–35 ms per 96³ window at default precision despite a 14× range in FLOPs. The best observed case reaches approximately 3% of the v6e's published 918 BF16 TFLOP/s peak ([hardware specifications](https://docs.cloud.google.com/tpu/docs/v6e)).
+
+Across all six configurations, relative numerical error separates by precision: approximately 0.5–0.8% at default precision, 3e-5 at `high`, and 2e-6 at `highest`.
+
+These are network-only TPU measurements; the corresponding A100 runs are required before attributing the observed latency floor to the TPU rather than the models.
+
+Evidence: [architecture pilot](results/arch-pilot-20261127-10c2263/).
+
+</details>
+
+<details>
+<summary><b>Limitations and future work</b></summary>
+
+### Current status and future work
+
+The preliminary results suggest that no single accelerator is best for every workload or precision requirement. Matched numerical agreement, equivalent inference pipelines and comparable execution settings are essential for interpreting performance differences.
+
+**Remaining work:**
+
+1. Complete A100 UNesT runs at matched numerical agreement with the stitching fix (queued on USC CARC as of the reported update).
+2. Run the architecture pilot on the A100 (`scripts/arch_pilot.py --device cuda`).
+3. Profile the TPU per-window latency floor, including full-resolution layers with few channels and possible layout padding.
+4. Investigate removal of the patch-extraction loop that dominates Experiment 1 at base width.
+5. Calculate cost per scan at matched numerical agreement and document the TorchTPU compiler issues.
+
+Cost context: the reported TPU v6e price is $2.70 per chip-hour in us-east1/us-east5 ([Cloud TPU pricing](https://cloud.google.com/tpu/pricing)). Cost per scan remains to be established.
+
+</details>
+
+<details>
+<summary><b>Experiment 1 — model and execution configurations</b></summary>
+
+### Experiment 1 — Technical details
+
+### Execution configurations
+
+| Platform | JAX | PyTorch |
+| --- | --- | --- |
+| TPU v6e | `jax.jit` + `vmap` / `lax.map` | TorchTPU eager, DeferAndFuse, `torch.compile(backend="tpu")` |
+| GPU | `jax.jit` | CUDA eager, `torch.compile` |
+| CPU | `jax.jit` | Eager |
+
+- **Data:** 10,000 random 32³ patches from `ds114_sub009_highres.nii` (256×156×256), seed 42. The T1 scans are from [OpenNeuro ds000114](https://openneuro.org/datasets/ds000114).
+- **Model:** randomly initialized 3D CNN with three Conv3d (stride 2) / LayerNorm / GELU blocks, global mean pooling and Dense(64); 74,048 parameters at base width.
+- **Variables:** batch size (100–10,000), model width (1×–8×), dtype (FP32, BF16), matmul precision (default, high, highest), execution mode.
+- **Metrics:** first-call compilation time; warm latency (median, standard deviation, bootstrap 95% CI); throughput; peak memory where available; output difference against a float64 reference.
+
+</details>
+
+<details>
+<summary><b>Reproducibility methodology</b></summary>
+
+### Reproducibility methodology
+
+### Equivalent models and inputs
+
+- Both models load identical weights from `weights/brain_cnn_seed0.npz` in Flax layout. The PyTorch implementation matches asymmetric SAME padding, channel-wise LayerNorm with epsilon 1e-6, and tanh-approximated GELU. `tests/test_equivalence.py` checks output agreement within 1e-5.
+- Patch extraction is inside the compiled function in both frameworks: JAX uses `lax.dynamic_slice` inside `jax.jit`; PyTorch gathers patches inside `PatchModel`. Both read the same float32 volume values and compute in the selected dtype.
+
+### Compilation and timing
+
+- `torch.compile` uses `dynamic=False` by default (controlled by `--compile-dynamic`), allowing one static graph per batch size. Coordinate chunks use separate tensors to avoid the storage-offset guard issue.
+- Every timing ends when the full `(N, 64)` output is on the host, regardless of device or framework.
+- Each configuration is compiled first; first-call time is recorded separately. Warm measurements use interleaved randomized rounds, with configuration order shuffled in each round (`timing.py`).
+- Each `bench` call runs in a separate process so JAX and PyTorch do not hold the accelerator simultaneously.
+- Precision-specific TorchTPU recipes use clean compiler caches to avoid cross-precision program reuse.
+
+### Numerical references and environment
+
+- Experiment 1 reference outputs are computed with CPU PyTorch in float64 (`mri-bench reference`). `mri-bench compare` evaluates saved outputs against this reference.
+- UNesT segmentation comparisons use CPU FP32 as the numerical reference.
+- Every run captures package versions, device kind and `TORCH_TPU_*` flags in `run.json`.
+
+</details>
+
+<details>
+<summary><b>Quickstart and accelerator environments</b></summary>
+
+### Quickstart (local, CPU)
+
+Python 3.10 or newer. On Apple Silicon, use native arm64 Python rather than an Intel or Rosetta build.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[jax,torch,dev]"
+pytest
+
+mri-bench reference --num-patches 1000
+mri-bench bench --framework jax --device cpu --num-patches 1000 --batch-sizes 250 1000
+mri-bench bench --framework torch --device cpu --num-patches 1000 --batch-sizes 250 1000 --mode eager
+mri-bench compare
+```
+
+The scan downloads into `data/` on first use (about 40 MB, SHA-256 verified) and is never committed.
+
+### Accelerator environments
+
+- **Google Cloud TPU:** see [`scripts/cloud/`](scripts/cloud/) for VM setup, sweeps and diagnostic scripts.
+- **USC CARC:** see [`scripts/carc/`](scripts/carc/) for A100 batch jobs.
+- **Colab:** open [`notebooks/colab_pilot.ipynb`](notebooks/colab_pilot.ipynb) through File → Open notebook → GitHub, then run setup and the section for the active runtime. The private repository requires a read-only GitHub token stored in Colab Secrets as `GITHUB_TOKEN`. Results are written to `MyDrive/mri-tpu-inference/results/`.
+
+Colab is a pilot environment: hardware and software versions can vary between sessions. Controlled accelerator runs provide the basis for final comparisons. TorchTPU installation on a Cloud TPU VM is documented; installation in Colab remains to be verified in this project.
+
+</details>
+
+<details>
+<summary><b>Repository layout</b></summary>
+
+### Repository layout
+
+```text
+src/mri_tpu_bench/
+  data.py          Scan download, normalization and coordinate sampling
+  weights.py       Shared weights and Flax/PyTorch layout conversion
+  jax_model.py     Flax model and vmap/lax.map pipelines
+  torch_model.py   Matched PyTorch model and TorchTPU support
+  timing.py        Interleaved benchmark harness and bootstrap CI
+  numerics.py      Output comparison metrics
+  environment.py   Hardware and software environment capture
+  seg.py           UNesT bundle, preprocessing and sliding-window segmentation
+  arch.py          Architecture pilot, FLOP counts and logit comparison
+  cli.py           mri-bench command-line interface
+notebooks/         Colab pilot
+scripts/cloud/     Cloud TPU setup, sweeps and diagnostics
+scripts/carc/      A100 jobs on USC CARC
+weights/           Shared model weights (committed, ~300 KB)
+results/           JSONL/CSV run summaries; raw .npy outputs ignored
+tests/             CPU-only pytest suite; no download required
+```
+
+</details>
+
+<details>
+<summary><b>Development and references</b></summary>
+
+### Development
+
+```bash
+ruff check . && ruff format --check . && pytest
+```
+
+CI runs these checks on every push and pull request. Work on a branch and open a pull request into `main`. After editing the notebook generator, regenerate the notebook:
+
+```bash
+python scripts/make_notebook.py notebooks/colab_pilot.ipynb
+```
+
+## References
+
+- [OpenNeuro ds000114](https://openneuro.org/datasets/ds000114) — MRI dataset.
+- [Cloud TPU pricing](https://cloud.google.com/tpu/pricing) and [TPU v6e specifications](https://docs.cloud.google.com/tpu/docs/v6e).
+- [TorchTPU VM setup](https://github.com/google-pytorch/torch_tpu/blob/main/docs/get_started_on_a_vm.md) — installation (`pip install torch_tpu`, Python 3.12) and `device="tpu"`.
+- [TorchTPU execution model](https://github.com/google-pytorch/torch_tpu/blob/main/docs/torchtpu_execution_model.md) — eager, DeferAndFuse (`TORCH_TPU_DEFER_AND_FUSE=1`), and `torch.compile(backend="tpu")`.
+- [TorchTPU numerical precision](https://github.com/google-pytorch/torch_tpu/blob/main/docs/numerical_precision.md) — default FP32 matmul precision uses one BF16 pass; `high` uses three passes and `highest` uses six.
+
+</details>
