@@ -1,0 +1,26 @@
+{
+ "variant": "monai_buf1",
+ "dtype": "fp32",
+ "scan": "sub-04_ses-test_T1w.nii.gz",
+ "device": "tpu",
+ "sw_batch_size": 1,
+ "precision": "high",
+ "status": "ok",
+ "error": null,
+ "warmup_s": 406.2504818520001,
+ "times_s": [
+  12.303492974999244,
+  12.30976271399959,
+  12.429412952000348
+ ],
+ "median_s": 12.30976271399959,
+ "shape": [
+  256,
+  156,
+  256
+ ],
+ "torch": "2.13.0+cu130",
+ "flags": {
+  "float32_matmul_precision": "high"
+ }
+}

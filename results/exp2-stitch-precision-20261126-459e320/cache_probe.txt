@@ -1,0 +1,114 @@
+--- before any step
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after pilot highest clean
+TORCHINDUCTOR_AUTOGRAD_CACHE=0
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.5dxqA3hqBG
+TORCHINDUCTOR_FX_GRAPH_CACHE=0
+TORCH_TPU_TIER2_COMPILATION_CACHE=disabled
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after pilot high clean
+TORCHINDUCTOR_AUTOGRAD_CACHE=0
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.KNmZWCbwRL
+TORCHINDUCTOR_FX_GRAPH_CACHE=0
+TORCH_TPU_TIER2_COMPILATION_CACHE=disabled
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after pilot default clean
+TORCHINDUCTOR_AUTOGRAD_CACHE=0
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.R1BmdtdBf1
+TORCHINDUCTOR_FX_GRAPH_CACHE=0
+TORCH_TPU_TIER2_COMPILATION_CACHE=disabled
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after sub-01 highest clean
+TORCHINDUCTOR_AUTOGRAD_CACHE=0
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.2LQmRJmtF7
+TORCHINDUCTOR_FX_GRAPH_CACHE=0
+TORCH_TPU_TIER2_COMPILATION_CACHE=disabled
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after sub-01 high clean
+TORCHINDUCTOR_AUTOGRAD_CACHE=0
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.Sja6ontUON
+TORCHINDUCTOR_FX_GRAPH_CACHE=0
+TORCH_TPU_TIER2_COMPILATION_CACHE=disabled
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after sub-02 highest clean
+TORCHINDUCTOR_AUTOGRAD_CACHE=0
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.v9Cqxfw392
+TORCHINDUCTOR_FX_GRAPH_CACHE=0
+TORCH_TPU_TIER2_COMPILATION_CACHE=disabled
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after sub-02 high clean
+TORCHINDUCTOR_AUTOGRAD_CACHE=0
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.WeluVIfmXN
+TORCHINDUCTOR_FX_GRAPH_CACHE=0
+TORCH_TPU_TIER2_COMPILATION_CACHE=disabled
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after sub-03 highest clean
+TORCHINDUCTOR_AUTOGRAD_CACHE=0
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.OaZcEBIwc9
+TORCHINDUCTOR_FX_GRAPH_CACHE=0
+TORCH_TPU_TIER2_COMPILATION_CACHE=disabled
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after sub-03 high clean
+TORCHINDUCTOR_AUTOGRAD_CACHE=0
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.nlbSXz0x3X
+TORCHINDUCTOR_FX_GRAPH_CACHE=0
+TORCH_TPU_TIER2_COMPILATION_CACHE=disabled
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after sub-04 highest clean
+TORCHINDUCTOR_AUTOGRAD_CACHE=0
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.GC4d9HY2NJ
+TORCHINDUCTOR_FX_GRAPH_CACHE=0
+TORCH_TPU_TIER2_COMPILATION_CACHE=disabled
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after sub-04 high clean
+TORCHINDUCTOR_AUTOGRAD_CACHE=0
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.V9OA4DptXK
+TORCHINDUCTOR_FX_GRAPH_CACHE=0
+TORCH_TPU_TIER2_COMPILATION_CACHE=disabled
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after sub-05 highest clean
+TORCHINDUCTOR_AUTOGRAD_CACHE=0
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.Wvv94VxgHJ
+TORCHINDUCTOR_FX_GRAPH_CACHE=0
+TORCH_TPU_TIER2_COMPILATION_CACHE=disabled
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after sub-05 high clean
+TORCHINDUCTOR_AUTOGRAD_CACHE=0
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.mswarjswDY
+TORCHINDUCTOR_FX_GRAPH_CACHE=0
+TORCH_TPU_TIER2_COMPILATION_CACHE=disabled
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after pilot default probe-on
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.VNJbsk3NCU
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after pilot highest probe-on
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.VNJbsk3NCU
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after pilot default probe-off
+TORCHINDUCTOR_AUTOGRAD_CACHE=0
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.jKOeyK10V7
+TORCHINDUCTOR_FX_GRAPH_CACHE=0
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
+--- after pilot highest probe-off
+TORCHINDUCTOR_AUTOGRAD_CACHE=0
+TORCHINDUCTOR_CACHE_DIR=/tmp/tmp.jKOeyK10V7
+TORCHINDUCTOR_FX_GRAPH_CACHE=0
+4.0K	/tmp/torchinductor_danielhernandez
+0	/tmp/libtpu_lockfile
