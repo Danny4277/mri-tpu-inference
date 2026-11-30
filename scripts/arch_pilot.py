@@ -60,7 +60,9 @@ def main() -> None:
 def run(args) -> dict:
     from mri_tpu_bench import arch, seg
 
-    torch.set_num_threads(min(32, os.cpu_count() or 1))
+    # Use the CPUs this process may run on (a Slurm job's allocation), not every core on the node.
+    cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count()
+    torch.set_num_threads(min(32, cpus or 1))
     net = arch.build(args.model)
     image = seg.preprocess(seg.load_raw_scan())[0]  # (D, H, W)
     starts = arch.window_starts(image.shape, args.windows)
