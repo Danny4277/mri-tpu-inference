@@ -85,7 +85,7 @@ xychart-beta
 
 So today's medical models leave most of the TPU idle.
 
-## Next steps
+## Future work
 
 1. Run the six segmentation models on the GPU, to find out whether that limit is the TPU's or
    the models'.
