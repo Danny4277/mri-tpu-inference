@@ -35,12 +35,13 @@ credits without explicit approval.
 The VM is created and deleted by hand (`gcloud`), not by the suite.
 
 ```bash
+PROJECT=<your-gcp-project>
 gcloud compute tpus tpu-vm create mri-bench-v6e --zone=us-east5-b \
-  --accelerator-type=v6e-1 --version=v2-alpha-tpuv6e --project=tpuresearch-513003
+  --accelerator-type=v6e-1 --version=v2-alpha-tpuv6e --project=$PROJECT
 gcloud compute tpus tpu-vm scp scripts/cloud/setup_venv.sh mri-bench-v6e:~/ \
-  --zone=us-east5-b --project=tpuresearch-513003
+  --zone=us-east5-b --project=$PROJECT
 gcloud compute tpus tpu-vm ssh mri-bench-v6e --zone=us-east5-b \
-  --project=tpuresearch-513003 --command='bash ~/setup_venv.sh'
+  --project=$PROJECT --command='bash ~/setup_venv.sh'
 ```
 
 The compute profile's `python_interpreter` is `~/tpu_venv/bin/python3`. From the
@@ -62,11 +63,11 @@ Then delete the VM:
 
 ```bash
 gcloud compute tpus tpu-vm delete mri-bench-v6e --zone=us-east5-b \
-  --project=tpuresearch-513003 --quiet
+  --project=$PROJECT --quiet
 ```
 
 ## Notes
 
-* The repo is private, so the VM never clones it: each job gets a `git archive`
-  tarball, and the commit it was built from is written to `results/commit.txt`.
+* The VM never clones the repo: each job gets a `git archive` tarball of the commit under
+  test, and the commit it was built from is written to `results/commit.txt`.
 * The full sweep took about 25 minutes on a v6e-1, and the VM setup about 10 minutes.

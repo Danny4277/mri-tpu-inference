@@ -20,7 +20,7 @@
     "matmul_precision": "default",
     "repeats": 5,
     "warmup": 1,
-    "out": "/private/tmp/claude-501/-Users-danielhernandez-Documents-tpu-work/7d4df721-ad54-491a-961f-b68e2a33c47d/scratchpad/m4cpu"
+    "out": "<scratch>/scratchpad/m4cpu"
   },
   "environment": {
     "timestamp_utc": "2026-11-17T02:01:56.668744+00:00",

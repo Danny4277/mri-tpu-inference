@@ -33,9 +33,7 @@ Experiment 1 pilot. The same notebook runs on each Colab runtime: switch with
   holds the accelerator at a time.
 * Results are written to Google Drive, so runs from different runtimes end up in one place.
 
-**One-time setup (private repo):** create a fine-grained GitHub token with *read-only
-Contents* access to `mri-tpu-inference`, then add it in Colab's **🔑 Secrets** panel
-as `GITHUB_TOKEN` and enable notebook access.
+The repo is public, so setup needs no GitHub token.
 """)
 
 md("## 1. Setup (run on every runtime)")
@@ -47,23 +45,30 @@ drive.mount("/content/drive")
 
 REPO = "Danny4277/mri-tpu-inference"
 REPO_DIR = "/content/mri-tpu-inference"
-token = userdata.get("GITHUB_TOKEN").strip()
-# Pass the token as an HTTP header through the environment, never in the URL or argv,
-# so it can't appear in error messages, the saved remote or the process list.
-basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
-env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_COUNT": "1",
-       "GIT_CONFIG_KEY_0": "http.https://github.com/.extraHeader",
-       "GIT_CONFIG_VALUE_0": f"Authorization: Basic {basic}"}
+# The repo is public, so no token is needed. A GITHUB_TOKEN secret is still used if present
+# (for a private fork).
+try:
+    token = (userdata.get("GITHUB_TOKEN") or "").strip()
+except Exception:  # secret missing or notebook access off
+    token = ""
+env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+basic = ""
+if token:
+    # Pass the token as an HTTP header through the environment, never in the URL or argv,
+    # so it can't appear in error messages, the saved remote or the process list.
+    basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+    env.update({"GIT_CONFIG_COUNT": "1",
+                "GIT_CONFIG_KEY_0": "http.https://github.com/.extraHeader",
+                "GIT_CONFIG_VALUE_0": f"Authorization: Basic {basic}"})
 
 
 def git(*args, cwd=None):
     result = subprocess.run(["git", *args], cwd=cwd, env=env, capture_output=True, text=True)
     if result.returncode != 0:
-        msg = result.stderr.replace(token, "***").replace(basic, "***")
-        raise RuntimeError(
-            f"git {args[0]} failed:\\n{msg}\\nCheck that the GITHUB_TOKEN secret is a fine-grained "
-            f"token whose Repository access includes {REPO} with Contents: Read-only, and "
-            "that notebook access is switched on for the secret.")
+        msg = result.stderr
+        if token:
+            msg = msg.replace(token, "***").replace(basic, "***")
+        raise RuntimeError(f"git {args[0]} failed:\\n{msg}")
 
 
 # Always run the latest main: clone on a fresh runtime, otherwise update the existing copy

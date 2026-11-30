@@ -15,7 +15,7 @@
     "overlap": 0.7,
     "sw_batch_size": 4,
     "bundle_root": "data/bundles",
-    "out": "/private/tmp/claude-501/-Users-danielhernandez-Documents-tpu-work/7d4df721-ad54-491a-961f-b68e2a33c47d/scratchpad/exp2"
+    "out": "<scratch>/scratchpad/exp2"
   },
   "environment": {
     "timestamp_utc": "2026-11-17T00:58:40.519538+00:00",

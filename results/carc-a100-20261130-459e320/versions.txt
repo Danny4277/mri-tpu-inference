@@ -1,0 +1,6 @@
+torch 2.13.0
+jax 0.12.1
+jaxlib 0.12.1
+flax 0.12.12
+monai 1.6.1
+numpy 2.5.5
