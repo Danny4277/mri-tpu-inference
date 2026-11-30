@@ -1,0 +1,26 @@
+{
+ "variant": "monai_buf1",
+ "dtype": "fp32",
+ "scan": "pilot",
+ "device": "tpu",
+ "sw_batch_size": 1,
+ "precision": "high",
+ "status": "ok",
+ "error": null,
+ "warmup_s": 400.76415195100003,
+ "times_s": [
+  12.363314430999935,
+  12.327398421999987,
+  12.338115861000006
+ ],
+ "median_s": 12.338115861000006,
+ "shape": [
+  256,
+  156,
+  256
+ ],
+ "torch": "2.13.0+cu130",
+ "flags": {
+  "float32_matmul_precision": "high"
+ }
+}
