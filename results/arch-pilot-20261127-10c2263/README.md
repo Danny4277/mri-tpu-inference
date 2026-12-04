@@ -79,7 +79,7 @@ The first call took 33-108 s at default and 98-522 s at "highest". UNesT (522 s)
 
 ## What this pilot does not show
 
-* No A100 numbers yet, so nothing here says where the TPU is ahead or behind. That is the next step: `arch_pilot.py --device cuda` runs the same test.
+* No A100 numbers in this folder. The same test on the A100 is in `results/carc-a100-arch-pilot-20261203-10a1189/` (added 2026-12-03).
 * Batch 1 only.
 * No profile, so the cause of the time floor is not established.
 

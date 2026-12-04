@@ -57,4 +57,5 @@ default stitching was used.
 
 * **Even uncompiled, the A100 is about 1.9x faster than the TPU's best compiled run.** The
   comparison is not matched: eager vs compiled, TF32 convolutions vs one bf16 pass, and stitching
-  with vs without the fix. The compiled and matched-precision A100 runs are in the resubmitted job.
+  with vs without the fix. The compiled and matched-precision A100 runs are in the resubmitted job:
+  `results/carc-a100-20261203-459e320/`.

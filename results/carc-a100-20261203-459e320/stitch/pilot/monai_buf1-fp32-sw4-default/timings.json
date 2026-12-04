@@ -1,0 +1,29 @@
+{
+ "variant": "monai_buf1",
+ "dtype": "fp32",
+ "scan": "pilot",
+ "device": "cuda",
+ "sw_batch_size": 4,
+ "precision": "default",
+ "status": "ok",
+ "error": null,
+ "warmup_s": 23.45860316697508,
+ "times_s": [
+  3.4905192309524864,
+  3.4925333950668573,
+  3.4977796509629115
+ ],
+ "median_s": 3.4925333950668573,
+ "shape": [
+  256,
+  156,
+  256
+ ],
+ "torch": "2.13.0+cu130",
+ "flags": {
+  "float32_matmul_precision": "highest",
+  "cudnn_benchmark": true,
+  "cuda_matmul_tf32": false,
+  "cudnn_tf32": true
+ }
+}
