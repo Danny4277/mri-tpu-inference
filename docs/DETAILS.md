@@ -32,19 +32,32 @@ flowchart LR
 * **Experiment 2, a real model:** MONAI's pretrained UNesT (87M parameters), whole-brain
   segmentation into 133 structures, on six T1 scans from OpenNeuro ds000114.
 * **Architecture pilot:** six 3D segmentation networks (SegResNet, SwinUNETR at three sizes,
-  UNETR, UNesT), network only, per 96³ window. TPU only so far.
+  UNETR, UNesT), network only, per 96³ window, on the TPU and the A100.
 
 ## Expected vs found
 
 | Expectation going in | Result | Evidence |
 |---|---|---|
 | Accelerators far outpace the CPU | **Confirmed.** The M4 Pro's best is 2.56 s per 10,000 patches, about 50x the TPU and 60x the A100. | `results/cpu-20261117/` |
-| The TPU matches or beats the A100 | **Depends on model size.** At 1x width the A100 is 1.07-1.89x faster. From 2x-4x width the TPU leads, and at 8x it is 3.0x faster at default precision (91 vs 273 ms) and 8.0x at true fp32 (244 vs 1,958 ms). | `results/colab-a100-20261119-width/` |
-| ...on a real model | **Not yet.** For whole-brain UNesT the A100 takes 3.20 s per volume compiled, the TPU 8.1 s. The TPU number includes a stitching fix the A100 run predates. | `results/exp2-unest-20261117/`, `results/exp2-stitch-scans-20261125-899564e/` |
+| The TPU matches or beats the A100 | **Depends on model size.** At 1x width the A100 is 1.07-1.89x faster. From 2x-4x width the TPU leads, and at 8x it is 3.0x faster at default precision (91 vs 273 ms) and 8.0x at true fp32 (244 vs 1,958 ms). With matched software on USC CARC: 3.4x and 7.5x. | `results/colab-a100-20261119-width/`, `results/carc-a100-20261130-459e320/` |
+| ...on a real model | **No, for this workload.** With matched software and settings on six scans, whole-brain UNesT is faster on the A100 at every precision: 3.49 vs 8.1 s per volume at default, 3.09 vs 12.2 s at "high", 10.9 vs 17.0-18.3 s at "highest", and 10.9 vs 12.2 s at matched agreement. | `results/carc-a100-20261203-459e320/`, `results/exp2-stitch-precision-20261126-459e320/` |
+| ...across segmentation networks | **Mostly not.** Network only, batch 1: the A100 is faster on all six networks at default (1.04-4.7x) and in bf16. At full fp32 the TPU is faster on SwinUNETR-48 (1.5x) and UNesT (1.12x); for errors below 1e-4 (TPU "high" vs A100 "highest") it is faster on those two (2.2x, 1.7x). | `results/carc-a100-arch-pilot-20261203-10a1189/`, `results/arch-pilot-20261127-10c2263/` |
 | JAX is strongest on the TPU | **Confirmed.** JAX is 1.3x faster than compiled PyTorch at default precision. | `results/cloud-v6e-20261118-8194d4e/` |
-| The TPU's default precision is lower than the GPU's | **Confirmed.** Default fp32 is one bf16 pass on the TPU and TF32 on the A100. Experiment 1 error: 7.7e-3 vs about 1e-3. UNesT: 0.22% vs 0.019% of voxels changed vs CPU fp32, about 12x more. | `results/colab-a100-20261116/`, `results/exp2-unest-20261117/` |
+| The TPU's default precision is lower than the GPU's | **Confirmed.** Default fp32 is one bf16 pass on the TPU and TF32 on the A100. Experiment 1 error: 7.7e-3 vs 1.1e-3. UNesT: 0.18-0.28% vs 0.015-0.023% of voxels changed vs CPU fp32, about 10x more. | `results/carc-a100-20261130-459e320/`, `results/carc-a100-20261203-459e320/` |
 
-## Latest findings (2026-11-26 and 27)
+## Latest findings (2026-12-03): the matched A100 runs on USC CARC
+
+* **Whole-brain UNesT is faster on the A100 at every precision** (six scans, compiled, same
+  versions as the TPU): 3.49 vs 8.1 s per volume at default, 3.09 vs 12.2 s at "high", 10.9 vs
+  17.0-18.3 s at "highest". At matched agreement (at most 0.003% of voxels off CPU fp32) the A100
+  is 1.1x faster. The stitching fix makes no difference on the A100. Results are in
+  `results/carc-a100-20261203-459e320/`.
+* **Architecture pilot on the A100.** 7-34 ms per window at default, faster than the TPU on every
+  network; the lead shrinks from 4.7x (SegResNet) to 1.04x (SwinUNETR-48). At full fp32 the TPU
+  wins on SwinUNETR-48 and UNesT. Results are in `results/carc-a100-arch-pilot-20261203-10a1189/`.
+* **Experiment 1 reproduced.** A second CARC job matched the first within 1-2%.
+
+## Earlier findings (2026-11-26 and 27)
 
 * **Compiled precision on the TPU (UNesT, six scans).**
   * "high": 0.0014-0.0023% of voxels differ from CPU fp32. That is about 100x fewer than the
@@ -66,15 +79,16 @@ flowchart LR
 
 ## What cannot be concluded yet
 
-* **The A100 side of the architecture pilot.** It hasn't run, so nothing yet says whether the
-  TPU's flat time per window is the TPU's limit or the models'.
-* **A100 runs at matched accuracy, with the stitching fix.** These are queued on USC CARC.
-* **Cost per scan.** It needs both of the above.
+* **Why the TPU trails at default precision on these networks.** Neither chip has been profiled
+  across all six networks.
+* **Numerical agreement at larger CNN widths**, and compiled PyTorch at 8x width on the A100 (it
+  ran out of host memory).
+* **Cost per scan.** Not yet computed for the A100.
 
 ## Future work
 
-1. Run the architecture pilot on the A100 (`scripts/arch_pilot.py --device cuda`).
-2. Profile the TPU's per-window floor (full-resolution, few-channel layers or layout padding).
+1. Test larger and multi-window batches in the architecture pilot.
+2. Profile both chips' per-window time (full-resolution, few-channel layers or layout padding).
 3. Remove the patch-extraction loop that dominates Experiment 1 at 1x width.
 4. Report cost per scan at matched accuracy.
 5. Report the TorchTPU issues found: silent eager fallback, recompiles on dynamic shapes, the

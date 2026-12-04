@@ -13,3 +13,13 @@ name (`bench`), user, node and run time in `squeue`.
 
 Cost: 1 A100 (8 SU/min) + 4 CPUs (4) + 24 GB (6) = 18 SU per minute, about 2,700 SU for two and a
 half hours. The job stops itself after 4 hours at most (4,320 SU).
+
+## Architecture pilot on the A100
+
+`arch_pilot_job.sbatch` is the GPU side of `results/arch-pilot-20261127-10c2263/`: the same six
+networks, windows and precisions as the TPU run, one process per step with clean compile caches.
+It runs in its own folder, `~/mri_bench/arch`, and imports the package from there through
+`PYTHONPATH`, so it does not touch `~/mri_bench/repo` or the main job's results and can be queued
+next to it. It reuses the venv from `setup.sh`, plus `einops`. The steps to package, unpack and
+submit it are at the top of the script. It requests 2 hours at most (about 2,160 SU at 18 SU per
+minute); the TPU run of the same 24 steps took about 61 minutes.

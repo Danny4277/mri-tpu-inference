@@ -1,0 +1,53 @@
+step	exit
+export-weights --width 8 --out weights/width8.npz	0
+bench --framework jax --device cuda --batch-sizes 250 1000 2000 10000 --repeats 10 --dtypes fp32 --matmul-precision default --out ~/mri_bench/results/exp1/w1	0
+bench --framework torch --device cuda --mode compile --batch-sizes 250 1000 2000 10000 --repeats 10 --dtypes fp32 --matmul-precision default --out ~/mri_bench/results/exp1/w1	0
+bench --framework jax --device cuda --weights weights/width8.npz --batch-sizes 250 1000 2000 10000 --repeats 10 --dtypes fp32 --matmul-precision default --out ~/mri_bench/results/exp1/w8	0
+bench --framework torch --device cuda --mode compile --weights weights/width8.npz --batch-sizes 250 1000 2000 10000 --repeats 10 --dtypes fp32 --matmul-precision default --out ~/mri_bench/results/exp1/w8	137
+bench --framework jax --device cuda --batch-sizes 250 1000 2000 10000 --repeats 10 --dtypes fp32 --matmul-precision high --out ~/mri_bench/results/exp1/w1	0
+bench --framework torch --device cuda --mode compile --batch-sizes 250 1000 2000 10000 --repeats 10 --dtypes fp32 --matmul-precision high --out ~/mri_bench/results/exp1/w1	0
+bench --framework jax --device cuda --weights weights/width8.npz --batch-sizes 250 1000 2000 10000 --repeats 10 --dtypes fp32 --matmul-precision high --out ~/mri_bench/results/exp1/w8	0
+bench --framework torch --device cuda --mode compile --weights weights/width8.npz --batch-sizes 250 1000 2000 10000 --repeats 10 --dtypes fp32 --matmul-precision high --out ~/mri_bench/results/exp1/w8	137
+bench --framework jax --device cuda --batch-sizes 250 1000 2000 10000 --repeats 10 --dtypes fp32 --matmul-precision highest --out ~/mri_bench/results/exp1/w1	0
+bench --framework torch --device cuda --mode compile --batch-sizes 250 1000 2000 10000 --repeats 10 --dtypes fp32 --matmul-precision highest --out ~/mri_bench/results/exp1/w1	0
+bench --framework jax --device cuda --weights weights/width8.npz --batch-sizes 250 1000 2000 10000 --repeats 10 --dtypes fp32 --matmul-precision highest --out ~/mri_bench/results/exp1/w8	0
+bench --framework torch --device cuda --mode compile --weights weights/width8.npz --batch-sizes 250 1000 2000 10000 --repeats 10 --dtypes fp32 --matmul-precision highest --out ~/mri_bench/results/exp1/w8	137
+reference --out ~/mri_bench/results/exp1/reference_fp64.npy	0
+compare --reference ~/mri_bench/results/exp1/reference_fp64.npy --results ~/mri_bench/results/exp1/w1 --out ~/mri_bench/results/exp1/numerics.csv	0
+seg --device cuda --mode compile --sw-batch-size 4 --dtypes fp32 bf16 --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/pilot	0
+seg --device cuda --mode compile --sw-batch-size 4 --dtypes fp32 --matmul-precision high --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/pilot	0
+seg --device cuda --mode compile --sw-batch-size 4 --dtypes fp32 --matmul-precision highest --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/pilot	0
+seg --device cuda --mode compile --sw-batch-size 1 --dtypes fp32 bf16 --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/pilot	0
+seg --device cuda --mode compile --sw-batch-size 1 --dtypes fp32 --matmul-precision high --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/pilot	0
+seg --device cuda --mode compile --sw-batch-size 1 --dtypes fp32 --matmul-precision highest --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/pilot	0
+seg --device cuda --mode eager --dtypes fp32 --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/pilot	0
+seg --device cuda --scan ../scans/sub-01_ses-test_T1w.nii.gz --mode compile --dtypes fp32 --matmul-precision default --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/sub-01	0
+seg --device cuda --scan ../scans/sub-01_ses-test_T1w.nii.gz --mode compile --dtypes fp32 --matmul-precision high --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/sub-01	0
+seg --device cuda --scan ../scans/sub-01_ses-test_T1w.nii.gz --mode compile --dtypes fp32 --matmul-precision highest --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/sub-01	0
+seg --device cuda --scan ../scans/sub-02_ses-test_T1w.nii.gz --mode compile --dtypes fp32 --matmul-precision default --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/sub-02	0
+seg --device cuda --scan ../scans/sub-02_ses-test_T1w.nii.gz --mode compile --dtypes fp32 --matmul-precision high --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/sub-02	0
+seg --device cuda --scan ../scans/sub-02_ses-test_T1w.nii.gz --mode compile --dtypes fp32 --matmul-precision highest --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/sub-02	0
+seg --device cuda --scan ../scans/sub-03_ses-test_T1w.nii.gz --mode compile --dtypes fp32 --matmul-precision default --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/sub-03	0
+seg --device cuda --scan ../scans/sub-03_ses-test_T1w.nii.gz --mode compile --dtypes fp32 --matmul-precision high --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/sub-03	0
+seg --device cuda --scan ../scans/sub-03_ses-test_T1w.nii.gz --mode compile --dtypes fp32 --matmul-precision highest --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/sub-03	0
+seg --device cuda --scan ../scans/sub-04_ses-test_T1w.nii.gz --mode compile --dtypes fp32 --matmul-precision default --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/sub-04	0
+seg --device cuda --scan ../scans/sub-04_ses-test_T1w.nii.gz --mode compile --dtypes fp32 --matmul-precision high --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/sub-04	0
+seg --device cuda --scan ../scans/sub-04_ses-test_T1w.nii.gz --mode compile --dtypes fp32 --matmul-precision highest --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/sub-04	0
+seg --device cuda --scan ../scans/sub-05_ses-test_T1w.nii.gz --mode compile --dtypes fp32 --matmul-precision default --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/sub-05	0
+seg --device cuda --scan ../scans/sub-05_ses-test_T1w.nii.gz --mode compile --dtypes fp32 --matmul-precision high --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/sub-05	0
+seg --device cuda --scan ../scans/sub-05_ses-test_T1w.nii.gz --mode compile --dtypes fp32 --matmul-precision highest --repeats 3 --warmup 1 --out ~/mri_bench/results/exp2/sub-05	0
+stitch pilot  monai fp32 4	0
+stitch pilot  monai_buf1 fp32 4	0
+stitch pilot  monai bf16 4	0
+stitch pilot  monai_buf1 bf16 4	0
+stitch pilot  monai fp32 1	0
+stitch pilot  monai_buf1 fp32 1	0
+stitch pilot  monai bf16 1	0
+stitch pilot  monai_buf1 bf16 1	0
+stitch sub-01 ../scans/sub-01_ses-test_T1w.nii.gz monai_buf1 fp32 4	0
+stitch sub-02 ../scans/sub-02_ses-test_T1w.nii.gz monai_buf1 fp32 4	0
+stitch sub-03 ../scans/sub-03_ses-test_T1w.nii.gz monai_buf1 fp32 4	0
+stitch sub-04 ../scans/sub-04_ses-test_T1w.nii.gz monai_buf1 fp32 4	0
+stitch sub-05 ../scans/sub-05_ses-test_T1w.nii.gz monai_buf1 fp32 4	0
+stitch pilot  monai fp32 4 highest	0
+stitch pilot  monai_buf1 fp32 4 highest	0
