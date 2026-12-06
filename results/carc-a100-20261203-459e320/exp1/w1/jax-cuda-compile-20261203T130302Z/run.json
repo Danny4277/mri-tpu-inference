@@ -1,0 +1,50 @@
+{
+  "config": {
+    "command": "bench",
+    "scan": null,
+    "weights": "weights/brain_cnn_seed0.npz",
+    "num_patches": 10000,
+    "patch_size": 32,
+    "seed": 42,
+    "framework": "jax",
+    "device": "cuda",
+    "mode": "compile",
+    "compile_dynamic": "false",
+    "batch_sizes": [
+      250,
+      1000,
+      2000,
+      10000
+    ],
+    "dtypes": [
+      "fp32"
+    ],
+    "matmul_precision": "high",
+    "repeats": 10,
+    "warmup": 2,
+    "out": "~/mri_bench/results/exp1/w1",
+    "gather": "slice",
+    "profile_dir": null
+  },
+  "environment": {
+    "timestamp_utc": "2026-12-03T13:03:02.161577+00:00",
+    "python": "3.12.16",
+    "platform": "Linux-4.18.0-553.126.1.el8_10.x86_64-x86_64-with-glibc2.28",
+    "machine": "x86_64",
+    "cpu_count": 64,
+    "colab": false,
+    "packages": {
+      "numpy": "2.5.5",
+      "jax": "0.12.1",
+      "jaxlib": "0.12.1",
+      "flax": "0.12.12",
+      "torch": "2.13.0",
+      "torch_tpu": null,
+      "libtpu": null,
+      "nibabel": "5.5.0"
+    },
+    "env_flags": {},
+    "device_kind": "NVIDIA A100-PCIE-40GB"
+  },
+  "peak_memory_bytes_session": 17927066880
+}

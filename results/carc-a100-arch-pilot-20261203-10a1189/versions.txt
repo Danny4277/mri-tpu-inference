@@ -1,0 +1,4 @@
+torch 2.13.0
+monai 1.6.1
+einops 0.8.2
+numpy 2.5.5

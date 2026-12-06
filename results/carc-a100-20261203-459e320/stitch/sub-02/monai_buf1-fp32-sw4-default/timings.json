@@ -1,0 +1,29 @@
+{
+ "variant": "monai_buf1",
+ "dtype": "fp32",
+ "scan": "sub-02_ses-test_T1w.nii.gz",
+ "device": "cuda",
+ "sw_batch_size": 4,
+ "precision": "default",
+ "status": "ok",
+ "error": null,
+ "warmup_s": 23.631884746951982,
+ "times_s": [
+  3.4983424700330943,
+  3.4956730150152,
+  3.502261262969114
+ ],
+ "median_s": 3.4983424700330943,
+ "shape": [
+  156,
+  256,
+  256
+ ],
+ "torch": "2.13.0+cu130",
+ "flags": {
+  "float32_matmul_precision": "highest",
+  "cudnn_benchmark": true,
+  "cuda_matmul_tf32": false,
+  "cudnn_tf32": true
+ }
+}

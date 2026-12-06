@@ -1,0 +1,86 @@
+{
+  "config": {
+    "command": "seg",
+    "scan": "../scans/sub-04_ses-test_T1w.nii.gz",
+    "seed": 42,
+    "device": "cuda",
+    "mode": "compile",
+    "compile_dynamic": "false",
+    "dtypes": [
+      "fp32"
+    ],
+    "matmul_precision": "default",
+    "repeats": 3,
+    "warmup": 1,
+    "overlap": 0.7,
+    "sw_batch_size": 4,
+    "compile_only": [],
+    "compile_skip": [],
+    "bundle_root": "data/bundles",
+    "out": "~/mri_bench/results/exp2/sub-04"
+  },
+  "environment": {
+    "timestamp_utc": "2026-12-03T13:29:23.281641+00:00",
+    "python": "3.12.16",
+    "platform": "Linux-4.18.0-553.126.1.el8_10.x86_64-x86_64-with-glibc2.28",
+    "machine": "x86_64",
+    "cpu_count": 64,
+    "colab": false,
+    "packages": {
+      "numpy": "2.5.5",
+      "jax": "0.12.1",
+      "jaxlib": "0.12.1",
+      "flax": "0.12.12",
+      "torch": "2.13.0",
+      "torch_tpu": null,
+      "libtpu": null,
+      "nibabel": "5.5.0"
+    },
+    "env_flags": {},
+    "device_kind": "NVIDIA A100-PCIE-40GB"
+  },
+  "dynamo_counters": {
+    "frames": {
+      "total": 1,
+      "ok": 1
+    },
+    "stats": {
+      "calls_captured": 438,
+      "unique_graphs": 1
+    },
+    "aot_autograd": {
+      "total": 1,
+      "ok": 1
+    },
+    "inductor": {
+      "pattern_matcher_count": 407,
+      "pattern_matcher_nodes": 479,
+      "removed_pointless_view_pair": 24,
+      "extern_calls": 106,
+      "async_compile_cache_miss": 146,
+      "async_compile_cache_hit": 73,
+      "benchmarking.InductorBenchmarker.benchmark": 4,
+      "benchmarking.InductorBenchmarker.benchmark_gpu": 4
+    },
+    "aten_mm_info": {
+      "aten.mm_55296_384_128": 2,
+      "aten.bmm_1024_216_216_32": 2,
+      "aten.bmm_1024_216_32_216": 2,
+      "aten.mm_55296_128_128": 2,
+      "aten.mm_55296_512_128": 2,
+      "aten.mm_55296_128_512": 2,
+      "aten.mm_6912_768_256": 2,
+      "aten.bmm_256_216_216_32": 2,
+      "aten.bmm_256_216_32_216": 2,
+      "aten.mm_6912_256_256": 2,
+      "aten.mm_6912_1024_256": 2,
+      "aten.mm_6912_256_1024": 2,
+      "aten.mm_864_1536_512": 8,
+      "aten.bmm_64_216_216_32": 8,
+      "aten.bmm_64_216_32_216": 8,
+      "aten.mm_864_512_512": 8,
+      "aten.mm_864_2048_512": 8,
+      "aten.mm_864_512_2048": 8
+    }
+  }
+}
