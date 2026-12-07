@@ -15,6 +15,15 @@ arithmetic is in `src/mri_tpu_bench/cost.py`, tested in `tests/test_cost.py`.
 
 The main README, the poster and the research conclusions are not updated here (Task 7).
 
+**How comparisons are stated.** Every comparison is given as a **TPU/A100 cost ratio** (TPU cost
+divided by A100 cost for the same work) together with the percentage by which the cheaper chip's
+cost is lower.
+- A ratio below 1 means the TPU costs less. For example, 0.824 means the TPU's cost is 17.6% lower.
+- A ratio above 1 means the A100 costs less. For example, 2.917 means the A100's cost is 65.7%
+  lower.
+- In the CSV files, `cost_ratio` is always the larger cost over the smaller, and `cheaper` names
+  the chip.
+
 ## Three cost categories, kept apart
 
 | Category | What it is | Where |
@@ -34,12 +43,15 @@ The main README, the poster and the research conclusions are not updated here (T
 - **TPU dollar figures** price times measured on Cloud TPU v6e-1 VMs at that machine's list price.
 - **The Apple M4 Pro is not priced.** No cloud equivalent exists, and no price is assigned.
 
-## Prices (`inputs/prices.json`, version 2026-12-06, accessed 2026-12-06, USD)
+## Prices: a dated snapshot (`inputs/prices.json`, version 2026-12-06, accessed 2026-12-06, USD)
 
 All prices were read by hand from official Google Cloud pages and Google's public SKU catalog. Each
 entry in `prices.json` records:
 - the region, machine, unit, what is included and what is excluded;
 - the page URL and the exact table row or SKU ID it came from.
+
+**This snapshot is kept as recorded.** Prices retrieved later must go in a new, separately
+versioned file. They must not overwrite these values, so results stay tied to the prices they used.
 
 | Resource | Region | Model | USD/hour | Includes | Source |
 |---|---|---|---|---|---|
@@ -52,10 +64,15 @@ entry in `prices.json` records:
 
 ### Region choice
 
-- **Primary region: us-east1.** It is the only US region in these sources where both machines are
-  priced and offered:
-  - Trillium (v6e) is listed for us-east1 on the TPU pricing page.
-  - A2 Standard is listed for zone us-east1-b on the GPU locations page.
+- **Primary comparison region: us-east1.** Both machines are priced and offered there:
+  - v6e is listed in zone us-east1-d on the TPU regions page.
+  - A2 Standard is listed in zone us-east1-b on the GPU locations page.
+- **us-east1 is not the only such US region.**
+  - The TPU regions page also lists v6e in us-central1-b, and the GPU locations page lists A2
+    Standard in us-central1.
+  - The SKUs used here (`TpuV6e running in Americas`, and the A2 GPU, vCPU and memory SKUs) apply
+    to us-central1 at the same prices, so us-central1 would give the same figures.
+  - us-east1 is kept as the selected primary region.
 - **us-east5**, where the Experiment 1 and 2 TPU sessions ran (zone us-east5-b), lists no A2
   Standard zone.
 - **asia-northeast1**, where the Experiment 3 TPU session ran, charges $3.24/h, 1.2× the US price.
@@ -67,21 +84,21 @@ entry in `prices.json` records:
 
 - **The A2 table carries no region label.** The accelerator-optimized page's A2 table
   ($3.673385/h) is not tied to its region selectors. Its value is confirmed for us-east1 by
-  summing the per-region GPU, vCPU and memory SKUs, which apply to us-central1, us-east1 and
-  us-west1. `validation.csv` repeats this check.
+  summing the per-region GPU, vCPU and memory SKUs. `validation.csv` repeats this check.
 - **No double counting of host resources.**
   - The TPU's chip-hour price includes its host VM: "the on-demand price for a single Cloud TPU v4
     host, which includes four TPU v4 chips and one VM".
   - The A2 price is the whole VM.
   - No host vCPU or memory is added to either.
 
-### Spot prices (secondary scenario only)
+### Spot prices (secondary scenario, conditional on uninterrupted execution)
 
 - Spot prices change: up to once every 30 days per the pricing pages, up to once a day per the SKU
   catalog.
 - Spot VMs **can be preempted at any time**.
-- Spot figures assume uninterrupted runs, which are not guaranteed. A preempted run would pay its
-  first call again.
+- Every Spot figure here **assumes the run is not interrupted**. A preempted run would pay its first
+  call again, plus any lost work, so Spot figures are a lower bound for a preemptible deployment.
+- Spot figures are never used in a headline.
 
 ### Billing granularity
 
@@ -100,15 +117,27 @@ entry in `prices.json` records:
   - It occurs on single-scan A100 sessions that last under a minute and are rounded up to it.
   - It is negligible beyond a few scans.
 
-### Excluded from every headline figure
+### What the recorded times include, and what the costs exclude
 
-- Boot and data disks.
-- Networking and data transfer.
-- OS-image licences.
-- Taxes.
-- Idle VM time, which appears only in the overhead sensitivity case below.
-- Data loading, pre- and post-processing.
+The cost of an item is its recorded time × price. These are the timing boundaries in the code that
+produced each time:
+
+| Experiment | Inside the recorded time (so already in the cost) | Before the timer, untimed (so not in the cost) |
+|---|---|---|
+| 1 (`bench`, `cli.py` / `torch_model.py` / `jax_model.py`) | patch extraction from the volume already on the device, the network, and the copy of the outputs to the host (the sync point) | volume generation and upload, weight loading, compilation (only in the first call) |
+| 2 (`scripts/stitch_test.py`, `seg.SegPipeline`) | MONAI sliding-window inference over all windows (window extraction, padding, the network, Gaussian-weighted stitching on the device), `argmax`, the cast to uint8 and the copy of the label map to the host | reading the NIfTI scan from disk, z-score preprocessing (`seg.preprocess`), the image upload to the device, bundle and weight loading, compilation (in the first call), and saving the label map |
+| 3 (`scripts/arch_pilot.py`) | one network call on a window already on the device, plus a one-element copy to the host to wait for the whole output | window extraction and upload, weight loading, compilation (in the first call), and the full-output comparison |
+
+**Excluded from every headline figure:**
+- the untimed steps above: data loading, preprocessing, host-to-device upload and saving outputs;
+- boot and data disks;
+- networking and data transfer outside the VM;
+- OS-image licences and taxes;
+- idle VM time, which appears only in the overhead sensitivity case;
 - Colab compute units.
+
+**Post-processing included in Experiment 2:** the device-side stitching, `argmax` and label copy
+are already inside the recorded latency, so they are already in the cost.
 
 ## Methods
 
@@ -161,9 +190,11 @@ entry in `prices.json` records:
 **Break-even and sensitivity**
 - **`breakeven_price_ratio`:** the TPU / A100 hourly-price ratio at which warm costs per item are
   equal. Below it, the TPU is cheaper. The list ratio is 2.70 / 3.673385 = **0.735**.
-- **`breakeven_workload.csv`:** for every eligible TPU × A100 pair, the number of scans at which
-  compile-once costs are equal.
+- **`breakeven_workload.csv`:** for **every** eligible TPU × A100 pair, the number of scans at
+  which compile-once costs are equal.
   - The difference is linear in N, so there is at most one crossing.
+  - Each pair gives the continuous value (`breakeven_scans`) and the first whole workload at or
+    beyond it (`breakeven_scans_ceil`).
   - "No break-even" is reported when one side is cheaper at every N ≥ 1.
 - **`price_sensitivity.csv`:** both prices at 0.5–1.5× list. Also gives the TPU hourly price that
   would equal the A100's cost at N = 1, 100 and 1,000.
@@ -177,14 +208,16 @@ entry in `prices.json` records:
 
 ### Experiment 1: per 10,000 patches, same software on both chips
 
-| Width | Precision | TPU | A100 | Cheaper | Speed (Task 2) |
+| Width | Precision | TPU | A100 | TPU/A100 cost ratio | Speed (Task 2) |
 |---|---|---|---|---|---|
-| 1× | JAX default | $0.0000348–0.0000349 | $0.0000411–0.0000413 | TPU 1.18–1.19× | A100 1.15× faster |
-| 1× | JAX high | $0.0000383 | $0.0000415–0.0000419 | TPU 1.08–1.10× | A100 1.24–1.26× faster |
-| 1× | JAX highest | $0.0000455 | $0.0000604–0.0000606 | TPU 1.33× | A100 1.02× faster (near tie) |
-| 8× | JAX default / high / highest | $0.000068 / 0.000123 / 0.000183 | $0.00032 / 0.00032 / 0.0019 | TPU 4.6× / 2.6× / 10.2–10.4× | TPU faster |
-| 1× | PyTorch default | $0.0000471–0.0000494 | $0.0000497 | TPU 1.01–1.06× (near equal) | A100 1.29–1.35× faster |
-| 1× | PyTorch highest | $0.0000625 | $0.0000690 | TPU 1.10× | A100 1.23× faster |
+| 1× | JAX default | $0.0000348–0.0000349 | $0.0000411–0.0000413 | 0.841–0.848 (TPU 15.2–15.9% lower) | A100 1.15× faster |
+| 1× | JAX high | $0.0000383 | $0.0000415–0.0000419 | 0.914–0.922 (TPU 7.8–8.6% lower) | A100 1.24–1.26× faster |
+| 1× | JAX highest | $0.0000455 | $0.0000604–0.0000606 | 0.751–0.754 (TPU 24.6–24.9% lower) | A100 1.02× faster (near tie) |
+| 8× | JAX default | $0.0000679 | $0.000316–0.000319 | 0.213–0.215 (TPU 78.5–78.7% lower) | TPU faster |
+| 8× | JAX high | $0.000123 | $0.000316–0.000320 | 0.385–0.390 (TPU 61.0–61.5% lower) | TPU faster |
+| 8× | JAX highest | $0.000183 | $0.00187–0.00189 | 0.097–0.098 (TPU 90.2–90.3% lower) | TPU faster |
+| 1× | PyTorch default | $0.0000471–0.0000494 | $0.0000497 | 0.947–0.994 (TPU 0.6–5.3% lower; near equal) | A100 1.29–1.35× faster |
+| 1× | PyTorch highest | $0.0000625 | $0.0000690 | 0.906 (TPU 9.4% lower) | A100 1.23× faster |
 
 - At 1× width the A100 is faster, but at these list prices it costs more per patch.
   - The TPU's hourly price is 0.735 of the A100's, which outweighs speed ratios up to 1.36×.
@@ -193,14 +226,14 @@ entry in `prices.json` records:
 
 ### Experiment 2: per scan, warm (first call excluded)
 
-| Comparison | Threshold | TPU | A100 | Cheaper | Break-even TPU/A100 price |
+| Comparison | Threshold | TPU | A100 | TPU/A100 cost ratio | Break-even TPU/A100 price |
 |---|---|---|---|---|---|
-| A, 6 scans | ≤ 0.03% | $0.00919 (fp32 high) | $0.00315 (fp32 high, 4/batch) | **A100 2.92×** | 0.252 |
-| A, 6 scans | ≤ 0.003% | $0.00919 (fp32 high) | $0.01116 (fp32 highest, 4/batch) | **TPU 1.21×** | 0.892 |
-| A, 6 scans | ≤ 20 voxels | $0.01352 (fp32 highest) | $0.01116 (fp32 highest, 4/batch) | **A100 1.21×** | 0.607 |
-| B, pilot | ≤ 0.03% | $0.00925 | $0.00349 (fp32 high, 1/batch) | A100 2.65× | 0.277 |
-| B, pilot | ≤ 0.003% | $0.00925 | $0.01595 (fp32 highest, 1/batch) | TPU 1.72× | 1.267 |
-| B, pilot | ≤ 20 voxels | $0.01359 | $0.01595 | TPU 1.17× | 0.862 |
+| A, 6 scans | ≤ 0.03% | $0.00919 (fp32 high) | $0.00315 (fp32 high, 4/batch) | 2.917 (A100 65.7% lower) | 0.252 |
+| A, 6 scans | ≤ 0.003% | $0.00919 (fp32 high) | $0.01116 (fp32 highest, 4/batch) | **0.824 (TPU 17.6% lower)** | 0.892 |
+| A, 6 scans | ≤ 20 voxels | $0.01352 (fp32 highest) | $0.01116 (fp32 highest, 4/batch) | 1.212 (A100 17.5% lower) | 0.607 |
+| B, pilot | ≤ 0.03% | $0.00925 | $0.00349 (fp32 high, 1/batch) | 2.650 (A100 62.3% lower) | 0.277 |
+| B, pilot | ≤ 0.003% | $0.00925 | $0.01595 (fp32 highest, 1/batch) | 0.580 (TPU 42.0% lower) | 1.267 |
+| B, pilot | ≤ 20 voxels | $0.01359 | $0.01595 | 0.853 (TPU 14.7% lower) | 0.862 |
 
 - **Per 1,000 scans (warm), comparison A:**
 
@@ -215,13 +248,21 @@ entry in `prices.json` records:
 
 ### Compile-amortized: comparison A, compile once (derived estimates)
 
-| Threshold | N = 1 | N = 10 | N = 100 | N = 1,000 | Break-even |
-|---|---|---|---|---|---|
-| ≤ 0.03% | A100 12.9× cheaper | A100 7.5× | A100 3.6× | A100 3.0× | none: A100 cheaper at every N |
-| ≤ 0.003% | A100 7.8× | A100 2.8× | A100 1.06× | **TPU 1.18×** | **136 scans** in one session |
-| ≤ 20 voxels | A100 10.2× | A100 3.7× | A100 1.5× | A100 1.24× | none: A100 cheaper at every N |
+TPU/A100 total-cost ratio, using the cheapest eligible configuration of each chip:
 
-- **Cost per scan at ≤ 0.003%:**
+| Threshold | N = 1 | N = 6 | N = 10 | N = 100 | N = 1,000 |
+|---|---|---|---|---|---|
+| ≤ 0.03% | 12.94 | 8.92 | 7.46 | 3.62 | 2.99 |
+| ≤ 0.003% | 7.79 | 3.69 | 2.78 | 1.06 | **0.848 (TPU 15.2% lower)** |
+| ≤ 20 voxels | 10.20 | 4.92 | 3.73 | 1.52 | 1.24 |
+
+**Cold first call every scan:** the ratio stays 7.79–12.94 at every N, because the TPU pays its
+400–530 s first call on every scan.
+
+**Workload break-even at ≤ 0.003%** (TPU fp32 high against A100 fp32 highest):
+- The modelled costs are equal at **136.04 scans** in one session (continuous value).
+- **At whole workload sizes, the TPU becomes cheaper from 137 scans.**
+- Cost per scan:
 
 | Scans | TPU | A100 |
 |---|---|---|
@@ -229,27 +270,53 @@ entry in `prices.json` records:
 | 100 | $0.0121 | $0.0114 |
 | 1,000 | $0.0095 | $0.0112 |
 
-- **Cold first call every scan:** the A100 is 7.8–12.9× cheaper at every threshold and every N.
-  The TPU pays 400–530 s per scan.
-- **TPU hourly price for equal cost at ≤ 0.003%:** $0.35 at 1 scan, $2.54 at 100 and $3.18 at
-  1,000 (list $2.70; `price_sensitivity.csv`).
+**The 136.04 / 137 crossover is a modelled estimate, not a measured deployment threshold.** It
+moves with each of its inputs:
+- **the numerical-agreement threshold**, which decides which configurations are eligible;
+- **the hourly prices** (`price_sensitivity.csv`): for equal cost at ≤ 0.003%, the TPU would need
+  $0.35/h at 1 scan, $2.54/h at 100 and $3.18/h at 1,000 (list $2.70);
+- **the first-call measurements**: the largest of six, from sessions with uncontrolled compile
+  caches;
+- **the compilation-reuse assumption**: compile once versus cold every scan;
+- **the execution configurations**: 1 vs 4 windows per batch, and the stitching variant.
+
+No run processed 137 scans in one session.
+
+**At ≤ 0.03% and ≤ 20 voxels there is no break-even** between the **cheapest eligible**
+configurations under these assumptions. The A100 costs less at every workload size.
+- This applies to the cheapest pair, not to every possible pair of configurations.
+- For example, at ≤ 0.03% the TPU fp32 high configuration crosses the (non-cheapest) A100 fp32
+  highest configuration at the same 136.04 scans.
+- Every pair is listed in `breakeven_workload.csv`.
 
 ### Experiment 3: per 1,000 windows
 
-- **Below 1e-3:** the A100 is cheaper on all six networks, by 1.5–6.4×.
-- **Below 1e-4:**
-  - The TPU is cheaper on SwinUNETR-24 (1.44×), SwinUNETR-48 (2.95×), UNETR (1.10×) and UNesT
-    (2.36×).
-  - The A100 is cheaper on SegResNet (1.42×) and SwinUNETR-12 (1.09×).
-  - The UNETR and SwinUNETR-12 margins are small.
-- At the Tokyo price where the TPU actually ran ($3.24), its costs are 1.2× the us-east1 figures.
+TPU/A100 cost ratio for the cheapest eligible setting of each chip:
 
-### Spot (secondary, interruptible)
+| Network | Below 1e-3 | Below 1e-4 |
+|---|---|---|
+| SegResNet | 6.351 (A100 84.3% lower) | 1.418 (A100 29.5% lower) |
+| SwinUNETR-12 | 2.411 (A100 58.5% lower) | 1.085 (A100 7.8% lower) |
+| SwinUNETR-24 | 1.937 (A100 48.4% lower) | 0.695 (TPU 30.5% lower) |
+| SwinUNETR-48 | 1.487 (A100 32.7% lower) | 0.339 (TPU 66.1% lower) |
+| UNETR | 3.342 (A100 70.1% lower) | 0.910 (TPU 9.0% lower) |
+| UNesT | 2.098 (A100 52.3% lower) | 0.423 (TPU 57.7% lower) |
+
+At the Tokyo price where the TPU actually ran ($3.24), the TPU costs are 1.2× these us-east1
+figures.
+
+### Spot (secondary; assumes uninterrupted execution)
 
 - **TPU v6e Spot in us-east1 is $0.636/h, 24% of on demand.** The A2 Spot price is 60% of on
   demand.
-- **At Spot prices** the TPU is cheaper at ≤ 0.003% and ≤ 20 voxels in both Experiment 2
-  comparisons, and on every Experiment 3 row below 1e-4.
+- **Experiment 2A, warm, TPU/A100 cost ratio:**
+
+| Threshold | Ratio |
+|---|---|
+| ≤ 0.03% | 1.145 (A100 12.7% lower) |
+| ≤ 0.003% | 0.323 (TPU 67.7% lower) |
+| ≤ 20 voxels | 0.476 (TPU 52.4% lower) |
+
 - These prices are dynamic and the VMs can be preempted. They describe a possible deployment, not
   a guaranteed one.
 
@@ -263,11 +330,20 @@ entry in `prices.json` records:
 
 | Job | Elapsed (basis) | SU estimate | Upper bound (time limit) |
 |---|---|---|---|
-| 14864370, run 1 | about 25 min (its README) | about 450 | 4,320 |
-| 15139880, run 2 | ≥ 47.3 min (job log outside the repository; setup excluded) | ≥ 851 | 4,320 |
-| 15146006, architecture pilot | 18.5 min (its README) | 333 | 2,160 |
+| 14864370, run 1 | about 25 min (its committed README) | about 450 | 4,320 |
+| 15139880, run 2 | ≥ 47.3 min: **from a job log inspected locally, outside the repository** | ≥ 851 | 4,320 |
+| 15146006, architecture pilot | 18.5 min (its committed README; `step_log.tsv` sums to 18.48 min) | 333 | 2,160 |
 
-- No charged-SU record (`myaccount`, `jobinfo` or `sacct`) is in the repository, so these are
+**The run 2 figure cannot be reproduced from committed inputs.**
+- Its elapsed time was read by hand from `bench-15139880.out` in the local workspace
+  (`~/code/tpu-work/carc_results/`), which is not committed. The log gives the first step's
+  timestamp and Slurm's end-of-job message.
+- `inputs/carc_jobs.json` records the value and its source, but nothing in the repository verifies
+  it. Setup before the first step is not counted, so it is a lower bound.
+- The run 1 and architecture-pilot figures come from committed READMEs.
+
+**General notes:**
+- No charged-SU record (`myaccount`, `jobinfo` or `sacct`) is in the repository, so all three are
   estimates.
 - **Per-item SU** (A100 rows only):
   - UNesT at ≤ 0.003% (fp32 highest, 4/batch): 3.28 SU per scan.
@@ -311,12 +387,13 @@ spending is not reported**.
 ## Limitations
 
 - **A100 costs are projections.** The A100 times come from CARC (PCIe) and Colab, not from an A2 VM.
-- **One session per chip and configuration**, as in Task 2. Small ratios (under about 1.1×) should
-  be read as near-equal.
+- **One session per chip and configuration**, as in Task 2. Ratios within about 10% of 1 should be
+  read as near-equal.
 - **TPU billing granularity is not stated** in the sources read.
 - **Prices are list prices on one date.** They exclude committed-use and other discounts; the
   1-year and 3-year commitment prices are in the sources but were not used.
-- **First-call overhead**, not compile-only time, drives the amortized results. It depends on
-  compile caches, which were not controlled (Task 2 README).
-- **Not modelled:** energy, multi-chip scaling, queueing, data movement, and the cost of the
-  engineering work behind the TPU stitching fix.
+- **First-call overhead**, not compile-only time, drives the amortized results and the 137-scan
+  crossover. It depends on compile caches, which were not controlled (Task 2 README).
+- **The run 2 SU estimate** relies on a log outside the repository.
+- **Not modelled:** energy, multi-chip scaling, queueing, the untimed data steps listed above, and
+  the cost of the engineering work behind the TPU stitching fix.

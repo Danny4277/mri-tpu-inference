@@ -4,7 +4,8 @@
   "accessed": "2026-12-06",
   "currency": "USD",
   "primary_region": "us-east1",
-  "primary_region_reason": "The only US region in the sources read where both the TPU v6e-1 and the a2-highgpu-1g (A2 Standard) are priced and offered: Trillium is listed for us-east1 on the TPU pricing page, and A2 Standard is listed for zone us-east1-b on the GPU locations page. A2 Standard is not listed in any us-east5 zone, where the TPU runs of Experiments 1 and 2 took place.",
+  "primary_region_reason": "Selected primary region. Both the TPU v6e-1 and the a2-highgpu-1g (A2 Standard) are priced and offered in us-east1: v6e is listed in zone us-east1-d on the TPU regions page and Trillium is priced for us-east1 on the TPU pricing page, and A2 Standard is listed in zone us-east1-b on the GPU locations page. us-east1 is not the only such US region: v6e is also listed in us-central1-b and A2 Standard in us-central1, and the Americas SKUs used here give the same prices there. A2 Standard is not listed in any us-east5 zone, where the TPU runs of Experiments 1 and 2 took place.",
+  "revision_note": "2026-12-06 text correction: primary_region_reason previously described us-east1 as the only common US region, which was wrong. No price, SKU, unit or billing rule was changed.",
   "notes": [
     "Read by hand from the official pages below on the access date; regeneration never reads live prices.",
     "Spot prices are dynamic: the TPU and Compute Engine pricing pages say they can change up to once every 30 days, the SKU catalog says up to once a day. Spot VMs can be preempted at any time, so uninterrupted runs are not guaranteed.",
