@@ -1,0 +1,29 @@
+{
+ "description": "Checksums and versions the final CARC job requires (scripts/carc/final_checks.py verify).",
+ "repo_files": {
+  "data/ds114_sub009_highres.nii": "e09e091882d64bbfb220ee74d2c83c9260470aa24e869d48158de6f573fb9b06",
+  "data/bundles/wholeBrainSeg_Large_UNEST_segmentation/models/model.pt": "79a52ccd77bc35d05410f39788a1b063af3eb3b809b42241335c18aed27ec422",
+  "weights/brain_cnn_seed0.npz": "fc55bcb4eccc26e0fe1ef7172f4a8468d6c8096e51809f3e69deea9c58809fd9",
+  "weights/width2.npz": "d1ec65106dfe1c8ec2fa09f922c6d0f2c4a005b83f99a1cf90aff8ff84efa81c",
+  "weights/width4.npz": "8c9a6502d21ec2869d0b65eb4e32a4ade41e006fd9f7daccc779f3a2af739498",
+  "weights/width8.npz": "9b0f1756e65bdc706c3f804de8f182a7a00df831a80d57cc62b4f00f7c56c766"
+ },
+ "scans": {
+  "sub-01_ses-test_T1w.nii.gz": "2bbe4430223d9b9ce47d4dab3ff398a69fefbb481cbf3bd136e07f363a73919c",
+  "sub-02_ses-test_T1w.nii.gz": "eb2bc2ff1f30441b0aff54685cfdd7f196bd02dccad4698100a8bad40421de22",
+  "sub-03_ses-test_T1w.nii.gz": "33fe8023c977e31e3890e0d1816115e384cb173f843c86bc3a22ccae7c58cd8e",
+  "sub-04_ses-test_T1w.nii.gz": "80a7ff45f5e25e2b63e9519ec7c663ac6a8c2d967887df775351bbc5883e8510",
+  "sub-05_ses-test_T1w.nii.gz": "8844ba0bda838283a4b00d7e32d23139cbe7d6373a25db67b7bb73e11d6c1091"
+ },
+ "bundle_metadata": "data/bundles/wholeBrainSeg_Large_UNEST_segmentation/configs/metadata.json",
+ "bundle_version": "0.2.7",
+ "versions": {
+  "torch": "2.13.0",
+  "jax": "0.12.1",
+  "jaxlib": "0.12.1",
+  "flax": "0.12.12",
+  "monai": "1.6.1",
+  "numpy": "2.5.5",
+  "einops": "0.8.2"
+ }
+}

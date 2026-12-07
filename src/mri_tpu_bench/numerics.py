@@ -15,6 +15,17 @@ def compare_outputs(
     """Summarise how far ``candidate`` is from ``reference``.
 
     Both arrays are (num_patches, features). Differences are computed in float64.
+
+    Definitions:
+
+    * ``max_abs_diff``: max over every element of ``|candidate - reference|``.
+    * ``max_rel_diff``: max of ``|candidate - reference| / max(|reference|, 1e-6)``.
+    * ``pct_within_tol`` / ``num_outside_tol``: elements failing
+      ``|candidate - reference| <= atol + rtol * |reference|`` (``numpy.isclose``).
+    * ``patches_over_threshold``: patches (rows) whose largest absolute element difference
+      exceeds ``patch_threshold``.
+    * ``rel_l2``: ``||candidate - reference||_2 / ||reference||_2`` over all elements (0 when
+      both are zero). Appended last so earlier CSV columns keep their order.
     """
     candidate = np.asarray(candidate, dtype=np.float64)
     reference = np.asarray(reference, dtype=np.float64)
@@ -40,4 +51,13 @@ def compare_outputs(
         "rtol": rtol,
         "atol": atol,
         "patch_threshold": patch_threshold,
+        "rel_l2": _rel_l2(candidate, reference),
     }
+
+
+def _rel_l2(candidate: np.ndarray, reference: np.ndarray) -> float:
+    diff = float(np.linalg.norm((candidate - reference).ravel()))
+    ref = float(np.linalg.norm(reference.ravel()))
+    if ref == 0.0:
+        return 0.0 if diff == 0.0 else float("inf")
+    return diff / ref

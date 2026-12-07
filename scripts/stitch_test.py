@@ -21,6 +21,18 @@ windows per network call (MONAI variants only; the own-loop variants always use 
 ``--precision`` sets ``torch.set_float32_matmul_precision`` before compiling (TPU: default is one
 bf16 pass, "high" 3, "highest" 6; CUDA: "highest" also turns cuDNN TF32 off, as ``seg`` does).
 Writes ``timings.json`` and ``label.npy`` (uint8, D x H x W) into ``--out``.
+
+Optional instrumentation (off by default, so the default run is unchanged):
+
+* ``--record-memory`` (CUDA): peak device memory of the first call (compile included) and of the
+  timed calls, read from PyTorch's allocator statistics outside the timed region, and the
+  process's peak host RSS. The allocator keeps these counters in every run; reading them adds no
+  work to the timed calls.
+* ``--profile-dir`` (CUDA): after the timed calls, one extra volume under ``torch.profiler``
+  (CPU and CUDA activity, shapes, memory), with "network" and "volume" ranges, exported as a
+  Chrome trace and a kernel table. The record is marked ``profiled``; use a separate process for
+  timings that are reported.
+* ``--nvtx``: NVTX ranges ("volume", "network") for Nsight Systems. Marked in the record.
 """
 
 from __future__ import annotations
@@ -38,7 +50,8 @@ ROI = (96, 96, 96)
 OVERLAP = 0.7
 
 
-def main() -> None:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """The command line, checked (also used by the CARC job tests to validate commands)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--variant", required=True)
     ap.add_argument("--volumes", type=int, default=2)
@@ -48,7 +61,17 @@ def main() -> None:
     ap.add_argument("--sw-batch-size", type=int, default=1)
     ap.add_argument("--precision", choices=("default", "high", "highest"), default="default")
     ap.add_argument("--out", type=Path, required=True)
-    args = ap.parse_args()
+    ap.add_argument("--record-memory", action="store_true", help="CUDA: peak memory (see above)")
+    ap.add_argument("--profile-dir", type=Path, default=None, help="CUDA: torch.profiler output")
+    ap.add_argument("--nvtx", action="store_true", help="NVTX ranges for Nsight Systems")
+    args = ap.parse_args(argv)
+    if (args.record_memory or args.profile_dir or args.nvtx) and args.device != "cuda":
+        ap.error("--record-memory, --profile-dir and --nvtx are CUDA-only")
+    return args
+
+
+def main() -> None:
+    args = parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     record = {
         "variant": args.variant,
@@ -60,6 +83,12 @@ def main() -> None:
         "status": "error",
         "error": None,
     }
+    if args.record_memory or args.profile_dir or args.nvtx:
+        record["instrumentation"] = {
+            "record_memory": args.record_memory,
+            "profiled": args.profile_dir is not None,
+            "nvtx": args.nvtx,
+        }
     try:
         record.update(run(args))
         record["status"] = "ok"
@@ -108,6 +137,8 @@ def run(args) -> dict:
     v = args.variant
     sw = args.sw_batch_size if v.startswith("monai") else 1
     model = seg.PaddedPredictor(net, sw, dtype)
+    if args.profile_dir is not None or args.nvtx:
+        model = _ranged(model, "network", args.nvtx)
 
     if v.startswith("monai"):
         kw = {}
@@ -151,6 +182,9 @@ def run(args) -> dict:
     else:
         raise ValueError(v)
 
+    if args.profile_dir is not None or args.nvtx:
+        volume = _ranged(volume, "volume", args.nvtx)
+
     @torch.inference_mode()
     def timed() -> tuple[float, np.ndarray]:
         t0 = time.perf_counter()
@@ -158,10 +192,24 @@ def run(args) -> dict:
         return time.perf_counter() - t0, label
 
     warm, _ = timed()
+    mem = {}
+    if args.record_memory:
+        torch.cuda.synchronize()
+        mem["first_call_peak_allocated_bytes"] = torch.cuda.max_memory_allocated()
+        mem["first_call_peak_reserved_bytes"] = torch.cuda.max_memory_reserved()
+        torch.cuda.reset_peak_memory_stats()
     times, label = [], None
     for _ in range(args.volumes):
         t, label = timed()
         times.append(t)
+    if args.record_memory:
+        torch.cuda.synchronize()
+        mem["timed_peak_allocated_bytes"] = torch.cuda.max_memory_allocated()
+        mem["timed_peak_reserved_bytes"] = torch.cuda.max_memory_reserved()
+        mem["device_total_bytes"] = torch.cuda.get_device_properties(0).total_memory
+        mem["host_peak_rss_bytes"] = _peak_rss_bytes()
+    if args.profile_dir is not None:
+        _profile(timed, args.profile_dir)
     np.save(args.out / "label.npy", label)
     rec = {
         "warmup_s": warm,
@@ -173,7 +221,49 @@ def run(args) -> dict:
     }
     if v.startswith("compiled"):
         rec["windows"] = record_windows
+    if mem:
+        rec["memory"] = mem
     return rec
+
+
+def _ranged(fn, name: str, nvtx: bool):
+    """``fn`` wrapped in a profiler range (and an NVTX range if asked); same arguments, result."""
+
+    def wrapped(*a, **k):
+        with torch.profiler.record_function(name):
+            if not nvtx:
+                return fn(*a, **k)
+            torch.cuda.nvtx.range_push(name)
+            try:
+                return fn(*a, **k)
+            finally:
+                torch.cuda.nvtx.range_pop()
+
+    return wrapped
+
+
+def _peak_rss_bytes() -> int:
+    import resource
+    import sys
+
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return int(rss if sys.platform == "darwin" else rss * 1024)  # Linux reports KiB
+
+
+def _profile(timed, out: Path) -> None:
+    """One extra volume under torch.profiler; raw trace and a kernel table into ``out``."""
+    from torch.profiler import ProfilerActivity, profile
+
+    out.mkdir(parents=True, exist_ok=True)
+    with profile(
+        activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
+        record_shapes=True,
+        profile_memory=True,
+    ) as prof:
+        timed()
+    prof.export_chrome_trace(str(out / "trace.json"))
+    table = prof.key_averages().table(sort_by="cuda_time_total", row_limit=60)
+    (out / "kernels.txt").write_text(table)
 
 
 if __name__ == "__main__":
