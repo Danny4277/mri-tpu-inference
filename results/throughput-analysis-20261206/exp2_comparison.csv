@@ -1,0 +1,15 @@
+comparison,selection,criterion,tpu_config,a100_config,tpu_s_per_scan,a100_s_per_scan,tpu_scans_per_hour_equiv,a100_scans_per_hour_equiv,tpu_worst_voxels,a100_worst_voxels,faster,ratio,label,result
+A,threshold,<=0.03% voxels,TPU buf1 fp32 high sw1,A100 monai fp32 high sw4,12.2561,3.08861,293.732,1165.57,240,3002,A100,3.968,faster,measured
+A,threshold,<=0.003% voxels,TPU buf1 fp32 high sw1,A100 monai fp32 highest sw4,12.2561,10.9356,293.732,329.2,240,8,A100,1.121,faster,measured
+A,threshold,<=20 voxels,TPU buf1 fp32 highest sw1,A100 monai fp32 highest sw4,18.0283,10.9356,199.686,329.2,19,8,A100,1.649,faster,measured
+B,threshold,<=0.03% voxels,TPU buf1 fp32 high sw1 [459e320],A100 monai fp32 high sw1,12.3381,3.42206,291.779,1052.0,201,2543,A100,3.605,faster,measured
+B,threshold,<=0.003% voxels,TPU buf1 fp32 high sw1 [459e320],A100 monai fp32 highest sw1,12.3381,15.6273,291.779,230.366,201,8,TPU,1.267,faster,measured
+B,threshold,<=20 voxels,TPU buf1 fp32 highest sw1 [459e320],A100 monai fp32 highest sw1,18.1262,15.6273,198.608,230.366,15,8,A100,1.16,faster,measured
+A,label,fp32 default,TPU buf1 fp32 default sw1,A100 monai fp32 default sw4,8.11687,3.48999,443.521,1031.52,28179,2346,A100,2.326,faster,measured
+A,label,fp32 high,TPU buf1 fp32 high sw1,A100 monai fp32 high sw4,12.2561,3.08861,293.732,1165.57,240,3002,A100,3.968,faster,measured
+A,label,fp32 highest,TPU buf1 fp32 highest sw1,A100 monai fp32 highest sw4,18.0283,10.9356,199.686,329.2,19,8,A100,1.649,faster,measured
+A,label,bf16 default,TPU buf1 bf16 default sw1,none measured / none eligible,,,,,,,,,,not comparable: a chip has no eligible measured configuration
+B,label,fp32 default,TPU buf1 fp32 default sw1 [8f459e9],A100 monai fp32 default sw1 [stitch],8.11371,3.89039,443.693,925.357,23051,2041,A100,2.086,faster,measured
+B,label,fp32 high,TPU buf1 fp32 high sw1 [459e320],A100 monai fp32 high sw1,12.3381,3.42206,291.779,1052.0,201,2543,A100,3.605,faster,measured
+B,label,fp32 highest,TPU buf1 fp32 highest sw1 [459e320],A100 monai fp32 highest sw1,18.1262,15.6273,198.608,230.366,15,8,A100,1.16,faster,measured
+B,label,bf16 default,TPU buf1 bf16 default sw1 [899564e],A100 monai bf16 default sw1 [stitch],7.03879,2.50926,511.452,1434.69,49702,35543,A100,2.805,faster,measured

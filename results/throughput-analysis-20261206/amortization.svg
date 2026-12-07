@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<title>Compile-amortized UNesT throughput (derived)</title>
+<rect width="760" height="400" fill="#ffffff"/>
+<text x="20.0" y="28.0" font-size="16" fill="#1f2328" text-anchor="start" font-weight="600">Compile-amortized UNesT throughput at &lt;=0.003% voxels (derived)</text>
+<text x="20.0" y="46.0" font-size="11" fill="#59636e" text-anchor="start" font-weight="normal">Equivalent scans per hour for N sequential scans, (A) configurations. Solid: compile once. Dashed: cold compile every scan.</text>
+<line x1="90" x2="530" y1="340.0" y2="340.0" stroke="#d0d7de"/>
+<text x="82.0" y="344.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">1</text>
+<line x1="90" x2="530" y1="255.2" y2="255.2" stroke="#d0d7de"/>
+<text x="82.0" y="259.2" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">10</text>
+<line x1="90" x2="530" y1="170.4" y2="170.4" stroke="#d0d7de"/>
+<text x="82.0" y="174.4" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">100</text>
+<line x1="90" x2="530" y1="85.5" y2="85.5" stroke="#d0d7de"/>
+<text x="82.0" y="89.5" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">1,000</text>
+<text x="90.0" y="360.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="normal">1</text>
+<text x="204.1" y="360.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="normal">6</text>
+<text x="236.7" y="360.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="normal">10</text>
+<text x="383.3" y="360.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="normal">100</text>
+<text x="530.0" y="360.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="normal">1,000</text>
+<text x="310.0" y="386.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="normal">Scans processed (N)</text>
+<polyline points="90.0,259.6 204.1,198.8 236.7,183.7 383.3,140.9 530.0,131.8" fill="none" stroke="#1a73e8" stroke-width="2.5" stroke-dasharray=""/>
+<line x1="545" x2="575" y1="70" y2="70" stroke="#1a73e8" stroke-width="2.5" stroke-dasharray=""/>
+<text x="580.0" y="74.0" font-size="10" fill="#1f2328" text-anchor="start" font-weight="normal">TPU buf1 fp32 high (once)</text>
+<polyline points="90.0,259.6 204.1,259.6 236.7,259.6 383.3,259.6 530.0,259.6" fill="none" stroke="#1a73e8" stroke-width="2.5" stroke-dasharray="6 4"/>
+<line x1="545" x2="575" y1="92" y2="92" stroke="#1a73e8" stroke-width="2.5" stroke-dasharray="6 4"/>
+<text x="580.0" y="96.0" font-size="10" fill="#1f2328" text-anchor="start" font-weight="normal">TPU buf1 fp32 high (cold)</text>
+<polyline points="90.0,172.7 204.1,139.3 236.7,134.7 383.3,127.4 530.0,126.6" fill="none" stroke="#76b900" stroke-width="2.5" stroke-dasharray=""/>
+<line x1="545" x2="575" y1="114" y2="114" stroke="#76b900" stroke-width="2.5" stroke-dasharray=""/>
+<text x="580.0" y="118.0" font-size="10" fill="#1f2328" text-anchor="start" font-weight="normal">A100 monai fp32 highest (once)</text>
+<polyline points="90.0,172.7 204.1,172.7 236.7,172.7 383.3,172.7 530.0,172.7" fill="none" stroke="#76b900" stroke-width="2.5" stroke-dasharray="6 4"/>
+<line x1="545" x2="575" y1="136" y2="136" stroke="#76b900" stroke-width="2.5" stroke-dasharray="6 4"/>
+<text x="580.0" y="140.0" font-size="10" fill="#1f2328" text-anchor="start" font-weight="normal">A100 monai fp32 highest (cold)</text>
+</svg>
