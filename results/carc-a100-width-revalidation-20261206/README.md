@@ -62,13 +62,16 @@ All metrics are computed in float64 over the (10,000 × 64) outputs (`mri_tpu_be
 
 - Ranges cover batch sizes 250, 1,000, 2,000 and 10,000. At width 8, batch 10,000 ran out of GPU memory in run 2, so it has no output.
 - **The width-1 figures reproduce run 2's committed `numerics.csv`.** The local fp64 reference and run 2's CARC-built reference differ by at most 1.1e-15 (relative L2 2.4e-16).
-- **At width 8, A100 "highest" agrees with fp64 to about 2.5e-6.** "default" and "high" give identical outputs to each other (TF32 in both), as at width 1.
+- **At width 8, A100 "highest" agrees with fp64 to about 2.5e-6.** With JAX, "default" and "high" outputs are byte-identical (`numpy.array_equal`) in 6 of the 7 batch configurations: width 8 at 250/1,000/2,000, and width 1 at 1,000/2,000/10,000. The exception is width 1 at batch 250, where the two differ by at most 3.5e-4 but have the same error against fp64 (1.12e-3). This does not carry over to compiled PyTorch at width 1: "default" and "high" differ at every batch size, by 1.1e-5 at batch 250 and 9.3e-4 at the others.
 
 ## About the weights
 
 - **Run 2's width-8 weight file is not available.** It was exported on the GPU backend inside the job and was not kept.
-- **The regenerated file is therefore not claimed to be bit-identical to it.** Mismatched weights would give errors of order 1. The 1e-6-level agreement at "highest" shows the regenerated weights match the ones run 2 used, at least to within float rounding.
-- **The final CARC job settles bit-identity.** Its step `S0-weights-gpu` re-exports the weights on the A100 with run 2's exact command, and `S0-weights-compare-gpu` records the hashes and the largest difference.
+- **The regenerated file is therefore not claimed to be bit-identical to it.** Mismatched weights would give errors of order 1. The 1e-6-level agreement at "highest" shows run 2's outputs are consistent with the regenerated weights to within float rounding. It does not prove the files are identical.
+- **Historical bit-identity cannot be settled**, because run 2's weight file is missing.
+  - The final CARC job's step `S0-weights-gpu` re-exports the weights on the A100 with run 2's command, and `S0-weights-compare-gpu` records the hashes and the largest difference from the shared files.
+  - That shows whether the export procedure reproduces the shared weights in the new session. It is not proof of identity with run 2's file.
+  - On a TPU, the same command gave weights that differ from the CPU export by up to 3.6e-7 (see the TPU width-validation results of 2026-12-07), so the backend an export runs on can matter.
 - **Widths 2 and 4 have no historical A100 outputs.** The final job's Stage 3 produces them with the shared weights.
 
 ## Files
