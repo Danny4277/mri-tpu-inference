@@ -1,0 +1,308 @@
+check,computed,expected,rel_tol,abs_tol,status,note
+a2_highgpu_1g_us-east1_on_demand: SKU components sum to the machine price,3.673385,3.673385,0,5e-06,pass,
+a2_highgpu_1g_us-east1_spot: SKU components sum to the machine price,2.20401,2.20401,0,5e-06,pass,
+hour/second conversion: $3.60/h for 1 s,0.001,0.001,1e-09,0.0,pass,
+an unverified price raises instead of being filled in,1.0,1.0,1e-09,0.0,pass,
+"exp1 cost per 10k, two routes",4.109417175e-05,4.109417175e-05,1e-09,0.0,pass,carc-a100-20261130-459e320 jax w1 default
+"exp1 cost per 10k, two routes",4.190698195e-05,4.190698195e-05,1e-09,0.0,pass,carc-a100-20261130-459e320 jax w1 high
+"exp1 cost per 10k, two routes",6.055947263e-05,6.055947263e-05,1e-09,0.0,pass,carc-a100-20261130-459e320 jax w1 highest
+"exp1 cost per 10k, two routes",0.000315777579,0.000315777579,1e-09,0.0,pass,carc-a100-20261130-459e320 jax w8 default
+"exp1 cost per 10k, two routes",0.0003159477094,0.0003159477094,1e-09,0.0,pass,carc-a100-20261130-459e320 jax w8 high
+"exp1 cost per 10k, two routes",0.001866334369,0.001866334369,1e-09,0.0,pass,carc-a100-20261130-459e320 jax w8 highest
+"exp1 cost per 10k, two routes",4.133522062e-05,4.133522062e-05,1e-09,0.0,pass,carc-a100-20261203-459e320 jax w1 default
+"exp1 cost per 10k, two routes",4.152125014e-05,4.152125014e-05,1e-09,0.0,pass,carc-a100-20261203-459e320 jax w1 high
+"exp1 cost per 10k, two routes",6.042677924e-05,6.042677924e-05,1e-09,0.0,pass,carc-a100-20261203-459e320 jax w1 highest
+"exp1 cost per 10k, two routes",0.0003187606517,0.0003187606517,1e-09,0.0,pass,carc-a100-20261203-459e320 jax w8 default
+"exp1 cost per 10k, two routes",0.0003199490539,0.0003199490539,1e-09,0.0,pass,carc-a100-20261203-459e320 jax w8 high
+"exp1 cost per 10k, two routes",0.001893869558,0.001893869558,1e-09,0.0,pass,carc-a100-20261203-459e320 jax w8 highest
+"exp1 cost per 10k, two routes",4.971326855e-05,4.971326855e-05,1e-09,0.0,pass,carc-a100-20261203-459e320 torch w1 default
+"exp1 cost per 10k, two routes",4.969535194e-05,4.969535194e-05,1e-09,0.0,pass,carc-a100-20261203-459e320 torch w1 high
+"exp1 cost per 10k, two routes",6.903400485e-05,6.903400485e-05,1e-09,0.0,pass,carc-a100-20261203-459e320 torch w1 highest
+"exp1 cost per 10k, two routes",4.781638508e-05,4.781638508e-05,1e-09,0.0,pass,cloud-v6e-20261118-8194d4e torch w1 default
+"exp1 cost per 10k, two routes",4.7055871e-05,4.7055871e-05,1e-09,0.0,pass,cloud-v6e-20261118-8194d4e torch w1 default
+"exp1 cost per 10k, two routes",6.25125025e-05,6.25125025e-05,1e-09,0.0,pass,cloud-v6e-20261118-8194d4e torch w1 highest
+"exp1 cost per 10k, two routes",5.436082541e-05,5.436082541e-05,1e-09,0.0,pass,cloud-v6e-20261118-8194d4e torch w1 default
+"exp1 cost per 10k, two routes",5.356760231e-05,5.356760231e-05,1e-09,0.0,pass,cloud-v6e-20261118-8194d4e torch w1 default
+"exp1 cost per 10k, two routes",6.816880414e-05,6.816880414e-05,1e-09,0.0,pass,cloud-v6e-20261118-8194d4e torch w1 default
+"exp1 cost per 10k, two routes",8.368490291e-05,8.368490291e-05,1e-09,0.0,pass,cloud-v6e-20261118-8194d4e torch w1 default
+"exp1 cost per 10k, two routes",3.448672261e-05,3.448672261e-05,1e-09,0.0,pass,cloud-v6e-20261118-8194d4e jax w1 default
+"exp1 cost per 10k, two routes",3.452593588e-05,3.452593588e-05,1e-09,0.0,pass,cloud-v6e-20261118-8194d4e jax w1 highest
+"exp1 cost per 10k, two routes",3.508213898e-05,3.508213898e-05,1e-09,0.0,pass,cloud-v6e-20261118-8194d4e jax w1 default
+"exp1 cost per 10k, two routes",5.321942012e-05,5.321942012e-05,1e-09,0.0,pass,cloud-v6e-20261118-8194d4e jax w1 highest
+"exp1 cost per 10k, two routes",3.416280627e-05,3.416280627e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e jax w1 default
+"exp1 cost per 10k, two routes",3.478196347e-05,3.478196347e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e jax w1 default
+"exp1 cost per 10k, two routes",4.549397356e-05,4.549397356e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e jax w1 highest
+"exp1 cost per 10k, two routes",3.844655416e-05,3.844655416e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e jax w2 default
+"exp1 cost per 10k, two routes",3.963535474e-05,3.963535474e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e jax w2 default
+"exp1 cost per 10k, two routes",6.696847124e-05,6.696847124e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e jax w2 highest
+"exp1 cost per 10k, two routes",4.457996755e-05,4.457996755e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e jax w4 default
+"exp1 cost per 10k, two routes",4.624890544e-05,4.624890544e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e jax w4 default
+"exp1 cost per 10k, two routes",0.0001015162467,0.0001015162467,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e jax w4 highest
+"exp1 cost per 10k, two routes",6.19174599e-05,6.19174599e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e jax w8 default
+"exp1 cost per 10k, two routes",6.793416726e-05,6.793416726e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e jax w8 default
+"exp1 cost per 10k, two routes",0.0001829723492,0.0001829723492,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e jax w8 highest
+"exp1 cost per 10k, two routes",4.967611175e-05,4.967611175e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e torch w1 default
+"exp1 cost per 10k, two routes",4.94048364e-05,4.94048364e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e torch w1 default
+"exp1 cost per 10k, two routes",5.451136017e-05,5.451136017e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e torch w2 default
+"exp1 cost per 10k, two routes",5.42103361e-05,5.42103361e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e torch w2 default
+"exp1 cost per 10k, two routes",6.56466634e-05,6.56466634e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e torch w4 default
+"exp1 cost per 10k, two routes",6.646991572e-05,6.646991572e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e torch w4 default
+"exp1 cost per 10k, two routes",8.889173342e-05,8.889173342e-05,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e torch w8 default
+"exp1 cost per 10k, two routes",0.0001011606499,0.0001011606499,1e-09,0.0,pass,cloud-v6e-20261119-width-e90a44e torch w8 default
+"exp1 cost per 10k, two routes",3.48598865e-05,3.48598865e-05,1e-09,0.0,pass,cloud-v6e-20261123-high-5ecfed0 jax w1 default
+"exp1 cost per 10k, two routes",3.828777089e-05,3.828777089e-05,1e-09,0.0,pass,cloud-v6e-20261123-high-5ecfed0 jax w1 high
+"exp1 cost per 10k, two routes",4.554010565e-05,4.554010565e-05,1e-09,0.0,pass,cloud-v6e-20261123-high-5ecfed0 jax w1 highest
+"exp1 cost per 10k, two routes",6.795632673e-05,6.795632673e-05,1e-09,0.0,pass,cloud-v6e-20261123-high-5ecfed0 jax w8 default
+"exp1 cost per 10k, two routes",0.0001232049045,0.0001232049045,1e-09,0.0,pass,cloud-v6e-20261123-high-5ecfed0 jax w8 high
+"exp1 cost per 10k, two routes",0.0001829308448,0.0001829308448,1e-09,0.0,pass,cloud-v6e-20261123-high-5ecfed0 jax w8 highest
+"exp1 cost per 10k, two routes",2.356318145e-05,2.356318145e-05,1e-09,0.0,pass,colab-a100-20261116 jax w1 default
+"exp1 cost per 10k, two routes",3.72592199e-05,3.72592199e-05,1e-09,0.0,pass,colab-a100-20261116 jax w1 default
+"exp1 cost per 10k, two routes",5.660941593e-05,5.660941593e-05,1e-09,0.0,pass,colab-a100-20261116 jax w1 highest
+"exp1 cost per 10k, two routes",2.842210189e-05,2.842210189e-05,1e-09,0.0,pass,colab-a100-20261116 torch w1 default
+"exp1 cost per 10k, two routes",4.088391032e-05,4.088391032e-05,1e-09,0.0,pass,colab-a100-20261116 torch w1 default
+"exp1 cost per 10k, two routes",6.244093126e-05,6.244093126e-05,1e-09,0.0,pass,colab-a100-20261116 torch w1 highest
+"exp1 cost per 10k, two routes",0.000122478403,0.000122478403,1e-09,0.0,pass,colab-a100-20261116 torch w1 default
+"exp1 cost per 10k, two routes",0.0001752611991,0.0001752611991,1e-09,0.0,pass,colab-a100-20261116 torch w1 default
+"exp1 cost per 10k, two routes",2.460703212e-05,2.460703212e-05,1e-09,0.0,pass,colab-a100-20261119-width jax w1 default
+"exp1 cost per 10k, two routes",4.039703717e-05,4.039703717e-05,1e-09,0.0,pass,colab-a100-20261119-width jax w1 default
+"exp1 cost per 10k, two routes",5.789975329e-05,5.789975329e-05,1e-09,0.0,pass,colab-a100-20261119-width jax w1 highest
+"exp1 cost per 10k, two routes",4.698314872e-05,4.698314872e-05,1e-09,0.0,pass,colab-a100-20261119-width jax w2 default
+"exp1 cost per 10k, two routes",6.478180713e-05,6.478180713e-05,1e-09,0.0,pass,colab-a100-20261119-width jax w2 default
+"exp1 cost per 10k, two routes",0.0001588760677,0.0001588760677,1e-09,0.0,pass,colab-a100-20261119-width jax w2 highest
+"exp1 cost per 10k, two routes",8.569260737e-05,8.569260737e-05,1e-09,0.0,pass,colab-a100-20261119-width jax w4 default
+"exp1 cost per 10k, two routes",0.0001228334359,0.0001228334359,1e-09,0.0,pass,colab-a100-20261119-width jax w4 default
+"exp1 cost per 10k, two routes",0.0005382230158,0.0005382230158,1e-09,0.0,pass,colab-a100-20261119-width jax w4 highest
+"exp1 cost per 10k, two routes",0.0001781556532,0.0001781556532,1e-09,0.0,pass,colab-a100-20261119-width jax w8 default
+"exp1 cost per 10k, two routes",0.0002787791678,0.0002787791678,1e-09,0.0,pass,colab-a100-20261119-width jax w8 default
+"exp1 cost per 10k, two routes",0.00199825458,0.00199825458,1e-09,0.0,pass,colab-a100-20261119-width jax w8 highest
+"exp1 cost per 10k, two routes",3.002836087e-05,3.002836087e-05,1e-09,0.0,pass,colab-a100-20261119-width torch w1 default
+"exp1 cost per 10k, two routes",4.515835855e-05,4.515835855e-05,1e-09,0.0,pass,colab-a100-20261119-width torch w1 default
+"exp1 cost per 10k, two routes",4.835465296e-05,4.835465296e-05,1e-09,0.0,pass,colab-a100-20261119-width torch w2 default
+"exp1 cost per 10k, two routes",6.955350685e-05,6.955350685e-05,1e-09,0.0,pass,colab-a100-20261119-width torch w2 default
+"exp1 cost per 10k, two routes",0.0001036242339,0.0001036242339,1e-09,0.0,pass,colab-a100-20261119-width torch w4 default
+"exp1 cost per 10k, two routes",0.0001398220164,0.0001398220164,1e-09,0.0,pass,colab-a100-20261119-width torch w4 default
+"exp1 cost per 10k, two routes",0.0002446942289,0.0002446942289,1e-09,0.0,pass,colab-a100-20261119-width torch w8 default
+"exp1 cost per 10k, two routes",0.000305041366,0.000305041366,1e-09,0.0,pass,colab-a100-20261119-width torch w8 default
+"exp2 cost per scan, two routes",0.003562663054,0.003562657602,1e-05,0.0,pass,A A100 buf1 fp32 default sw4 (via scans/hour)
+"exp2 cost per scan, two routes",0.003561132477,0.003561137932,1e-05,0.0,pass,A A100 monai fp32 default sw4 (via scans/hour)
+"exp2 cost per scan, two routes",0.003151570457,0.003151578198,1e-05,0.0,pass,A A100 monai fp32 high sw4 (via scans/hour)
+"exp2 cost per scan, two routes",0.01115851917,0.01115852066,1e-05,0.0,pass,A A100 monai fp32 highest sw4 (via scans/hour)
+"exp2 cost per scan, two routes",0.0052550625,0.005255065299,1e-05,0.0,pass,A TPU buf1 bf16 default sw1 (via scans/hour)
+"exp2 cost per scan, two routes",0.0060876525,0.006087648612,1e-05,0.0,pass,A TPU buf1 fp32 default sw1 (via scans/hour)
+"exp2 cost per scan, two routes",0.009192075,0.009192052619,1e-05,0.0,pass,A TPU buf1 fp32 high sw1 (via scans/hour)
+"exp2 cost per scan, two routes",0.013521225,0.01352122833,1e-05,0.0,pass,A TPU buf1 fp32 highest sw1 (via scans/hour)
+"exp2 cost per scan, two routes",0.0074736525,0.007473655365,1e-05,0.0,pass,A TPU monai fp32 default sw1 (via scans/hour)
+"exp2 cost per scan, two routes",0.002567828765,0.002567831029,1e-05,0.0,pass,B A100 buf1 bf16 default sw1 [stitch] (via scans/hour)
+"exp2 cost per scan, two routes",0.003978459624,0.003978461375,1e-05,0.0,pass,B A100 buf1 fp32 default sw1 [stitch] (via scans/hour)
+"exp2 cost per scan, two routes",0.002567685911,0.002567687436,1e-05,0.0,pass,B A100 monai bf16 default sw1 (via scans/hour)
+"exp2 cost per scan, two routes",0.002560410568,0.002560403293,1e-05,0.0,pass,B A100 monai bf16 default sw1 [stitch] (via scans/hour)
+"exp2 cost per scan, two routes",0.003975010724,0.003975008657,1e-05,0.0,pass,B A100 monai fp32 default sw1 (via scans/hour)
+"exp2 cost per scan, two routes",0.003969694519,0.003969694939,1e-05,0.0,pass,B A100 monai fp32 default sw1 [stitch] (via scans/hour)
+"exp2 cost per scan, two routes",0.003491817743,0.003491810837,1e-05,0.0,pass,B A100 monai fp32 high sw1 (via scans/hour)
+"exp2 cost per scan, two routes",0.01594585817,0.01594586441,1e-05,0.0,pass,B A100 monai fp32 highest sw1 (via scans/hour)
+"exp2 cost per scan, two routes",0.0052790925,0.005279087774,1e-05,0.0,pass,B TPU buf1 bf16 default sw1 [899564e] (via scans/hour)
+"exp2 cost per scan, two routes",0.006087465,0.006087470183,1e-05,0.0,pass,B TPU buf1 fp32 default sw1 [459e320] (via scans/hour)
+"exp2 cost per scan, two routes",0.0060852825,0.006085288702,1e-05,0.0,pass,B TPU buf1 fp32 default sw1 [8f459e9] (via scans/hour)
+"exp2 cost per scan, two routes",0.009253575,0.009253578907,1e-05,0.0,pass,B TPU buf1 fp32 high sw1 [459e320] (via scans/hour)
+"exp2 cost per scan, two routes",0.01359465,0.01359461855,1e-05,0.0,pass,B TPU buf1 fp32 highest sw1 [459e320] (via scans/hour)
+"exp2 cost per scan, two routes",0.03966975,0.03966977119,1e-05,0.0,pass,B TPU buf4 fp32 default sw1 [8f459e9] (via scans/hour)
+"exp2 cost per scan, two routes",0.0066933225,0.006693324277,1e-05,0.0,pass,B TPU monai bf16 default sw1 [5ecfed0 seg] (via scans/hour)
+"exp2 cost per scan, two routes",0.0066839475,0.006683945905,1e-05,0.0,pass,B TPU monai bf16 default sw1 [899564e] (via scans/hour)
+"exp2 cost per scan, two routes",0.0074626875,0.007462686567,1e-05,0.0,pass,B TPU monai fp32 default sw1 [5ecfed0 seg] (via scans/hour)
+"exp2 cost per scan, two routes",0.0074546925,0.007454692038,1e-05,0.0,pass,B TPU monai fp32 default sw1 [8f459e9] (via scans/hour)
+"exp2 cost per scan, two routes",0.009204525,0.009204524535,1e-05,0.0,pass,B TPU own-loop fp32 default sw1 [8f459e9] (via scans/hour)
+compile-once N=1 equals the first-call cost,0.02412638453,0.0241264,1e-05,0.0,pass,A100 buf1 fp32 default sw4
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 buf1 fp32 default sw4 compile_once N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 buf1 fp32 default sw4 compile_once N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 buf1 fp32 default sw4 compile_once N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 buf1 fp32 default sw4 compile_once N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 buf1 fp32 default sw4 compile_once N=1000
+cold-every-run = N x first-call cost,0.02412638453,0.02412638453,1e-09,0.0,pass,A100 buf1 fp32 default sw4 N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 buf1 fp32 default sw4 cold_every_run N=1
+cold-every-run = N x first-call cost,0.1447583072,0.1447583072,1e-09,0.0,pass,A100 buf1 fp32 default sw4 N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 buf1 fp32 default sw4 cold_every_run N=6
+cold-every-run = N x first-call cost,0.2412638453,0.2412638453,1e-09,0.0,pass,A100 buf1 fp32 default sw4 N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 buf1 fp32 default sw4 cold_every_run N=10
+cold-every-run = N x first-call cost,2.412638453,2.412638453,1e-09,0.0,pass,A100 buf1 fp32 default sw4 N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 buf1 fp32 default sw4 cold_every_run N=100
+cold-every-run = N x first-call cost,24.12638453,24.12638453,1e-09,0.0,pass,A100 buf1 fp32 default sw4 N=1000
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 buf1 fp32 default sw4 cold_every_run N=1000
+compile-once N=1 equals the first-call cost,0.04198046416,0.0419805,1e-05,0.0,pass,A100 monai fp32 default sw4
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 default sw4 compile_once N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 default sw4 compile_once N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 default sw4 compile_once N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 default sw4 compile_once N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 default sw4 compile_once N=1000
+cold-every-run = N x first-call cost,0.04198046416,0.04198046416,1e-09,0.0,pass,A100 monai fp32 default sw4 N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 default sw4 cold_every_run N=1
+cold-every-run = N x first-call cost,0.251882785,0.251882785,1e-09,0.0,pass,A100 monai fp32 default sw4 N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 default sw4 cold_every_run N=6
+cold-every-run = N x first-call cost,0.4198046416,0.4198046416,1e-09,0.0,pass,A100 monai fp32 default sw4 N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 default sw4 cold_every_run N=10
+cold-every-run = N x first-call cost,4.198046416,4.198046416,1e-09,0.0,pass,A100 monai fp32 default sw4 N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 default sw4 cold_every_run N=100
+cold-every-run = N x first-call cost,41.98046416,41.98046416,1e-09,0.0,pass,A100 monai fp32 default sw4 N=1000
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 default sw4 cold_every_run N=1000
+compile-once N=1 equals the first-call cost,0.02353823477,0.0235382,1e-05,0.0,pass,A100 monai fp32 high sw4
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 high sw4 compile_once N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 high sw4 compile_once N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 high sw4 compile_once N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 high sw4 compile_once N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 high sw4 compile_once N=1000
+cold-every-run = N x first-call cost,0.02353823477,0.02353823477,1e-09,0.0,pass,A100 monai fp32 high sw4 N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 high sw4 cold_every_run N=1
+cold-every-run = N x first-call cost,0.1412294086,0.1412294086,1e-09,0.0,pass,A100 monai fp32 high sw4 N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 high sw4 cold_every_run N=6
+cold-every-run = N x first-call cost,0.2353823477,0.2353823477,1e-09,0.0,pass,A100 monai fp32 high sw4 N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 high sw4 cold_every_run N=10
+cold-every-run = N x first-call cost,2.353823477,2.353823477,1e-09,0.0,pass,A100 monai fp32 high sw4 N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 high sw4 cold_every_run N=100
+cold-every-run = N x first-call cost,23.53823477,23.53823477,1e-09,0.0,pass,A100 monai fp32 high sw4 N=1000
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 high sw4 cold_every_run N=1000
+compile-once N=1 equals the first-call cost,0.03913950902,0.0391395,1e-05,0.0,pass,A100 monai fp32 highest sw4
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 highest sw4 compile_once N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 highest sw4 compile_once N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 highest sw4 compile_once N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 highest sw4 compile_once N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 highest sw4 compile_once N=1000
+cold-every-run = N x first-call cost,0.03913950902,0.03913950902,1e-09,0.0,pass,A100 monai fp32 highest sw4 N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 highest sw4 cold_every_run N=1
+cold-every-run = N x first-call cost,0.2348370541,0.2348370541,1e-09,0.0,pass,A100 monai fp32 highest sw4 N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 highest sw4 cold_every_run N=6
+cold-every-run = N x first-call cost,0.3913950902,0.3913950902,1e-09,0.0,pass,A100 monai fp32 highest sw4 N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 highest sw4 cold_every_run N=10
+cold-every-run = N x first-call cost,3.913950902,3.913950902,1e-09,0.0,pass,A100 monai fp32 highest sw4 N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 highest sw4 cold_every_run N=100
+cold-every-run = N x first-call cost,39.13950902,39.13950902,1e-09,0.0,pass,A100 monai fp32 highest sw4 N=1000
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,A100 monai fp32 highest sw4 cold_every_run N=1000
+compile-once N=1 equals the first-call cost,0.061393875,0.0613939,1e-05,0.0,pass,TPU buf1 bf16 default sw1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 bf16 default sw1 compile_once N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 bf16 default sw1 compile_once N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 bf16 default sw1 compile_once N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 bf16 default sw1 compile_once N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 bf16 default sw1 compile_once N=1000
+cold-every-run = N x first-call cost,0.061393875,0.061393875,1e-09,0.0,pass,TPU buf1 bf16 default sw1 N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 bf16 default sw1 cold_every_run N=1
+cold-every-run = N x first-call cost,0.36836325,0.36836325,1e-09,0.0,pass,TPU buf1 bf16 default sw1 N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 bf16 default sw1 cold_every_run N=6
+cold-every-run = N x first-call cost,0.61393875,0.61393875,1e-09,0.0,pass,TPU buf1 bf16 default sw1 N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 bf16 default sw1 cold_every_run N=10
+cold-every-run = N x first-call cost,6.1393875,6.1393875,1e-09,0.0,pass,TPU buf1 bf16 default sw1 N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 bf16 default sw1 cold_every_run N=100
+cold-every-run = N x first-call cost,61.393875,61.393875,1e-09,0.0,pass,TPU buf1 bf16 default sw1 N=1000
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 bf16 default sw1 cold_every_run N=1000
+compile-once N=1 equals the first-call cost,0.06250515,0.0625051,1e-05,0.0,pass,TPU buf1 fp32 default sw1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 default sw1 compile_once N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 default sw1 compile_once N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 default sw1 compile_once N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 default sw1 compile_once N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 default sw1 compile_once N=1000
+cold-every-run = N x first-call cost,0.06250515,0.06250515,1e-09,0.0,pass,TPU buf1 fp32 default sw1 N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 default sw1 cold_every_run N=1
+cold-every-run = N x first-call cost,0.3750309,0.3750309,1e-09,0.0,pass,TPU buf1 fp32 default sw1 N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 default sw1 cold_every_run N=6
+cold-every-run = N x first-call cost,0.6250515,0.6250515,1e-09,0.0,pass,TPU buf1 fp32 default sw1 N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 default sw1 cold_every_run N=10
+cold-every-run = N x first-call cost,6.250515,6.250515,1e-09,0.0,pass,TPU buf1 fp32 default sw1 N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 default sw1 cold_every_run N=100
+cold-every-run = N x first-call cost,62.50515,62.50515,1e-09,0.0,pass,TPU buf1 fp32 default sw1 N=1000
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 default sw1 cold_every_run N=1000
+compile-once N=1 equals the first-call cost,0.3046875,0.304688,1e-05,0.0,pass,TPU buf1 fp32 high sw1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 high sw1 compile_once N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 high sw1 compile_once N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 high sw1 compile_once N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 high sw1 compile_once N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 high sw1 compile_once N=1000
+cold-every-run = N x first-call cost,0.3046875,0.3046875,1e-09,0.0,pass,TPU buf1 fp32 high sw1 N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 high sw1 cold_every_run N=1
+cold-every-run = N x first-call cost,1.828125,1.828125,1e-09,0.0,pass,TPU buf1 fp32 high sw1 N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 high sw1 cold_every_run N=6
+cold-every-run = N x first-call cost,3.046875,3.046875,1e-09,0.0,pass,TPU buf1 fp32 high sw1 N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 high sw1 cold_every_run N=10
+cold-every-run = N x first-call cost,30.46875,30.46875,1e-09,0.0,pass,TPU buf1 fp32 high sw1 N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 high sw1 cold_every_run N=100
+cold-every-run = N x first-call cost,304.6875,304.6875,1e-09,0.0,pass,TPU buf1 fp32 high sw1 N=1000
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 high sw1 cold_every_run N=1000
+compile-once N=1 equals the first-call cost,0.39925875,0.399259,1e-05,0.0,pass,TPU buf1 fp32 highest sw1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 highest sw1 compile_once N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 highest sw1 compile_once N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 highest sw1 compile_once N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 highest sw1 compile_once N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 highest sw1 compile_once N=1000
+cold-every-run = N x first-call cost,0.39925875,0.39925875,1e-09,0.0,pass,TPU buf1 fp32 highest sw1 N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 highest sw1 cold_every_run N=1
+cold-every-run = N x first-call cost,2.3955525,2.3955525,1e-09,0.0,pass,TPU buf1 fp32 highest sw1 N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 highest sw1 cold_every_run N=6
+cold-every-run = N x first-call cost,3.9925875,3.9925875,1e-09,0.0,pass,TPU buf1 fp32 highest sw1 N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 highest sw1 cold_every_run N=10
+cold-every-run = N x first-call cost,39.925875,39.925875,1e-09,0.0,pass,TPU buf1 fp32 highest sw1 N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 highest sw1 cold_every_run N=100
+cold-every-run = N x first-call cost,399.25875,399.25875,1e-09,0.0,pass,TPU buf1 fp32 highest sw1 N=1000
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU buf1 fp32 highest sw1 cold_every_run N=1000
+compile-once N=1 equals the first-call cost,0.012553575,0.0125536,1e-05,0.0,pass,TPU monai fp32 default sw1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU monai fp32 default sw1 compile_once N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU monai fp32 default sw1 compile_once N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU monai fp32 default sw1 compile_once N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU monai fp32 default sw1 compile_once N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU monai fp32 default sw1 compile_once N=1000
+cold-every-run = N x first-call cost,0.012553575,0.012553575,1e-09,0.0,pass,TPU monai fp32 default sw1 N=1
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU monai fp32 default sw1 cold_every_run N=1
+cold-every-run = N x first-call cost,0.07532145,0.07532145,1e-09,0.0,pass,TPU monai fp32 default sw1 N=6
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU monai fp32 default sw1 cold_every_run N=6
+cold-every-run = N x first-call cost,0.12553575,0.12553575,1e-09,0.0,pass,TPU monai fp32 default sw1 N=10
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU monai fp32 default sw1 cold_every_run N=10
+cold-every-run = N x first-call cost,1.2553575,1.2553575,1e-09,0.0,pass,TPU monai fp32 default sw1 N=100
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU monai fp32 default sw1 cold_every_run N=100
+cold-every-run = N x first-call cost,12.553575,12.553575,1e-09,0.0,pass,TPU monai fp32 default sw1 N=1000
+billed session >= prorated,1.0,1.0,1e-09,0.0,pass,TPU monai fp32 default sw1 cold_every_run N=1000
+break-even: costs equal at n*,5565.536515,5565.536515,1e-09,0.0,pass,<=0.03% voxels: TPU buf1 fp32 high sw1 vs A100 monai fp32 highest sw4
+break-even: costs equal at n*,5565.536515,5565.536515,1e-09,0.0,pass,<=0.003% voxels: TPU buf1 fp32 high sw1 vs A100 monai fp32 highest sw4
+"exp3 cost per window, two routes",7.0336125e-05,7.033601861e-05,1e-05,0.0,pass,TPU segresnet fp32 highest
+"exp3 cost per window, two routes",4.5907425e-05,4.590749945e-05,1e-05,0.0,pass,TPU segresnet fp32 high
+"exp3 cost per window, two routes",2.5124925e-05,2.512487061e-05,1e-05,0.0,pass,TPU segresnet fp32 default
+"exp3 cost per window, two routes",1.97994e-05,1.979936642e-05,1e-05,0.0,pass,TPU segresnet bf16 default
+"exp3 cost per window, two routes",5.63715e-05,5.637148054e-05,1e-05,0.0,pass,TPU swinunetr12 fp32 highest
+"exp3 cost per window, two routes",3.6763275e-05,3.676326419e-05,1e-05,0.0,pass,TPU swinunetr12 fp32 high
+"exp3 cost per window, two routes",1.862175e-05,1.862174275e-05,1e-05,0.0,pass,TPU swinunetr12 fp32 default
+"exp3 cost per window, two routes",1.4980875e-05,1.498085447e-05,1e-05,0.0,pass,TPU swinunetr12 bf16 default
+"exp3 cost per window, two routes",5.720565e-05,5.720561988e-05,1e-05,0.0,pass,TPU swinunetr24 fp32 highest
+"exp3 cost per window, two routes",3.79944e-05,3.799430592e-05,1e-05,0.0,pass,TPU swinunetr24 fp32 high
+"exp3 cost per window, two routes",1.9649175e-05,1.964914487e-05,1e-05,0.0,pass,TPU swinunetr24 fp32 default
+"exp3 cost per window, two routes",1.6278525e-05,1.62784792e-05,1e-05,0.0,pass,TPU swinunetr24 bf16 default
+"exp3 cost per window, two routes",6.4994625e-05,6.499471376e-05,1e-05,0.0,pass,TPU swinunetr48 fp32 highest
+"exp3 cost per window, two routes",4.51746e-05,4.517473588e-05,1e-05,0.0,pass,TPU swinunetr48 fp32 high
+"exp3 cost per window, two routes",2.6455875e-05,2.645586632e-05,1e-05,0.0,pass,TPU swinunetr48 fp32 default
+"exp3 cost per window, two routes",2.01549e-05,2.01548971e-05,1e-05,0.0,pass,TPU swinunetr48 bf16 default
+"exp3 cost per window, two routes",5.09415e-05,5.094139702e-05,1e-05,0.0,pass,TPU unetr fp32 highest
+"exp3 cost per window, two routes",3.0509475e-05,3.05095088e-05,1e-05,0.0,pass,TPU unetr fp32 high
+"exp3 cost per window, two routes",1.255095e-05,1.255095688e-05,1e-05,0.0,pass,TPU unetr fp32 default
+"exp3 cost per window, two routes",1.085625e-05,1.085620736e-05,1e-05,0.0,pass,TPU unetr bf16 default
+"exp3 cost per window, two routes",5.174535e-05,5.174519287e-05,1e-05,0.0,pass,TPU unest fp32 highest
+"exp3 cost per window, two routes",3.3236325e-05,3.323628339e-05,1e-05,0.0,pass,TPU unest fp32 high
+"exp3 cost per window, two routes",1.659015e-05,1.659016756e-05,1e-05,0.0,pass,TPU unest fp32 default
+"exp3 cost per window, two routes",1.2778875e-05,1.277885593e-05,1e-05,0.0,pass,TPU unest bf16 default
+"exp3 cost per window, two routes",3.237466443e-05,3.237466598e-05,1e-05,0.0,pass,A100 segresnet fp32 highest
+"exp3 cost per window, two routes",7.233558315e-06,7.233539073e-06,1e-05,0.0,pass,A100 segresnet fp32 high
+"exp3 cost per window, two routes",7.228415576e-06,7.228414827e-06,1e-05,0.0,pass,A100 segresnet fp32 default
+"exp3 cost per window, two routes",5.834998607e-06,5.835004387e-06,1e-05,0.0,pass,A100 segresnet bf16 default
+"exp3 cost per window, two routes",3.388871128e-05,3.388867855e-05,1e-05,0.0,pass,A100 swinunetr12 fp32 highest
+"exp3 cost per window, two routes",1.524505794e-05,1.524502702e-05,1e-05,0.0,pass,A100 swinunetr12 fp32 high
+"exp3 cost per window, two routes",1.866814257e-05,1.866812398e-05,1e-05,0.0,pass,A100 swinunetr12 fp32 default
+"exp3 cost per window, two routes",1.354887242e-05,1.35488747e-05,1e-05,0.0,pass,A100 swinunetr12 bf16 default
+"exp3 cost per window, two routes",5.46772133e-05,5.467713655e-05,1e-05,0.0,pass,A100 swinunetr24 fp32 highest
+"exp3 cost per window, two routes",1.961169232e-05,1.961169497e-05,1e-05,0.0,pass,A100 swinunetr24 fp32 high
+"exp3 cost per window, two routes",2.403934571e-05,2.403931354e-05,1e-05,0.0,pass,A100 swinunetr24 fp32 default
+"exp3 cost per window, two routes",1.543760454e-05,1.543763915e-05,1e-05,0.0,pass,A100 swinunetr24 bf16 default
+"exp3 cost per window, two routes",0.0001331142889,0.0001331140895,1e-05,0.0,pass,A100 swinunetr48 fp32 highest
+"exp3 cost per window, two routes",3.038022045e-05,3.038025677e-05,1e-05,0.0,pass,A100 swinunetr48 fp32 high
+"exp3 cost per window, two routes",3.450135027e-05,3.450136338e-05,1e-05,0.0,pass,A100 swinunetr48 fp32 default
+"exp3 cost per window, two routes",2.09144175e-05,2.091436587e-05,1e-05,0.0,pass,A100 swinunetr48 bf16 default
+"exp3 cost per window, two routes",3.353331128e-05,3.353329791e-05,1e-05,0.0,pass,A100 unetr fp32 highest
+"exp3 cost per window, two routes",9.12919844e-06,9.129162243e-06,1e-05,0.0,pass,A100 unetr fp32 high
+"exp3 cost per window, two routes",1.213921092e-05,1.213919986e-05,1e-05,0.0,pass,A100 unetr fp32 default
+"exp3 cost per window, two routes",6.059391411e-06,6.059399646e-06,1e-05,0.0,pass,A100 unetr bf16 default
+"exp3 cost per window, two routes",7.854819553e-05,7.854792867e-05,1e-05,0.0,pass,A100 unest fp32 highest
+"exp3 cost per window, two routes",1.58385137e-05,1.583850693e-05,1e-05,0.0,pass,A100 unest fp32 high
+"exp3 cost per window, two routes",1.824049933e-05,1.824053632e-05,1e-05,0.0,pass,A100 unest fp32 default
+"exp3 cost per window, two routes",1.047639198e-05,1.04763475e-05,1e-05,0.0,pass,A100 unest bf16 default
+CARC SU per minute for 1 A100 + 4 CPUs + 24 GB,18.0,18.0,1e-09,0.0,pass,

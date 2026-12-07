@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "note": "Category C (actual expenditure) is reported only where a billing record exists. None of the records below is a billing record.",
+  "records": [
+    {
+      "platform": "TPU v6e-1 (Google Cloud, project VMs created and deleted by the researcher)",
+      "billing_record_in_repo": false,
+      "status": "no billing export or invoice in the repository; actual expenditure not verified",
+      "list_price_estimates": [
+        {
+          "session": "results/exp2-stitch-precision-20261126-459e320/",
+          "vm_hours": 2.0,
+          "vm_hours_basis": "'about 2 h of VM time, including setup' (README of the session)",
+          "usd_per_hour": 2.70,
+          "region": "us-east5",
+          "estimate_usd": 5.40,
+          "kind": "estimate: VM time x list price, not verified expenditure"
+        }
+      ]
+    },
+    {
+      "platform": "NVIDIA A100 on Google Colab",
+      "billing_record_in_repo": false,
+      "status": "Colab compute units; no usage or billing record in the repository"
+    },
+    {
+      "platform": "NVIDIA A100 on USC CARC",
+      "billing_record_in_repo": false,
+      "status": "allocation System Units, not money; estimated separately in category B (carc_su.csv)"
+    },
+    {
+      "platform": "Apple M4 Pro (local)",
+      "billing_record_in_repo": false,
+      "status": "owned hardware; no cloud price is assigned"
+    }
+  ]
+}

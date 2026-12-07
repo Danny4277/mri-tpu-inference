@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<title>Projected cost per scan vs workload size</title>
+<rect width="760" height="420" fill="#ffffff"/>
+<text x="20.0" y="28.0" font-size="16" fill="#1f2328" text-anchor="start" font-weight="600">Projected cost per scan vs workload size, UNesT at &lt;=0.003% voxels</text>
+<text x="20.0" y="46.0" font-size="11" fill="#59636e" text-anchor="start" font-weight="normal">Cheapest eligible six-scan configuration per chip, us-east1 list prices. Solid: compile once. Dashed: cold first call every scan.</text>
+<text x="20.0" y="60.0" font-size="11" fill="#59636e" text-anchor="start" font-weight="normal">Derived estimates: CARC A100 times priced as a2-highgpu-1g; TPU v6e-1 at $2.70/h.</text>
+<line x1="90" x2="530" y1="321.5" y2="321.5" stroke="#d0d7de"/>
+<text x="82.0" y="325.5" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">$0.01</text>
+<line x1="90" x2="530" y1="193.8" y2="193.8" stroke="#d0d7de"/>
+<text x="82.0" y="197.8" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">$0.1</text>
+<line x1="90" x2="530" y1="66.0" y2="66.0" stroke="#d0d7de"/>
+<text x="82.0" y="70.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">$1</text>
+<text x="90.0" y="380.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="normal">1</text>
+<text x="204.1" y="380.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="normal">6</text>
+<text x="236.7" y="380.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="normal">10</text>
+<text x="383.3" y="380.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="normal">100</text>
+<text x="530.0" y="380.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="normal">1,000</text>
+<text x="310.0" y="406.0" font-size="11" fill="#59636e" text-anchor="middle" font-weight="normal">Scans processed in one VM session (N)</text>
+<polyline points="90.0,131.9 204.1,223.6 236.7,246.4 383.3,310.7 530.0,324.5" fill="none" stroke="#1a73e8" stroke-width="2.5" stroke-dasharray=""/>
+<circle cx="90.0" cy="131.9" r="3" fill="#1a73e8"/>
+<circle cx="204.1" cy="223.6" r="3" fill="#1a73e8"/>
+<circle cx="236.7" cy="246.4" r="3" fill="#1a73e8"/>
+<circle cx="383.3" cy="310.7" r="3" fill="#1a73e8"/>
+<circle cx="530.0" cy="324.5" r="3" fill="#1a73e8"/>
+<line x1="545" x2="575" y1="76" y2="76" stroke="#1a73e8" stroke-width="2.5" stroke-dasharray=""/>
+<text x="580.0" y="80.0" font-size="10" fill="#1f2328" text-anchor="start" font-weight="normal">TPU (compile once)</text>
+<polyline points="90.0,131.9 204.1,131.9 236.7,131.9 383.3,131.9 530.0,131.9" fill="none" stroke="#1a73e8" stroke-width="2.5" stroke-dasharray="6 4"/>
+<circle cx="90.0" cy="131.9" r="3" fill="#1a73e8"/>
+<circle cx="204.1" cy="131.9" r="3" fill="#1a73e8"/>
+<circle cx="236.7" cy="131.9" r="3" fill="#1a73e8"/>
+<circle cx="383.3" cy="131.9" r="3" fill="#1a73e8"/>
+<circle cx="530.0" cy="131.9" r="3" fill="#1a73e8"/>
+<line x1="545" x2="575" y1="98" y2="98" stroke="#1a73e8" stroke-width="2.5" stroke-dasharray="6 4"/>
+<text x="580.0" y="102.0" font-size="10" fill="#1f2328" text-anchor="start" font-weight="normal">TPU (cold every scan)</text>
+<polyline points="90.0,245.8 204.1,296.1 236.7,303.0 383.3,314.1 530.0,315.3" fill="none" stroke="#76b900" stroke-width="2.5" stroke-dasharray=""/>
+<circle cx="90.0" cy="245.8" r="3" fill="#76b900"/>
+<circle cx="204.1" cy="296.1" r="3" fill="#76b900"/>
+<circle cx="236.7" cy="303.0" r="3" fill="#76b900"/>
+<circle cx="383.3" cy="314.1" r="3" fill="#76b900"/>
+<circle cx="530.0" cy="315.3" r="3" fill="#76b900"/>
+<line x1="545" x2="575" y1="120" y2="120" stroke="#76b900" stroke-width="2.5" stroke-dasharray=""/>
+<text x="580.0" y="124.0" font-size="10" fill="#1f2328" text-anchor="start" font-weight="normal">A100 (compile once)</text>
+<polyline points="90.0,245.8 204.1,245.8 236.7,245.8 383.3,245.8 530.0,245.8" fill="none" stroke="#76b900" stroke-width="2.5" stroke-dasharray="6 4"/>
+<circle cx="90.0" cy="245.8" r="3" fill="#76b900"/>
+<circle cx="204.1" cy="245.8" r="3" fill="#76b900"/>
+<circle cx="236.7" cy="245.8" r="3" fill="#76b900"/>
+<circle cx="383.3" cy="245.8" r="3" fill="#76b900"/>
+<circle cx="530.0" cy="245.8" r="3" fill="#76b900"/>
+<line x1="545" x2="575" y1="142" y2="142" stroke="#76b900" stroke-width="2.5" stroke-dasharray="6 4"/>
+<text x="580.0" y="146.0" font-size="10" fill="#1f2328" text-anchor="start" font-weight="normal">A100 (cold every scan)</text>
+</svg>

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "note": "Reserved resources come from the committed Slurm scripts. No charged-SU record (myaccount, jobinfo or sacct output) is in the repository, so SU consumption is estimated as reserved SU/min x recorded elapsed time, with the --time limit as the upper bound.",
+  "jobs": [
+    {
+      "job": "14864370",
+      "label": "A100 run 1 (Experiments 1 and 2)",
+      "results": "results/carc-a100-20261130-459e320/",
+      "sbatch": "scripts/carc/a100_job.sbatch",
+      "reserved": {"gpus": 1, "cpus": 4, "memory_gb": 24},
+      "time_limit_min": 240,
+      "elapsed_min": 25,
+      "elapsed_basis": "approximate: 'The job ran about 25 minutes' (results/carc-a100-20261130-459e320/README.md)"
+    },
+    {
+      "job": "15139880",
+      "label": "A100 run 2 (Experiments 1 and 2, matched UNesT)",
+      "results": "results/carc-a100-20261203-459e320/",
+      "sbatch": "scripts/carc/a100_job.sbatch",
+      "reserved": {"gpus": 1, "cpus": 4, "memory_gb": 24},
+      "time_limit_min": 240,
+      "elapsed_min": 47.3,
+      "elapsed_basis": "lower bound from the job log, which is not in the repository (~/code/tpu-work/carc_results/bench-15139880.out): first step stamped 12:58:47, Slurm's end-of-job message stamped 05:46:05 local time (13:46:05 UTC). Setup before the first step is not counted."
+    },
+    {
+      "job": "15146006",
+      "label": "A100 architecture pilot (Experiment 3)",
+      "results": "results/carc-a100-arch-pilot-20261203-10a1189/",
+      "sbatch": "scripts/carc/arch_pilot_job.sbatch",
+      "reserved": {"gpus": 1, "cpus": 4, "memory_gb": 24},
+      "time_limit_min": 120,
+      "elapsed_min": 18.5,
+      "elapsed_basis": "'the job took 18.5 minutes' (results/carc-a100-arch-pilot-20261203-10a1189/README.md); its step_log.tsv seconds sum to 1,109 s (18.48 min)"
+    }
+  ]
+}

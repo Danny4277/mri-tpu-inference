@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 858" width="780" height="858" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<title>Projected cost per 1,000 windows by relative L2 error threshold</title>
+<rect width="780" height="858" fill="#ffffff"/>
+<text x="20.0" y="28.0" font-size="16" fill="#1f2328" text-anchor="start" font-weight="600">Projected cost per 1,000 windows by relative L2 error threshold</text>
+<text x="20.0" y="46.0" font-size="11" fill="#59636e" text-anchor="start" font-weight="normal">Network only, batch 1, one 96^3 window; random weights except UNesT. us-east1 list prices.</text>
+<text x="20.0" y="85.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="600">SegResNet</text>
+<text x="242.0" y="105.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">TPU &lt;1e-3</text>
+<rect x="250" y="93" width="117.3" height="16" rx="3" fill="#1a73e8" fill-opacity="0.85"/>
+<text x="373.3" y="105.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.046 (fp32 high)</text>
+<text x="242.0" y="127.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">A100 &lt;1e-3</text>
+<rect x="250" y="115" width="18.5" height="16" rx="3" fill="#76b900" fill-opacity="0.85"/>
+<text x="274.5" y="127.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.007 (fp32 default)</text>
+<text x="242.0" y="149.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">TPU &lt;1e-4</text>
+<rect x="250" y="137" width="117.3" height="16" rx="3" fill="#1a73e8" fill-opacity="0.85"/>
+<text x="373.3" y="149.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.046 (fp32 high)</text>
+<text x="242.0" y="171.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">A100 &lt;1e-4</text>
+<rect x="250" y="159" width="82.7" height="16" rx="3" fill="#76b900" fill-opacity="0.85"/>
+<text x="338.7" y="171.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.032 (fp32 highest)</text>
+<text x="20.0" y="209.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="600">SwinUNETR-12</text>
+<text x="242.0" y="229.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">TPU &lt;1e-3</text>
+<rect x="250" y="217" width="93.9" height="16" rx="3" fill="#1a73e8" fill-opacity="0.85"/>
+<text x="349.9" y="229.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.037 (fp32 high)</text>
+<text x="242.0" y="251.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">A100 &lt;1e-3</text>
+<rect x="250" y="239" width="38.9" height="16" rx="3" fill="#76b900" fill-opacity="0.85"/>
+<text x="294.9" y="251.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.015 (fp32 high)</text>
+<text x="242.0" y="273.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">TPU &lt;1e-4</text>
+<rect x="250" y="261" width="93.9" height="16" rx="3" fill="#1a73e8" fill-opacity="0.85"/>
+<text x="349.9" y="273.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.037 (fp32 high)</text>
+<text x="242.0" y="295.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">A100 &lt;1e-4</text>
+<rect x="250" y="283" width="86.6" height="16" rx="3" fill="#76b900" fill-opacity="0.85"/>
+<text x="342.6" y="295.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.034 (fp32 highest)</text>
+<text x="20.0" y="333.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="600">SwinUNETR-24</text>
+<text x="242.0" y="353.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">TPU &lt;1e-3</text>
+<rect x="250" y="341" width="97.0" height="16" rx="3" fill="#1a73e8" fill-opacity="0.85"/>
+<text x="353.0" y="353.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.038 (fp32 high)</text>
+<text x="242.0" y="375.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">A100 &lt;1e-3</text>
+<rect x="250" y="363" width="50.1" height="16" rx="3" fill="#76b900" fill-opacity="0.85"/>
+<text x="306.1" y="375.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.020 (fp32 high)</text>
+<text x="242.0" y="397.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">TPU &lt;1e-4</text>
+<rect x="250" y="385" width="97.0" height="16" rx="3" fill="#1a73e8" fill-opacity="0.85"/>
+<text x="353.0" y="397.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.038 (fp32 high)</text>
+<text x="242.0" y="419.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">A100 &lt;1e-4</text>
+<rect x="250" y="407" width="139.7" height="16" rx="3" fill="#76b900" fill-opacity="0.85"/>
+<text x="395.7" y="419.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.055 (fp32 highest)</text>
+<text x="20.0" y="457.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="600">SwinUNETR-48</text>
+<text x="242.0" y="477.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">TPU &lt;1e-3</text>
+<rect x="250" y="465" width="115.4" height="16" rx="3" fill="#1a73e8" fill-opacity="0.85"/>
+<text x="371.4" y="477.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.045 (fp32 high)</text>
+<text x="242.0" y="499.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">A100 &lt;1e-3</text>
+<rect x="250" y="487" width="77.6" height="16" rx="3" fill="#76b900" fill-opacity="0.85"/>
+<text x="333.6" y="499.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.030 (fp32 high)</text>
+<text x="242.0" y="521.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">TPU &lt;1e-4</text>
+<rect x="250" y="509" width="115.4" height="16" rx="3" fill="#1a73e8" fill-opacity="0.85"/>
+<text x="371.4" y="521.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.045 (fp32 high)</text>
+<text x="242.0" y="543.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">A100 &lt;1e-4</text>
+<rect x="250" y="531" width="340.0" height="16" rx="3" fill="#76b900" fill-opacity="0.85"/>
+<text x="596.0" y="543.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.133 (fp32 highest)</text>
+<text x="20.0" y="581.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="600">UNETR</text>
+<text x="242.0" y="601.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">TPU &lt;1e-3</text>
+<rect x="250" y="589" width="77.9" height="16" rx="3" fill="#1a73e8" fill-opacity="0.85"/>
+<text x="333.9" y="601.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.031 (fp32 high)</text>
+<text x="242.0" y="623.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">A100 &lt;1e-3</text>
+<rect x="250" y="611" width="23.3" height="16" rx="3" fill="#76b900" fill-opacity="0.85"/>
+<text x="279.3" y="623.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.009 (fp32 high)</text>
+<text x="242.0" y="645.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">TPU &lt;1e-4</text>
+<rect x="250" y="633" width="77.9" height="16" rx="3" fill="#1a73e8" fill-opacity="0.85"/>
+<text x="333.9" y="645.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.031 (fp32 high)</text>
+<text x="242.0" y="667.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">A100 &lt;1e-4</text>
+<rect x="250" y="655" width="85.7" height="16" rx="3" fill="#76b900" fill-opacity="0.85"/>
+<text x="341.7" y="667.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.034 (fp32 highest)</text>
+<text x="20.0" y="705.0" font-size="12" fill="#1f2328" text-anchor="start" font-weight="600">UNesT</text>
+<text x="242.0" y="725.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">TPU &lt;1e-3</text>
+<rect x="250" y="713" width="84.9" height="16" rx="3" fill="#1a73e8" fill-opacity="0.85"/>
+<text x="340.9" y="725.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.033 (fp32 high)</text>
+<text x="242.0" y="747.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">A100 &lt;1e-3</text>
+<rect x="250" y="735" width="40.5" height="16" rx="3" fill="#76b900" fill-opacity="0.85"/>
+<text x="296.5" y="747.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.016 (fp32 high)</text>
+<text x="242.0" y="769.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">TPU &lt;1e-4</text>
+<rect x="250" y="757" width="84.9" height="16" rx="3" fill="#1a73e8" fill-opacity="0.85"/>
+<text x="340.9" y="769.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.033 (fp32 high)</text>
+<text x="242.0" y="791.0" font-size="11" fill="#59636e" text-anchor="end" font-weight="normal">A100 &lt;1e-4</text>
+<rect x="250" y="779" width="200.6" height="16" rx="3" fill="#76b900" fill-opacity="0.85"/>
+<text x="456.6" y="791.0" font-size="11" fill="#1f2328" text-anchor="start" font-weight="normal">$0.079 (fp32 highest)</text>
+<text x="20.0" y="844.0" font-size="10" fill="#59636e" text-anchor="start" font-weight="normal">TPU timed in asia-northeast1 ($3.24/h there); priced at us-east1 for a common region. Source: exp3_cost_by_threshold.csv</text>
+</svg>

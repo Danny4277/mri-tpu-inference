@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "prices_version": "2026-12-06",
+  "accessed": "2026-12-06",
+  "currency": "USD",
+  "primary_region": "us-east1",
+  "primary_region_reason": "The only US region in the sources read where both the TPU v6e-1 and the a2-highgpu-1g (A2 Standard) are priced and offered: Trillium is listed for us-east1 on the TPU pricing page, and A2 Standard is listed for zone us-east1-b on the GPU locations page. A2 Standard is not listed in any us-east5 zone, where the TPU runs of Experiments 1 and 2 took place.",
+  "notes": [
+    "Read by hand from the official pages below on the access date; regeneration never reads live prices.",
+    "Spot prices are dynamic: the TPU and Compute Engine pricing pages say they can change up to once every 30 days, the SKU catalog says up to once a day. Spot VMs can be preempted at any time, so uninterrupted runs are not guaranteed.",
+    "Not priced: Apple M4 Pro (no cloud equivalent), Colab (compute units, no hourly price recorded for these runs), storage, networking, operating-system images and taxes."
+  ],
+  "prices": [
+    {
+      "id": "tpu_v6e1_us-east1_on_demand",
+      "chip": "TPU",
+      "machine": "TPU v6e-1 (one Trillium chip)",
+      "region": "us-east1",
+      "pricing_model": "on_demand",
+      "usd_per_hour": 2.70,
+      "unit": "per chip-hour; a v6e-1 VM has one chip",
+      "includes": "the chip and its host VM: the pricing page says the VM-hour price of a TPU host includes its chips and one VM",
+      "excludes": "boot and data disks, networking",
+      "sources": [
+        {"url": "https://cloud.google.com/tpu/pricing", "evidence": "Regional pricing table, Trillium, us-east1 (South Carolina), On Demand $2.70 per chip-hour"},
+        {"url": "https://cloud.google.com/skus?filter=TPU%20v6e&currency=USD", "evidence": "SKU 446F-AA1E-245D 'TpuV6e running in Americas' 2.70 USD per 1 hour (us-central1, us-east1, us-west1)"}
+      ]
+    },
+    {
+      "id": "tpu_v6e1_us-east5_on_demand",
+      "chip": "TPU",
+      "machine": "TPU v6e-1 (one Trillium chip)",
+      "region": "us-east5",
+      "pricing_model": "on_demand",
+      "usd_per_hour": 2.70,
+      "unit": "per chip-hour; a v6e-1 VM has one chip",
+      "includes": "the chip and its host VM",
+      "excludes": "boot and data disks, networking",
+      "sources": [
+        {"url": "https://cloud.google.com/tpu/pricing", "evidence": "Trillium, us-east5 (Ohio), On Demand $2.70"},
+        {"url": "https://cloud.google.com/skus?filter=TPU%20v6e&currency=USD", "evidence": "SKU C4E3-1652-BF17 'TpuV6e running in Columbus' 2.70 USD per 1 hour (us-east5)"}
+      ]
+    },
+    {
+      "id": "tpu_v6e1_asia-northeast1_on_demand",
+      "chip": "TPU",
+      "machine": "TPU v6e-1 (one Trillium chip)",
+      "region": "asia-northeast1",
+      "pricing_model": "on_demand",
+      "usd_per_hour": 3.24,
+      "unit": "per chip-hour; a v6e-1 VM has one chip",
+      "includes": "the chip and its host VM",
+      "excludes": "boot and data disks, networking",
+      "sources": [
+        {"url": "https://cloud.google.com/tpu/pricing", "evidence": "Trillium, asia-northeast1 (Tokyo), On Demand $3.24"},
+        {"url": "https://cloud.google.com/skus?filter=TPU%20v6e&currency=USD", "evidence": "SKU D45A-993A-C7F1 'TpuV6e running in Tokyo' 3.24 USD per 1 hour (asia-northeast1)"}
+      ]
+    },
+    {
+      "id": "tpu_v6e1_us-east1_spot",
+      "chip": "TPU",
+      "machine": "TPU v6e-1 (one Trillium chip), Spot",
+      "region": "us-east1",
+      "pricing_model": "spot",
+      "usd_per_hour": 0.635963,
+      "unit": "per chip-hour",
+      "includes": "the chip and its host VM",
+      "excludes": "boot and data disks, networking",
+      "sources": [
+        {"url": "https://cloud.google.com/skus?filter=Preemptible%20TpuV6e&currency=USD", "evidence": "SKU 9A7C-D787-1EFD 'TpuV6e attached to Spot Preemptible VMs running in Americas' 0.635963 USD per 1 hour (us-central1, us-east1, us-west1)"}
+      ]
+    },
+    {
+      "id": "tpu_v6e1_us-east5_spot",
+      "chip": "TPU",
+      "machine": "TPU v6e-1 (one Trillium chip), Spot",
+      "region": "us-east5",
+      "pricing_model": "spot",
+      "usd_per_hour": 1.62,
+      "unit": "per chip-hour",
+      "includes": "the chip and its host VM",
+      "excludes": "boot and data disks, networking",
+      "sources": [
+        {"url": "https://cloud.google.com/skus?filter=Preemptible%20TpuV6e&currency=USD", "evidence": "SKU 7270-1ACC-32F4 'TpuV6e attached to Spot Preemptible VMs running in Columbus' 1.62 USD per 1 hour (us-east5)"}
+      ]
+    },
+    {
+      "id": "tpu_v6e1_asia-northeast1_spot",
+      "chip": "TPU",
+      "machine": "TPU v6e-1 (one Trillium chip), Spot",
+      "region": "asia-northeast1",
+      "pricing_model": "spot",
+      "usd_per_hour": 1.919599,
+      "unit": "per chip-hour",
+      "includes": "the chip and its host VM",
+      "excludes": "boot and data disks, networking",
+      "sources": [
+        {"url": "https://cloud.google.com/skus?filter=Preemptible%20TpuV6e&currency=USD", "evidence": "SKU A18F-4F6E-D3EA 'TpuV6e attached to Spot Preemptible VMs running in Tokyo' 1.919599 USD per 1 hour (asia-northeast1)"}
+      ]
+    },
+    {
+      "id": "a2_highgpu_1g_us-east1_on_demand",
+      "chip": "A100",
+      "machine": "a2-highgpu-1g (A2 Standard): 1 NVIDIA A100 40GB, 12 vCPUs, 85 GiB memory",
+      "region": "us-east1",
+      "pricing_model": "on_demand",
+      "usd_per_hour": 3.673385,
+      "unit": "per VM-hour",
+      "includes": "the GPU, 12 vCPUs and 85 GiB memory (accelerator-optimized machines are billed for their attached GPU, predefined vCPUs and memory)",
+      "excludes": "boot and data disks, networking, OS image licences",
+      "components": [
+        {"resource": "NVIDIA A100 40GB GPU", "quantity": 1, "usd_per_unit_hour": 2.933908, "sku": "039F-D0DA-4055 'Nvidia Tesla A100 GPU running in Americas' (us-central1, us-east1, us-west1)"},
+        {"resource": "A2 vCPU", "quantity": 12, "usd_per_unit_hour": 0.031611, "sku": "2922-40C5-B19F 'A2 Instance Core running in Americas'"},
+        {"resource": "A2 memory (GiB)", "quantity": 85, "usd_per_unit_hour": 0.004237, "sku": "2390-DCAF-DA38 'A2 Instance Ram running in Americas'"}
+      ],
+      "sources": [
+        {"url": "https://cloud.google.com/products/compute/pricing/accelerator-optimized", "evidence": "A2 Standard table, a2-highgpu-1g, GPUs 1, vCPUs 12, Memory 85GiB, Price $3.673385 / 1 hour. This table carries no region label; the per-region SKUs below give the same total for us-east1."},
+        {"url": "https://cloud.google.com/skus?filter=Nvidia%20Tesla%20A100%20GPU%20running%20in&currency=USD", "evidence": "GPU SKU above"},
+        {"url": "https://cloud.google.com/skus?filter=A2%20Instance%20Core%20running%20in%20Americas&currency=USD", "evidence": "vCPU SKU above"},
+        {"url": "https://cloud.google.com/skus?filter=A2%20Instance%20Ram%20running%20in%20Americas&currency=USD", "evidence": "memory SKU above"},
+        {"url": "https://cloud.google.com/compute/docs/gpus/gpu-regions-zones", "evidence": "us-east1-b lists A2 Standard; no us-east5 zone lists A2 Standard"}
+      ]
+    },
+    {
+      "id": "a2_highgpu_1g_us-east1_spot",
+      "chip": "A100",
+      "machine": "a2-highgpu-1g (A2 Standard), Spot",
+      "region": "us-east1",
+      "pricing_model": "spot",
+      "usd_per_hour": 2.20401,
+      "unit": "per VM-hour",
+      "includes": "the GPU, 12 vCPUs and 85 GiB memory",
+      "excludes": "boot and data disks, networking, OS image licences",
+      "components": [
+        {"resource": "NVIDIA A100 40GB GPU (Spot)", "quantity": 1, "usd_per_unit_hour": 1.7603, "sku": "39D4-516A-0317 'Nvidia Tesla A100 GPU attached to Spot Preemptible VMs running in Americas'"},
+        {"resource": "A2 vCPU (Spot)", "quantity": 12, "usd_per_unit_hour": 0.01897, "sku": "3178-715E-CFB6 'Spot Preemptible A2 Instance Core running in Americas'"},
+        {"resource": "A2 memory GiB (Spot)", "quantity": 85, "usd_per_unit_hour": 0.002542, "sku": "65A3-16DB-D57A 'Spot Preemptible A2 Instance Ram running in Americas'"}
+      ],
+      "sources": [
+        {"url": "https://cloud.google.com/products/compute/pricing/accelerator-optimized", "evidence": "a2-highgpu-1g 'Current Spot pricing (USD)' $2.20401 / 1 hour"},
+        {"url": "https://cloud.google.com/skus?filter=Nvidia%20Tesla%20A100%20GPU%20attached%20to%20Spot%20Preemptible%20VMs%20running%20in%20Americas&currency=USD", "evidence": "GPU Spot SKU above"}
+      ]
+    }
+  ],
+  "billing_rules": {
+    "compute_engine": {
+      "applies_to": "A100 (a2-highgpu-1g)",
+      "minimum_s": 60,
+      "increment_s": 1,
+      "stated": true,
+      "source": {"url": "https://cloud.google.com/products/compute/pricing", "evidence": "All vCPUs, GPUs, and GB of memory are charged a minimum of 1 minute ... After 1 minute, instances are charged in 1 second increments."}
+    },
+    "cloud_tpu": {
+      "applies_to": "TPU v6e-1",
+      "minimum_s": null,
+      "increment_s": null,
+      "stated": false,
+      "source": {"url": "https://cloud.google.com/tpu/pricing", "evidence": "Charges accrue while a TPU node is in a READY state; On Demand billing is 'Hourly, based on actual usage'. Neither a minimum duration nor a billing increment is stated there, in the SKU catalog (unit 'per 1 hour') or in the Cloud TPU FAQ."},
+      "sensitivity_assumption": {"minimum_s": 60, "increment_s": 1, "reason": "Compute Engine's rule, shown only as a sensitivity case; not verified for Cloud TPU"}
+    }
+  },
+  "carc": {
+    "url": "https://www.carc.usc.edu/user-guides/hpc-systems/using-our-hpc-systems/running-jobs",
+    "accessed": "2026-12-06",
+    "su_per_resource_minute": {"cpu": 1, "memory_4gb": 1, "a100_gpu": 8},
+    "evidence": "Resource reserved for 1 minute / SUs charged: 1 CPU 1; 4 GB memory 1; 1 A100 or A40 GPU 8. SUs are charged based on resources reserved for your job, not the resources that your job actually uses.",
+    "conversion_to_money": "none: System Units are an allocation unit and are not converted to dollars"
+  }
+}
