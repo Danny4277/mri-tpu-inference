@@ -46,7 +46,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 GIB = 1 << 30
-TERMINAL = {"completed", "failed", "timeout", "killed_memory", "interrupted", "skipped"}
+TERMINAL = {
+    "completed",
+    "failed",
+    "timeout",
+    "killed_memory",
+    "interrupted",
+    "skipped",
+    "dry-run",
+}
 
 
 # ------------------------------------------------------------------------------- helpers
@@ -214,6 +222,7 @@ class Driver:
         self.tsv = self.ws / "step_log.tsv"
         self.manifest = json.loads(s.manifest.read_text())
         self.stop_reason: str | None = None
+        self.virtual_s = 0.0  # dry run: estimated time the steps "run" so far
         self.current: subprocess.Popen | None = None
         for d in (self.results, self.logs, self.archive):
             d.mkdir(parents=True, exist_ok=True)
@@ -271,7 +280,9 @@ class Driver:
         return self.state["steps"].get(sid, {}).get("status")
 
     def time_left(self) -> float | None:
-        return None if self.s.deadline is None else self.s.deadline - now()
+        if self.s.deadline is None:
+            return None
+        return self.s.deadline - now() - self.virtual_s
 
     def out_dir(self, step: dict) -> Path:
         return self.results / step["stage"] / step["id"]
@@ -312,7 +323,7 @@ class Driver:
             return f"needs {need} GB host memory; job reserved {self.s.reserved_mem_gb:g} GB"
         for dep in step.get("depends_on", []):
             st = self.status_of(dep)
-            if st != "completed":
+            if st != "completed" and not (self.s.dry_run and st == "dry-run"):
                 return f"prerequisite {dep} {st or 'not run'}"
         probe = None
         for req in step.get("requires", []):
@@ -357,7 +368,8 @@ class Driver:
                 return
         if self.s.dry_run:
             self.log(f"[dry-run] {step['id']}: (cd {self.s.repo}; {' '.join(cmd)})")
-            self.mark(step, "skipped", reason="dry run", cmd=cmd)
+            self.virtual_s += step["est_s"]
+            self.mark(step, "dry-run", reason=f"would run (estimate {step['est_s']} s)", cmd=cmd)
             return
         out.mkdir(parents=True)
         cache = self.ws / "cache" / step["id"]

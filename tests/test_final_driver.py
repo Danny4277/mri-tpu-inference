@@ -228,12 +228,24 @@ def test_resume_reruns_only_unfinished_steps(tmp_path):
     assert len(partial) == 1  # the failed attempt's directory is kept, renamed
 
 
-def test_dry_run_runs_nothing(tmp_path):
+def test_dry_run_runs_nothing_and_previews_the_schedule(tmp_path):
     marker = tmp_path / "ran"
-    d = make(tmp_path, [step("a", f"open({str(marker)!r}, 'w')")], dry_run=True)
+    steps = [
+        step("a", f"open({str(marker)!r}, 'w')", est=100),
+        step("b", depends_on=["a"], est=100),
+        step("opt-fits", essential=False, est=10),
+        step("opt-late", essential=False, est=200),
+    ]
+    d = make(tmp_path, steps, dry_run=True, deadline=time.time() + 400, reserve_s=0)
     d.run()
     assert not marker.exists()
-    assert d.state["steps"]["a"]["reason"] == "dry run"
+    # dependencies count as met; the virtual clock advances by each estimate
+    assert statuses(d) == {
+        "a": "dry-run",
+        "b": "dry-run",
+        "opt-fits": "dry-run",
+        "opt-late": "skipped",
+    }
 
 
 def test_signal_stops_the_step_and_preserves_results(tmp_path):
