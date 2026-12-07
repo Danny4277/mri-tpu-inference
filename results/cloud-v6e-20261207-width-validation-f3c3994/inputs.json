@@ -30,5 +30,10 @@
   "reference_w4_fp64.npy": "a76d906211f8ccaf662148b5ef47e9c36377ef9aeb8f0ff90952dcad0476c41b",
   "reference_w8_fp64.npy": "beeda6d62b12d05571121e69335136ef979451f2840f7755a0d9c0b18aad1070"
  },
- "fp64_reference_provenance": "results/carc-a100-width-revalidation-20261206/ (python -m mri_tpu_bench reference --weights <file>, float64 PyTorch on the M4 Pro CPU, pilot scan, 10,000 patches, seed 42)"
+ "fp64_reference_provenance": "results/carc-a100-width-revalidation-20261206/ (python -m mri_tpu_bench reference --weights <file>, float64 PyTorch on the M4 Pro CPU, pilot scan, 10,000 patches, seed 42)",
+ "pilot_scan": {
+  "file": "ds114_sub009_highres.nii",
+  "sha256": "e09e091882d64bbfb220ee74d2c83c9260470aa24e869d48158de6f573fb9b06",
+  "verified_by": "mri_tpu_bench.data.fetch_default_scan (hash checked on every load; RuntimeError on mismatch); every run.json has scan: null"
+ }
 }

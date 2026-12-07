@@ -71,6 +71,12 @@ The job ran 24 processes, each with clean compile caches and a 10-minute limit:
 
 - The full hashes are in `inputs.json`. The arrays are kept locally (gitignored).
 
+## Input scan
+
+- Every benchmark here used the pilot scan `ds114_sub009_highres.nii` (`"scan": null` in each `run.json`). Its pinned SHA-256 is `e09e091882d64bbfb220ee74d2c83c9260470aa24e869d48158de6f573fb9b06`, recorded in `inputs.json` and `scripts/carc/final_expected.json`.
+- The loader checks that hash. `mri_tpu_bench.data.load_mri()` with no path calls `fetch_default_scan()`, which hashes the file on every load and raises `RuntimeError` on a mismatch. So a benchmark process that produced outputs read a scan with the pinned hash.
+- The float64 references were built from the same default scan.
+
 ## Results
 
 Metric definitions:
@@ -78,7 +84,7 @@ Metric definitions:
 - **Rel L2:** `‖output − reference‖₂ / ‖reference‖₂`.
 - **Patches > 1e-3:** patches whose largest element difference exceeds 1e-3.
 
-Per-configuration values are in `by_config.csv`; the ranges below span the batch sizes.
+Per-configuration values are in `by_config.csv`; the ranges below span the batch sizes. At default precision, **8,681–8,831 of the 10,000 patches** exceed 1e-3 across all frameworks, widths and batch sizes; at high and highest, none do.
 
 | Framework | Width | Precision | Max abs error | Rel L2 | Patches > 1e-3 (of 10,000) |
 |---|---|---|---|---|---|
@@ -116,7 +122,7 @@ PyTorch ranges cover batch sizes 250, 1,000 and 2,000; batch 10,000 failed (see 
 **Findings**
 - **"highest" agrees with the float64 references to below 6e-7** (max abs) at every width, in both frameworks.
 - **"high" agrees to about 5e-5 or better.** No patch exceeds 1e-3 at "high" or "highest".
-- **No systematic error growth with width** was observed between 1× and 8× channels at any precision. At default precision width 8 has the smallest error; at highest, width 4 has the largest max abs error.
+- **No systematic error growth with width** was observed between 1× and 8× channels at any precision. At default precision, width 8 has the smallest **max abs** error (6.96e-3 to 7.01e-3); by relative L2, width 1 is smallest (2.60e-3). At highest, width 4 has the largest max abs error. No metric rises steadily with width.
 - **JAX and compiled PyTorch agree closely** at matching width, precision and batch size:
 
   | Precision | Max abs error differs by | Relative L2 differs by |
@@ -127,7 +133,7 @@ PyTorch ranges cover batch sizes 250, 1,000 and 2,000; batch 10,000 failed (see 
 
   At "highest" the errors themselves are around 1e-7, so these percentages are differences of order 1e-8.
 - **The default results reproduce the earlier TPU runs.** Width-1 JAX at default has max abs error 7.684661e-3, the same value as the 2026-11-16 TPU `numerics.csv` files.
-- **The TPU differs from the A100 at "high".** On the TPU, "high" is about 200 times more accurate than default. The A100 run 2 outputs at "high" and default are identical (`results/carc-a100-width-revalidation-20261206/`). The CARC job's Stage 3 will add A100 widths 2 and 4 with the shared weights.
+- **The TPU differs from the A100 at "high".** On the TPU, "high" is about 200 times more accurate than default. On the A100 (run 2, `results/carc-a100-width-revalidation-20261206/`), the historical **JAX** outputs at "high" and default are byte-identical in 6 of 7 batch configurations (widths 1 and 8). The exception, width 1 at batch 250, differs by at most 3.5e-4 but has the same error against fp64. This is not generalized to compiled PyTorch: on the A100 its width-1 "high" and default outputs differ at every batch size. The CARC job's Stage 3 will add A100 widths 2 and 4 with the shared weights.
 
 ## Timings
 
@@ -170,23 +176,25 @@ PyTorch ranges cover batch sizes 250, 1,000 and 2,000; batch 10,000 failed (see 
 
 ## Large files and how to reproduce
 
-- **Where the large files are.** The output arrays (`*.npy`, 75) and the TPU-exported weights (`*.npz`, 3) are gitignored. They are inside the results archive, which is kept in two places outside the repository:
-  - `~/code/tpu-work/tpu_results/width-validation-20261207/`
-  - the agent suite's run directory for this job
-  
-  Check any copy against the archive SHA-256 above, and the extracted files against `large_files_sha256.txt`.
-- **Reproducing the comparison.** In the folder holding the extracted `results/`, with the references in `$REF`:
+- **Where the large files are.** The output arrays (`*.npy`, 75) and the TPU-exported weights (`*.npz`, 3) are gitignored. They are inside the results archive, which is kept outside the repository: in the research workspace at `tpu_results/width-validation-20261207/`, and in the TPU agent suite's run directory for this job. To retrieve them, extract the archive. Check any copy against the archive SHA-256 above, and the extracted files against `large_files_sha256.txt`.
+- **Reproducing the comparison.** Run from the repository root, with the environment that has `mri_tpu_bench` installed. Set `X` to the folder where the archive was extracted (it contains `results/`) and `REF` to the folder of float64 references.
+  - It rewrites `numerics/` and the two tables in place.
+  - `git status` then shows no changes when the results reproduce.
+  - `make_tables.py` reads only `numerics/` and `runs/` next to itself, so it can be run from any directory.
 
 ```bash
-for fw in jax torch; do for w in 1 2 4 8; do [ -d results/$fw/w$w ] || continue
-  python -m mri_tpu_bench compare --reference $REF/reference_w${w}_fp64.npy \
-    --results results/$fw/w$w --out numerics_${fw}_w$w.csv
+D=results/cloud-v6e-20261207-width-validation-f3c3994
+for fw in jax torch; do for w in 1 2 4 8; do [ -d "$X/results/$fw/w$w" ] || continue
+  python -m mri_tpu_bench compare --reference "$REF/reference_w${w}_fp64.npy" \
+    --results "$X/results/$fw/w$w" --out "$D/numerics/numerics_${fw}_w$w.csv"
 done; done
-python results/cloud-v6e-20261207-width-validation-f3c3994/make_tables.py
+python "$D/make_tables.py"
+git status --short "$D"
 ```
 
 ## Limitations
 
 - **Numerical agreement only.** These are comparisons with a CPU float64 reference on one scan's 10,000 patches; they say nothing about clinical or segmentation accuracy.
-- **Missing PyTorch coverage.** Compiled PyTorch at batch 10,000 has no TPU result in this session, and its cause is unknown.
+- **Missing PyTorch coverage.** Compiled PyTorch at batch 10,000 has no TPU result in this session (9 configurations).
+- **Missing compiler log.** The job's full console log, which would hold the complete `BackendCompilerFailed` message, was on the VM and was lost when the VM was deleted; only the error's first line survives in `summary.jsonl`. No cause is inferred for the failures.
 - **No A100 counterpart yet.** The A100 results for widths 2 and 4 with the shared weights come from the pending final CARC job, which has not been retrieved.
