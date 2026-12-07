@@ -1,0 +1,7 @@
+comparison,threshold,tpu_config,a100_config,tpu_usd_per_scan,a100_usd_per_scan,tpu_usd_per_1000_scans,a100_usd_per_1000_scans,tpu_worst_voxels,a100_worst_voxels,cheaper,cost_ratio,breakeven_tpu_over_a100_price,list_price_ratio,tpu_usd_per_scan_spot,a100_usd_per_scan_spot,cheaper_spot,scope
+A,<=0.03% voxels,TPU buf1 fp32 high sw1,A100 monai fp32 high sw4,0.00919208,0.00315157,9.19208,3.15157,240,3002,A100,2.917,0.252,0.735,0.00216512,0.00189092,A100,six scans
+A,<=0.003% voxels,TPU buf1 fp32 high sw1,A100 monai fp32 highest sw4,0.00919208,0.0111585,9.19208,11.1585,240,8,TPU,1.214,0.8923,0.735,0.00216512,0.00669505,TPU,six scans
+A,<=20 voxels,TPU buf1 fp32 highest sw1,A100 monai fp32 highest sw4,0.0135212,0.0111585,13.5212,11.1585,19,8,A100,1.212,0.6066,0.735,0.00318481,0.00669505,TPU,six scans
+B,<=0.03% voxels,TPU buf1 fp32 high sw1 [459e320],A100 monai fp32 high sw1,0.00925358,0.00349182,9.25358,3.49182,201,2543,A100,2.65,0.2774,0.735,0.0021796,0.00209507,A100,pilot scan only (matched batch)
+B,<=0.003% voxels,TPU buf1 fp32 high sw1 [459e320],A100 monai fp32 highest sw1,0.00925358,0.0159459,9.25358,15.9459,201,8,TPU,1.723,1.267,0.735,0.0021796,0.00956742,TPU,pilot scan only (matched batch)
+B,<=20 voxels,TPU buf1 fp32 highest sw1 [459e320],A100 monai fp32 highest sw1,0.0135947,0.0159459,13.5947,15.9459,15,8,TPU,1.173,0.8621,0.735,0.00320211,0.00956742,TPU,pilot scan only (matched batch)

@@ -1,0 +1,9 @@
+id,chip,machine,region,pricing_model,usd_per_hour,unit,includes,source
+tpu_v6e1_us-east1_on_demand,TPU,TPU v6e-1 (one Trillium chip),us-east1,on_demand,2.7,per chip-hour; a v6e-1 VM has one chip,the chip and its host VM: the pricing page says the VM-hour price of a TPU host includes its chips and one VM,https://cloud.google.com/tpu/pricing
+tpu_v6e1_us-east5_on_demand,TPU,TPU v6e-1 (one Trillium chip),us-east5,on_demand,2.7,per chip-hour; a v6e-1 VM has one chip,the chip and its host VM,https://cloud.google.com/tpu/pricing
+tpu_v6e1_asia-northeast1_on_demand,TPU,TPU v6e-1 (one Trillium chip),asia-northeast1,on_demand,3.24,per chip-hour; a v6e-1 VM has one chip,the chip and its host VM,https://cloud.google.com/tpu/pricing
+tpu_v6e1_us-east1_spot,TPU,"TPU v6e-1 (one Trillium chip), Spot",us-east1,spot,0.635963,per chip-hour,the chip and its host VM,https://cloud.google.com/skus?filter=Preemptible%20TpuV6e&currency=USD
+tpu_v6e1_us-east5_spot,TPU,"TPU v6e-1 (one Trillium chip), Spot",us-east5,spot,1.62,per chip-hour,the chip and its host VM,https://cloud.google.com/skus?filter=Preemptible%20TpuV6e&currency=USD
+tpu_v6e1_asia-northeast1_spot,TPU,"TPU v6e-1 (one Trillium chip), Spot",asia-northeast1,spot,1.919599,per chip-hour,the chip and its host VM,https://cloud.google.com/skus?filter=Preemptible%20TpuV6e&currency=USD
+a2_highgpu_1g_us-east1_on_demand,A100,"a2-highgpu-1g (A2 Standard): 1 NVIDIA A100 40GB, 12 vCPUs, 85 GiB memory",us-east1,on_demand,3.673385,per VM-hour,"the GPU, 12 vCPUs and 85 GiB memory (accelerator-optimized machines are billed for their attached GPU, predefined vCPUs and memory)",https://cloud.google.com/products/compute/pricing/accelerator-optimized
+a2_highgpu_1g_us-east1_spot,A100,"a2-highgpu-1g (A2 Standard), Spot",us-east1,spot,2.20401,per VM-hour,"the GPU, 12 vCPUs and 85 GiB memory",https://cloud.google.com/products/compute/pricing/accelerator-optimized

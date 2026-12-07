@@ -1,0 +1,12 @@
+threshold,tpu_config,a100_config,cheaper_at_1_scan,cheaper_at_large_n,breakeven_scans,breakeven_scans_ceil,note,breakeven_tpu_over_a100_price_warm
+<=0.03% voxels,TPU buf1 fp32 high sw1,A100 buf1 fp32 default sw4,A100,A100,,,no break-even at n >= 1: the same side is cheaper (or equal) for every workload size,0.2849
+<=0.03% voxels,TPU buf1 fp32 high sw1,A100 monai fp32 default sw4,A100,A100,,,no break-even at n >= 1: the same side is cheaper (or equal) for every workload size,0.2848
+<=0.03% voxels,TPU buf1 fp32 high sw1,A100 monai fp32 high sw4,A100,A100,,,no break-even at n >= 1: the same side is cheaper (or equal) for every workload size,0.252
+<=0.03% voxels,TPU buf1 fp32 high sw1,A100 monai fp32 highest sw4,A100,TPU,136.04,137,costs are equal at this workload size,0.8923
+<=0.03% voxels,TPU buf1 fp32 highest sw1,A100 buf1 fp32 default sw4,A100,A100,,,no break-even at n >= 1: the same side is cheaper (or equal) for every workload size,0.1937
+<=0.03% voxels,TPU buf1 fp32 highest sw1,A100 monai fp32 default sw4,A100,A100,,,no break-even at n >= 1: the same side is cheaper (or equal) for every workload size,0.1936
+<=0.03% voxels,TPU buf1 fp32 highest sw1,A100 monai fp32 high sw4,A100,A100,,,no break-even at n >= 1: the same side is cheaper (or equal) for every workload size,0.1713
+<=0.03% voxels,TPU buf1 fp32 highest sw1,A100 monai fp32 highest sw4,A100,A100,,,no break-even at n >= 1: the same side is cheaper (or equal) for every workload size,0.6066
+<=0.003% voxels,TPU buf1 fp32 high sw1,A100 monai fp32 highest sw4,A100,TPU,136.04,137,costs are equal at this workload size,0.8923
+<=0.003% voxels,TPU buf1 fp32 highest sw1,A100 monai fp32 highest sw4,A100,A100,,,no break-even at n >= 1: the same side is cheaper (or equal) for every workload size,0.6066
+<=20 voxels,TPU buf1 fp32 highest sw1,A100 monai fp32 highest sw4,A100,A100,,,no break-even at n >= 1: the same side is cheaper (or equal) for every workload size,0.6066

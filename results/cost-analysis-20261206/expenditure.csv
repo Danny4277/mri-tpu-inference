@@ -1,0 +1,5 @@
+platform,billing_record_in_repo,status,session,vm_hours,vm_hours_basis,usd_per_hour,region,estimate_usd,kind
+"TPU v6e-1 (Google Cloud, project VMs created and deleted by the researcher)",False,no billing export or invoice in the repository; actual expenditure not verified,results/exp2-stitch-precision-20261126-459e320/,2.0,"'about 2 h of VM time, including setup' (README of the session)",2.7,us-east5,5.4,"estimate: VM time x list price, not verified expenditure"
+NVIDIA A100 on Google Colab,False,Colab compute units; no usage or billing record in the repository,,,,,,,
+NVIDIA A100 on USC CARC,False,"allocation System Units, not money; estimated separately in category B (carc_su.csv)",,,,,,,
+Apple M4 Pro (local),False,owned hardware; no cloud price is assigned,,,,,,,
