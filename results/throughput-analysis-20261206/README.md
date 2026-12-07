@@ -51,8 +51,8 @@ Every row names its source file in a `source`, `timing_source` or `agreement_sou
     `aggregate_*`.
 - **Experiment 3:** `windows_per_s = 1 / median s per call`. Each call is one 96³ window at batch 1.
 - **Windows per scan** are **computed for every scan**, not assumed. The calculation uses MONAI's
-  own window placement (`mri_tpu_bench.seg.num_windows`, ROI 96³, overlap 0.25) and the recorded
-  image shape. Wherever a run also recorded `windows`, the two are checked against each other.
+  own window placement (`mri_tpu_bench.seg.num_windows`, ROI 96³, overlap 0.7, the `OVERLAP`
+  constant the benchmark itself uses) and the recorded image shape. Wherever a run also recorded `windows`, the two are checked against each other.
   - The six scans have two orientations: 256×156×256 (pilot, sub-01, 03, 04, 05) and 156×256×256
     (sub-02).
   - Both give **196 windows**, so all six scans have 196 windows. This is a measured fact, not an
@@ -104,7 +104,24 @@ All figures are patches/s at the fastest batch size of each configuration.
   - The only TPU runs at 4 windows per batch were a pilot-only regional-compile workaround, run
     before the stitching fix, and they are excluded.
   - A configuration enters (A) only if timing **and** agreement exist for all six scans.
-- **(B) Controlled, both chips at 1 window per batch, pilot scan only.**
+- **(B) Matched batch, pilot only: both chips at 1 window per batch, on the pilot scan.**
+  - Only the sliding-window batch size is matched. This is **not a fully matched execution
+    comparison**. The selected configurations still differ in:
+    - **Stitching implementation.**
+      - The TPU picks run `scripts/stitch_test.py` with MONAI's `sliding_window_inference` and
+        `buffer_steps=1` (the stitching fix).
+      - The A100 fp32 high and highest picks run `mri-bench seg` with MONAI's default stitching (no
+        slab buffer).
+      - The A100 fp32 default and bf16 picks run `scripts/stitch_test.py` with default MONAI
+        stitching.
+      - The `stitching` and `execution` columns of `exp2_scans.csv` name each row's implementation.
+    - **Precision arithmetic.**
+      - TPU high is 3 bf16 passes and TPU highest is 6. A100 high is TF32 and A100 highest is full
+        fp32.
+      - At ≤ 0.003%, the comparison is TPU high against A100 highest: different labels and
+        different arithmetic.
+    - **Compiler and software.** TorchTPU whole-network compile against `torch.compile`
+      (Inductor) on CUDA, from different sessions and software stacks.
   - The A100 ran at 1 window per batch on the pilot alone, so (B) is **not extrapolated** to the
     other scans.
 
@@ -141,8 +158,10 @@ Notes on these results:
 
 - The A100 "high" worst case (3,002 voxels, sub-01) sits close to the 0.03% boundary of 3,067
   voxels.
-- The one TPU-faster row is the pilot scan, at matched batch size and the middle threshold. It comes
-  from a single session per chip, and it reverses in (A), where the A100 uses its best batch size.
+- The one TPU-faster row is the pilot scan, at matched batch size and the middle threshold. It pairs
+  different stitching implementations and different precision arithmetic (TPU high, buffered
+  stitching, against A100 highest, default stitching). It comes from a single session per chip, and
+  it reverses in (A), where the A100 uses its best batch size.
 - In (A) the A100's 4-windows-per-batch advantage is real and available. The TPU's absence at 4 is a
   compiler limitation, not a choice.
 
@@ -209,6 +228,13 @@ Four quantities are kept apart:
 2. **First-call latency** (`first_call_s`):
    - TPU stitching runs: `warmup_s`, the first whole scan, compile included.
    - A100 `seg` runs: `first_call_s`, the first call, compile included.
+   - **First-call overhead is not compilation-only time.** A first call also contains:
+     - one full inference;
+     - tracing and graph capture;
+     - compile-cache lookups or writes;
+     - first-touch device allocation and data transfer.
+   - No run timed compilation separately. `first_call − warm median` estimates everything except the
+     one inference; it is an upper bound on compile time, not a measurement of it.
 3. **Compile-amortized throughput:** derived from 1 and 2.
 4. **Reuse assumptions:** listed below.
 
@@ -229,16 +255,41 @@ Four quantities are kept apart:
   - TPU fp32 high: first call 399–406 s, warm 12.26 s.
   - A100 fp32 highest: first call 37.7–38.4 s, warm 10.94 s.
 
-Equivalent scans per hour:
+Measured first calls and warm medians (comparison A, six scans; the first call used is the maximum):
+
+| Configuration | First call, min–max (s) | Warm median (s/scan) | First call − warm (s), upper bound on non-inference overhead |
+|---|---|---|---|
+| TPU fp32 high, 1/batch | 399.5–406.3 | 12.26 | 394.0 |
+| TPU fp32 highest, 1/batch | 523.4–532.3 | 18.03 | 514.3 |
+| A100 fp32 high, 4/batch | 22.5–23.1 | 3.09 | 20.0 |
+| A100 fp32 highest, 4/batch | 37.7–38.4 | 10.94 | 27.4 |
+
+Share of total compile-once time spent in the first call, `first_call / (first_call + (N − 1) × warm)`,
+derived:
+
+| N | TPU fp32 high | TPU fp32 highest | A100 fp32 high | A100 fp32 highest |
+|---|---|---|---|---|
+| 1 | 100% | 100% | 100% | 100% |
+| 6 | 86.9% | 85.5% | 59.9% | 41.2% |
+| 10 | 78.7% | 76.6% | 45.4% | 28.0% |
+| 100 | 25.1% | 23.0% | 7.0% | 3.4% |
+| 1,000 | 3.2% | 2.9% | 0.74% | 0.35% |
+
+Equivalent scans per hour at ≤ 0.003%, derived:
 
 | N | TPU fp32 high, compile once | A100 fp32 highest, compile once | TPU cold | A100 cold |
 |---|---|---|---|---|
 | 1 | 8.9 | 93.9 | 8.9 | 93.9 |
 | 6 | 46.2 | 232.2 | 8.9 | 93.9 |
+| 10 | 69.7 | 263.2 | 8.9 | 93.9 |
 | 100 | 222.3 | 321.1 | 8.9 | 93.9 |
 | 1,000 | 284.6 | 328.4 | 8.9 | 93.9 |
 
-At 1,000 scans the TPU's first call is still 3.2% of its total time. The A100's is 0.35%.
+- For the TPU, the first call is more than three-quarters of the total time up to 10 scans, about a
+  quarter at 100 scans, and about 3% at 1,000.
+- For the A100, it falls below half by 6–10 scans and below 1% at 1,000.
+- All shares are from the maximum first call. With the minimum first call, each share falls by at
+  most 2.5% of its own value.
 
 **These are derived estimates, not measured sustained throughput.** No run processed 100 or 1,000
 scans in one process.
