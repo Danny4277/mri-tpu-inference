@@ -1,0 +1,34 @@
+{
+ "job_id": "job-20261207221947-4b32e0",
+ "job_start_utc": "2026-12-07T22:19:47Z",
+ "job_end_utc": "2026-12-07T22:35:53Z",
+ "recipe": "scripts/cloud/tpu_width_validation.sh",
+ "commit": "f3c3994",
+ "commit_full": "f3c3994377218627e82da6bf272820ed6ecdf4ca",
+ "accelerator": "Cloud TPU v6e-1 (VM mri-bench-v6e, us-east5-b, runtime v2-alpha-tpuv6e), created and deleted by hand",
+ "results_archive": {
+  "file": "width_validation_results.tar.gz",
+  "sha256": "2d20c3cb9366c13c4dfc0fac9893540335cf8c5d3a0039761ef2420ece118a09",
+  "bytes": 186601140,
+  "members": 178,
+  "regular_files": 125
+ },
+ "uploaded_inputs": {
+  "repo.tar.gz": "72ee4db506f2491bea8865514f9c8a74be7112801a0f3530a73a51cfa5aa251d",
+  "final-weights.tar.gz": "c59a89c9f6f44ed16b30f0fee17ee27eaa20b160f8095c087185dd65340b8b13"
+ },
+ "final_weights_tarball_same_bytes_as_carc_upload": true,
+ "shared_weights_pinned": {
+  "weights/brain_cnn_seed0.npz": "fc55bcb4eccc26e0fe1ef7172f4a8468d6c8096e51809f3e69deea9c58809fd9",
+  "weights/width2.npz": "d1ec65106dfe1c8ec2fa09f922c6d0f2c4a005b83f99a1cf90aff8ff84efa81c",
+  "weights/width4.npz": "8c9a6502d21ec2869d0b65eb4e32a4ade41e006fd9f7daccc779f3a2af739498",
+  "weights/width8.npz": "9b0f1756e65bdc706c3f804de8f182a7a00df831a80d57cc62b4f00f7c56c766"
+ },
+ "fp64_cpu_references": {
+  "reference_w1_fp64.npy": "c48ef72109b408ace3b59a3e081ce867865132e6c9ead01b71c245e2a4a5a582",
+  "reference_w2_fp64.npy": "049e83efab1472c28d3d1d86d89b124039e26dacdb524d8726fc655503c5fd0e",
+  "reference_w4_fp64.npy": "a76d906211f8ccaf662148b5ef47e9c36377ef9aeb8f0ff90952dcad0476c41b",
+  "reference_w8_fp64.npy": "beeda6d62b12d05571121e69335136ef979451f2840f7755a0d9c0b18aad1070"
+ },
+ "fp64_reference_provenance": "results/carc-a100-width-revalidation-20261206/ (python -m mri_tpu_bench reference --weights <file>, float64 PyTorch on the M4 Pro CPU, pilot scan, 10,000 patches, seed 42)"
+}
