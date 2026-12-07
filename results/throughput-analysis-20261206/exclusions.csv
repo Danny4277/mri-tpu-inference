@@ -1,0 +1,22 @@
+experiment,path,in_repo,reason
+1,results/cloud-v6e-20261116-78ea3d2/,True,development session (2026-11-16): shape-generic graphs and older code; its static PyTorch numbers are reproduced by cloud-v6e-20261118-8194d4e
+1,results/cloud-v6e-20261116-83e026b/,True,"development session: Dynamo recompiled per chunk and fell back to eager (superseded, per its README)"
+1,results/cloud-v6e-20261116-95e74d8/,True,"development session: recompile limit raised to 64, some batch sizes fell back to eager (superseded)"
+1,results/cloud-v6e-20261116-ed9f795/,True,development session (superseded by later TPU sweeps)
+1,results/cloud-v6e-20261120-gather-a47ffa8/,True,"Experiment 1c (batched patch extraction), a different variant of the benchmark, not the slice-based Experiment 1"
+1,results/colab-a100-20261119-gather/,True,"Experiment 1c (batched patch extraction) on the A100, a different variant of the benchmark"
+1,results/cloud-v6e-20261118-8194d4e/torch-tpu-compile-20261118T012609Z/,True,PyTorch compile at 'highest' ran after the default run and reused its program: default-precision outputs (max error 7.7e-3) and timings (README of the session). Its 'precision-test/' run is used.
+1,results/cloud-v6e-20261123-high-5ecfed0/high/torch-tpu-compile-*,True,every compiled PyTorch run of this session reused the first precision compiled (true-fp32 outputs and times at all three settings; README of the session)
+1,results/cloud-v6e-20261123-high-5ecfed0/high_w8/torch-tpu-compile-*,True,"as above, width 8"
+1,results/colab-a100-20261116/a100-80gb/torch-cuda-compile-20261116T232902Z/,False,ran on a stale Colab checkout (README of the session)
+2,results/exp2-unest-20261123-compile-5ecfed0/seg-tpu-compile_regional-*/,True,"the only TPU runs at 4 windows per batch: regional compile (nestViT.levels eager) on the pilot only, before the stitching fix; 12.44 s fp32 default. Its 'high' and 'highest' runs did not apply the precision (README). Not in (A): pilot only. Not in (B): 4 windows per batch."
+2,results/exp2-unest-20261123-compile-5ecfed0/seg-tpu-compile-sw1-high*/,True,compiled TorchTPU ignored the precision setting: labels identical to default (README of the session)
+2,results/exp2-unest-20261123-compile-5ecfed0/probe/,True,"compile probes (2 and 8 windows per batch), 1 round or crashed"
+2,results/exp2-unest-20261117/,True,"older software, pilot only, A100 runs before the matched CARC job; superseded by carc-a100-20261203-459e320"
+2,results/exp2-scans-20261123-1f991e0/scans/*/seg-tpu-eager*,True,eager mode: both comparisons are defined on compiled execution
+2,results/exp2-scans-20261123-1f991e0/scans/*/seg-tpu-compile-sw1*,True,"the same configuration (MONAI stitching, fp32 default, 1 window per batch) was measured again on these scans in exp2-stitch-scans-20261125-899564e with the script used for the other six-scan TPU rows; not combined, to keep one session per scan and configuration"
+2,results/carc-a100-20261203-459e320/exp2/pilot/seg-cuda-eager-*,True,eager mode (4.38 s): comparisons use compiled execution
+2,results/carc-a100-20261203-459e320/exp2/pilot/seg-cuda-compile-[0-9]* (bf16) and stitch/pilot/*-sw4-* other than monai_buf1-fp32,True,"A100 at 4 windows per batch measured on the pilot only: not complete across six scans for (A), and not 1 window per batch for (B)"
+2,results/exp2-stitch-scans-20261125-899564e/pilot/monai-bf16 (from A only),True,"TPU MONAI-default bf16 exists for the pilot only; used in (B), not in (A)"
+2,results/exp2-stitch-precision-20261126-459e320/probe/,True,cache-reuse probe (1 timed scan each); one run silently reused default precision
+2,results/exp2-stock-bundle-20261125-5828737/,True,stock bundle on TPU: compile crashes at 4 windows per batch (documents the limitation); eager only
