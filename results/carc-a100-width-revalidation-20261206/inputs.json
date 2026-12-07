@@ -1,0 +1,130 @@
+{
+ "description": "Inputs of the width re-validation: shared weights, fp64 CPU references and the run 2 A100 output arrays they were compared with.",
+ "shared_weights_sha256": {
+  "brain_cnn_seed0.npz": "fc55bcb4eccc26e0fe1ef7172f4a8468d6c8096e51809f3e69deea9c58809fd9",
+  "width2.npz": "d1ec65106dfe1c8ec2fa09f922c6d0f2c4a005b83f99a1cf90aff8ff84efa81c",
+  "width4.npz": "8c9a6502d21ec2869d0b65eb4e32a4ade41e006fd9f7daccc779f3a2af739498",
+  "width8.npz": "9b0f1756e65bdc706c3f804de8f182a7a00df831a80d57cc62b4f00f7c56c766"
+ },
+ "shared_weights_made_with": "JAX_PLATFORMS=cpu python -m mri_tpu_bench export-weights --width N --out weights/widthN.npz (seed 0); exported twice, identical hashes. width 1 = the committed weights/brain_cnn_seed0.npz.",
+ "fp64_references_sha256": {
+  "reference_w1_fp64.npy": "c48ef72109b408ace3b59a3e081ce867865132e6c9ead01b71c245e2a4a5a582",
+  "reference_w2_fp64.npy": "049e83efab1472c28d3d1d86d89b124039e26dacdb524d8726fc655503c5fd0e",
+  "reference_w4_fp64.npy": "a76d906211f8ccaf662148b5ef47e9c36377ef9aeb8f0ff90952dcad0476c41b",
+  "reference_w8_fp64.npy": "beeda6d62b12d05571121e69335136ef979451f2840f7755a0d9c0b18aad1070"
+ },
+ "fp64_references_made_with": "python -m mri_tpu_bench reference --weights <file> (pilot scan, 10,000 patches, seed 42, float64 PyTorch on the Apple M4 Pro CPU)",
+ "run2_reference_fp64_sha256": "4f3d6e4fccccc9702789f905da42d59b930737e248f63f5f3ba6f91718334aa5",
+ "run2_reference_vs_local_w1": {
+  "max_abs_diff": 1.1102230246251565e-15,
+  "rel_l2": 2.430011574230961e-16
+ },
+ "run2_outputs": {
+  "jax-cuda-compile-20261203T125926Z": {
+   "width_dir": "w1",
+   "framework": "jax",
+   "matmul_precision": "default",
+   "weights": "weights/brain_cnn_seed0.npz",
+   "outputs": {
+    "bs1000-fp32.npy": "c864c536f4874553aa988bad5a4a16d449969b720fbfb882c19ae52bcdfee3a4",
+    "bs10000-fp32.npy": "6a4884f17c6c701bd6efe73d65b252cf2544b05f9eecfac75a96a81ed3bf76f9",
+    "bs2000-fp32.npy": "6a4884f17c6c701bd6efe73d65b252cf2544b05f9eecfac75a96a81ed3bf76f9",
+    "bs250-fp32.npy": "6a4884f17c6c701bd6efe73d65b252cf2544b05f9eecfac75a96a81ed3bf76f9"
+   }
+  },
+  "jax-cuda-compile-20261203T130302Z": {
+   "width_dir": "w1",
+   "framework": "jax",
+   "matmul_precision": "high",
+   "weights": "weights/brain_cnn_seed0.npz",
+   "outputs": {
+    "bs1000-fp32.npy": "c864c536f4874553aa988bad5a4a16d449969b720fbfb882c19ae52bcdfee3a4",
+    "bs10000-fp32.npy": "6a4884f17c6c701bd6efe73d65b252cf2544b05f9eecfac75a96a81ed3bf76f9",
+    "bs2000-fp32.npy": "6a4884f17c6c701bd6efe73d65b252cf2544b05f9eecfac75a96a81ed3bf76f9",
+    "bs250-fp32.npy": "c864c536f4874553aa988bad5a4a16d449969b720fbfb882c19ae52bcdfee3a4"
+   }
+  },
+  "jax-cuda-compile-20261203T130615Z": {
+   "width_dir": "w1",
+   "framework": "jax",
+   "matmul_precision": "highest",
+   "weights": "weights/brain_cnn_seed0.npz",
+   "outputs": {
+    "bs1000-fp32.npy": "5b8399af746c7d2e833733dc23618d83efd2804247285ee50787b7715ce7d965",
+    "bs10000-fp32.npy": "5b8399af746c7d2e833733dc23618d83efd2804247285ee50787b7715ce7d965",
+    "bs2000-fp32.npy": "5b8399af746c7d2e833733dc23618d83efd2804247285ee50787b7715ce7d965",
+    "bs250-fp32.npy": "5b8399af746c7d2e833733dc23618d83efd2804247285ee50787b7715ce7d965"
+   }
+  },
+  "torch-cuda-compile-20261203T130000Z": {
+   "width_dir": "w1",
+   "framework": "torch",
+   "matmul_precision": "default",
+   "weights": "weights/brain_cnn_seed0.npz",
+   "outputs": {
+    "bs1000-fp32.npy": "0238aae60cd606e044325dd723218d076e98266b9e5bf21c2ab0ad7c6c975d08",
+    "bs10000-fp32.npy": "832bfe2b04b617aad048fddd8d9985f3b5d88363426899c36b6ac9c4356b4229",
+    "bs2000-fp32.npy": "d95fc316a1f27162aa5e6641838092b896f47b08d5bc8c2613973f9dc76bd087",
+    "bs250-fp32.npy": "4e2fb1ce5ffa0871d7b0f1caefb2766abf13f56d3b2367ce891038d800c2277d"
+   }
+  },
+  "torch-cuda-compile-20261203T130331Z": {
+   "width_dir": "w1",
+   "framework": "torch",
+   "matmul_precision": "high",
+   "weights": "weights/brain_cnn_seed0.npz",
+   "outputs": {
+    "bs1000-fp32.npy": "9d39f3ee0194e58f4d87cc9a3d2b83e93e8c2275e9651168e665288d87d7dc5f",
+    "bs10000-fp32.npy": "dc6e52493ebb9d2fb6f63c30e9dc893a5ae3bec66d88eece02673d8208454c01",
+    "bs2000-fp32.npy": "106947881bc553fdc7653530aeabcfeafcfc7393a1d588e61d470a93e27276ae",
+    "bs250-fp32.npy": "0d5a3924a2b4f22c04c28bf1f9068b78af3ba56e36a042b3cbffd79c947c60d8"
+   }
+  },
+  "torch-cuda-compile-20261203T130640Z": {
+   "width_dir": "w1",
+   "framework": "torch",
+   "matmul_precision": "highest",
+   "weights": "weights/brain_cnn_seed0.npz",
+   "outputs": {
+    "bs1000-fp32.npy": "8a2ad88260763a36e01bad95abc6a2c15af045118631f19e1cf33c7164c51f33",
+    "bs10000-fp32.npy": "14c57be8f24d8c71b9ebb217d0ba18579115b266c59eae78a47f1acec86a2dbd",
+    "bs2000-fp32.npy": "cc81355e9f327f6f3f0532693a84cefa32a670c54c6ad814e36ffc9e9a9baf2e",
+    "bs250-fp32.npy": "d5b644a1a1fa5c43d7a9b7daee24c5b8abe4436f0d057ff15561684da4a630d6"
+   }
+  },
+  "jax-cuda-compile-w8-20261203T130150Z": {
+   "width_dir": "w8",
+   "framework": "jax",
+   "matmul_precision": "default",
+   "weights": "weights/width8.npz",
+   "outputs": {
+    "bs1000-fp32.npy": "6e4f7918d2278f0e1e830d0983f8f34090d9a27db0df7648a9a54d89a6fb2d3c",
+    "bs2000-fp32.npy": "4d6ad7ceee31d6dfb538bcb9f8f7b3dab0a55c2eb40e73ea1c4d9c53ee06a46f",
+    "bs250-fp32.npy": "fdbd776c7b005c12878bc206c78cd995f0a5c0645b82e3701451d158405b6c1b"
+   }
+  },
+  "jax-cuda-compile-w8-20261203T130519Z": {
+   "width_dir": "w8",
+   "framework": "jax",
+   "matmul_precision": "high",
+   "weights": "weights/width8.npz",
+   "outputs": {
+    "bs1000-fp32.npy": "6e4f7918d2278f0e1e830d0983f8f34090d9a27db0df7648a9a54d89a6fb2d3c",
+    "bs2000-fp32.npy": "4d6ad7ceee31d6dfb538bcb9f8f7b3dab0a55c2eb40e73ea1c4d9c53ee06a46f",
+    "bs250-fp32.npy": "fdbd776c7b005c12878bc206c78cd995f0a5c0645b82e3701451d158405b6c1b"
+   }
+  },
+  "jax-cuda-compile-w8-20261203T130943Z": {
+   "width_dir": "w8",
+   "framework": "jax",
+   "matmul_precision": "highest",
+   "weights": "weights/width8.npz",
+   "outputs": {
+    "bs1000-fp32.npy": "dfe05a334d6154aacff1b8190e5b2f89b563af6685df4aac6badb30ff54bb545",
+    "bs2000-fp32.npy": "5dba387b36bb071964354549d2be54dd1e7b24cd8612b371a6f8397f12651398",
+    "bs250-fp32.npy": "2a51f03f1d5fc70dc22495a18dbcb85edf54b3bd999c3fff3ea74a3e8e11fabf"
+   }
+  }
+ },
+ "run2_outputs_location": "not in the repository (results/**/*.npy is gitignored): the local copy of job 15139880's results, carc_results/run2/results/exp1/ in the outer workspace"
+}
