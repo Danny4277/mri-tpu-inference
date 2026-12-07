@@ -1,0 +1,30 @@
+{
+ "a": "/tmp/tpu_agent_suite_jobs/job-20261207221947-4b32e0/results/weights_tpu",
+ "b": "weights",
+ "files": [
+  {
+   "file": "width2.npz",
+   "a_sha256": "40cf982f395984024489fa0e3605d7404d52a1c126a1e16d271823316cbe5a44",
+   "b_sha256": "d1ec65106dfe1c8ec2fa09f922c6d0f2c4a005b83f99a1cf90aff8ff84efa81c",
+   "same_keys": true,
+   "max_abs_diff": 2.682209014892578e-07,
+   "bit_identical": false
+  },
+  {
+   "file": "width4.npz",
+   "a_sha256": "637c0ad9628842617eff06a2c51c602d2843e913073d220d7553703cb1877a04",
+   "b_sha256": "8c9a6502d21ec2869d0b65eb4e32a4ade41e006fd9f7daccc779f3a2af739498",
+   "same_keys": true,
+   "max_abs_diff": 3.5762786865234375e-07,
+   "bit_identical": false
+  },
+  {
+   "file": "width8.npz",
+   "a_sha256": "91c2d4425fcf058a7f91d43485eeeb26afeee3d75144c33a6aa10eddf03d48cf",
+   "b_sha256": "9b0f1756e65bdc706c3f804de8f182a7a00df831a80d57cc62b4f00f7c56c766",
+   "same_keys": true,
+   "max_abs_diff": 3.5762786865234375e-07,
+   "bit_identical": false
+  }
+ ]
+}
