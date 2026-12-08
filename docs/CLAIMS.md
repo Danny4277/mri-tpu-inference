@@ -24,7 +24,7 @@ Paths are relative to `results/` unless they start with `docs/` or `scripts/`.
 | 3 | A100 best (CPU comparison) | 39.2 ms | Colab A100, JAX default (TF32) | `colab-a100-20261116/README.md` (39.2–47.2) | M | Colab software differs | ✔ |
 | 4 | Speedup over CPU | 54.7× TPU, 65.3× A100 ("55–65×") | rows 1–3 | computed 2560/46.8, 2560/39.2 | D | best observed, not matched precision; replaces the old "54–66×" rounding | ✔ Q |
 | 5 | 1× width, same software | A100 1.145–1.154× (default), 1.24–1.26× (high), 1.02–1.03× (highest) | JAX 0.12.1, TPU v6e-1 vs CARC A100, fastest batch | `throughput-analysis-20261206/exp1_comparison.csv` | M | throughput at best batch | ✔ |
-| 6 | 8× width, same software | TPU 3.42–3.45× (default), 1.89–1.91× (high), 7.50–7.61× (highest) | as row 5 | same | M | historical weight files not kept | ✔ Q |
+| 6 | 8× width, same software | TPU 3.42–3.45× (default), 1.88–1.91× (high), 7.50–7.61× (highest) | as row 5 | same | M | historical weight files not kept; Task 2 README prints 1.89–1.91× (double rounding of 1.885); the CSV ratios are 1.885–1.909 | ✔ Q |
 | 7 | 8× highest latency | 243.9–244.0 ms TPU vs 1,829.0–1,856.0 ms A100 | as row 6 | `carc-a100-20261203-459e320/README.md`; Task 2 | M | — | ✔ |
 | 8 | Width cost scaling | TPU ≈ 1.95× time (46.5 → 90.6 ms); A100 ≈ 7.7× | 1× → 8×, JAX default, same software | Task 2 `exp1_comparison.csv` (derived) | D | — | ✔ |
 | 9 | Colab crossover from 2× | TPU 52.8 vs A100 64 ms at 2× | Nov 19 sweeps | `cloud-v6e-20261119-width-e90a44e/`, `colab-a100-20261119-width/` | M | different software stacks; CARC 2×/4× pending | ✔ Q |
@@ -121,3 +121,17 @@ Paths are relative to `results/` unless they start with `docs/` or `scripts/`.
 - The A100 matched-batch, matched-stitching UNesT run (Task 4A).
 - Batch scaling (Task 5).
 - A100 profiling (Task 6).
+
+## Figures (Task 7B)
+
+Each figure draws only values listed in the rows above or in its committed input file. See `assets/figures/SOURCES.md`.
+
+| Figure | Claims it shows | Check |
+|---|---|---|
+| `hero-segmentation.gif` | Model output on the pilot scan (TPU "high", 201 voxels off CPU, per `exp2_comparison.csv` B) | Alignment verified by code path and a mutual-information test; ✔ |
+| `cnn-width-scaling.svg` | rows 5–9 | Right panel recomputed from `exp1_comparison.csv`: 1.145–1.154, 3.415–3.449, 1.885–1.909, 7.497–7.610 ✔ |
+| `numerics-by-width.svg` | rows 14–21, 26–27 | Read from `by_config.csv` and the A100 numerics CSVs ✔ |
+| `wholebrain-thresholds.svg` | rows 29–32 | Read from `exp2_comparison.csv`; ratios from seconds ✔ |
+| `architecture-ratios.svg` | rows 37–38, 40 | Read from `exp3_by_label.csv` and `exp3_by_threshold.csv` ✔ |
+| `throughput-cost.svg` | rows 44–49, 51 | The curve uses Task 3's compile-once formula with Task 3's own inputs. Its dots are the Task 3 table values and lie on the curve ✔ |
+| `unest-profile-breakdown.svg` | rows 53–60 | Shares computed from the `report.md` ms table. The five rows sum to 9,884.3 ms, matching the report's 9,884 ms per volume ✔ |

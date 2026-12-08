@@ -10,16 +10,14 @@ CSCI 596 — Scientific Computing and Visualization
 
 <p align="center"><code>JAX</code> &nbsp; <code>PyTorch</code> &nbsp; <code>TorchTPU</code> &nbsp; <code>MONAI</code> &nbsp; <code>CUDA</code> &nbsp; <code>OpenXLA</code> &nbsp; <code>XProf</code></p>
 
-<!-- Task 7B: replace this table with assets/figures/hero-segmentation.gif (animated slices of the
-     pilot scan and its saved TPU UNesT label map), keeping these two PNGs as the static fallback. -->
-<table>
-<tr>
-<td align="center" width="50%"><img src="assets/mri-input.png" alt="Coronal slice of the pilot T1 brain MRI from OpenNeuro ds000114" width="360"><br><b>Input — 3D T1 brain MRI</b></td>
-<td align="center" width="50%"><img src="assets/mri-segmentation.png" alt="UNesT whole-brain segmentation of the same slice, computed on the TPU v6e" width="360"><br><b>Model output — UNesT, 133 structures</b></td>
-</tr>
-</table>
+<p align="center">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/figures/hero-segmentation.png">
+  <img src="assets/figures/hero-segmentation.gif" width="880" alt="Animated coronal slices through the pilot T1 brain MRI, moving from anterior to posterior and back. Left: the MRI. Middle: the 133-structure UNesT label map predicted on the TPU v6e. Right: the prediction overlaid on the MRI. A slider marks the slice position; the caption reads model output, not ground truth.">
+</picture>
+</p>
 
-<p align="center"><sub>Real data from this project: one slice of the pilot scan (OpenNeuro ds000114) and the pretrained MONAI UNesT segmentation of it, computed on the TPU v6e. This is model output, not a validated segmentation: the scan is not skull-stripped and a few labels fall outside the brain. The study measures agreement between computations, not anatomical or clinical accuracy.</sub></p>
+<p align="center"><sub>Real data from this project: the pilot scan (OpenNeuro ds000114) and the label map the pretrained MONAI UNesT predicted for it on the TPU v6e (FP32 "high"; 201 voxels differ from the CPU output), on the same voxel grid. Colors identify label indices. This is model output, not ground truth: the scan is not skull-stripped, and the model also assigns labels to some tissue and noise outside the brain. The study measures agreement between computations, not anatomical or clinical accuracy. <a href="assets/figures/hero-segmentation.png">Static image</a> · <a href="scripts/figures/hero_gif.py">how it was made</a>.</sub></p>
 
 > **Research question.** How do hardware architecture and software execution strategies affect the latency, throughput, computational cost and numerical reproducibility of 3D brain MRI inference?
 >
@@ -63,19 +61,7 @@ Volumetric MRI models move large tensors: a single 133-class output volume for o
 
 ## 03 — Experimental methodology
 
-<!-- Task 7B: replace with assets/figures/methodology.svg (data → preprocessing → three workloads →
-     platforms actually used by each → metrics). -->
-<table>
-<tr><td colspan="3" align="center"><b>Real brain MRI</b> — <a href="https://openneuro.org/datasets/ds000114">OpenNeuro ds000114</a>, T1-weighted, SHA-256-pinned</td></tr>
-<tr><td colspan="3" align="center">↓</td></tr>
-<tr>
-<td align="center" width="33%"><sub>Experiment 1</sub><br><b>Controlled 3D CNN</b><h2>10,000</h2>32³ patches, widths 1×–8×<br><sub>JAX + PyTorch · TPU, A100 (Colab, CARC), CPU</sub></td>
-<td align="center" width="33%"><sub>Experiment 2</sub><br><b>MONAI UNesT</b><h2>6 scans</h2>whole brain, 133 structures<br><sub>PyTorch · TPU, A100 (CARC), CPU reference</sub></td>
-<td align="center" width="33%"><sub>Experiment 3</sub><br><b>Architecture pilot</b><h2>6</h2>network configurations, 96³ window<br><sub>PyTorch · TPU, A100 (CARC)</sub></td>
-</tr>
-<tr><td colspan="3" align="center">↓</td></tr>
-<tr><td colspan="3" align="center"><b>Measured:</b> warm latency (median, 95% CI) · first-call latency · agreement with float64 / FP32 CPU references · XProf device profile<br><b>Derived:</b> throughput, compile-amortized throughput · <b>Projected:</b> cloud cost per scan</td></tr>
-</table>
+<p align="center"><img src="assets/figures/methodology.svg" width="860" alt="Workflow: OpenNeuro ds000114 T1 MRI, then preprocessing, then three workloads. Experiment 1, a controlled 3D CNN, runs JAX and PyTorch on TPU v6e-1, A100 (Colab and USC CARC) and the M4 Pro CPU. Experiment 2, MONAI UNesT whole-brain segmentation, and Experiment 3, six networks on one 96-cubed window, run PyTorch on TPU v6e-1 and the CARC A100, with CPU FP32 references. Outputs: measured latency and agreement, derived throughput, projected cost."></p>
 
 | | TPU | GPU | CPU |
 |---|---|---|---|
@@ -100,11 +86,9 @@ Every cross-chip comparison is therefore stated at a **numerical-agreement thres
 
 ## 04 — Regime I: controlled CNN scaling
 
-<!-- Task 7B: replace with assets/figures/cnn-width-scaling.svg — separate panels for the Nov 19
-     TPU/Colab sweep (widths 1-8) and the CARC same-software points (widths 1 and 8). -->
-<p align="center"><img src="assets/width-crossover.svg" alt="Median time per 10,000 MRI patches by CNN width, Nov 19 sweep. Default: TPU 46, 53, 62, 91 ms; Colab A100 40, 64, 120, 273 ms. Highest: TPU 61, 89, 135, 244 ms; Colab A100 57, 156, 528, 1,958 ms." width="760"></p>
+<p align="center"><img src="assets/figures/cnn-width-scaling.svg" width="880" alt="Two panels of median milliseconds per 10,000 patches on a log scale. Left, historical Nov 19 sweep, TPU v6e-1 against Colab A100 with different software: default TPU 46.4, 52.8, 61.7, 90.6 ms and A100 39.6, 63.5, 120.4, 273.2 ms at widths 1, 2, 4, 8; highest TPU 60.7, 89.3, 135.4, 244.0 ms and A100 56.7, 155.7, 527.5, 1958.3 ms. Right, same software, TPU against CARC A100 at widths 1 and 8 only, with widths 2 and 4 marked pending: A100 1.145 to 1.154 times faster at width 1 default; TPU 3.415 to 3.449 times faster at width 8 default, 1.885 to 1.909 at high and 7.497 to 7.610 at highest."></p>
 
-<sub>Historical width sweep: TPU v6e-1 (Nov 19) and Colab A100 (Nov 19), JAX, best batch size per point. Colab's software differs from the TPU's; the same-software CARC comparison is in the table below.</sub>
+<sub>Left: historical sweep, TPU and Colab A100 on different software, not used for primary ratios. Right: the same-software CARC comparison, which measured widths 1 and 8 only; widths 2 and 4 are pending.</sub>
 
 **Same software on both chips** (JAX 0.12.1; TPU v6e-1 vs CARC A100; patches per second at each configuration's fastest batch size; ranges span two TPU sessions and two CARC jobs):
 
@@ -114,7 +98,7 @@ Every cross-chip comparison is therefore stated at a **numerical-agreement thres
 | 1× | "high" | 195,885 | 243,488–245,750 | A100 1.24–1.26× |
 | 1× | "highest" | 164,690–164,857 | 168,493–168,863 | A100 1.02–1.03× (near tie) |
 | 8× | default | 110,365–110,401 | 32,011–32,313 | **TPU 3.42–3.45×** |
-| 8× | "high" | 60,874 | 31,892–32,296 | **TPU 1.89–1.91×** |
+| 8× | "high" | 60,874 | 31,892–32,296 | **TPU 1.88–1.91×** |
 | 8× | "highest" | 40,990–40,999 | 5,388–5,467 | **TPU 7.50–7.61×** (243.9 vs 1,829 ms) |
 
 - **What changes with width.** 60× more parameters and FLOPs cost the TPU about 2× the time at default precision, but cost the A100 about 7.7×. At width 1 the TPU spends a fixed ~31–34 ms of its ~46 ms on extracting patches from the volume, which no batched-gather variant removed ([gather study](results/cloud-v6e-20261120-gather-a47ffa8/)).
@@ -130,9 +114,10 @@ Every cross-chip comparison is therefore stated at a **numerical-agreement thres
 
 MONAI's pretrained UNesT (87M parameters) segments each scan into 133 structures by sliding a 96³ window across the volume (196 overlapping windows at overlap 0.7), weighting each prediction with a Gaussian importance map and accumulating it into a full-volume logits buffer.
 
-<!-- Task 7B: replace with assets/figures/wholebrain-thresholds.svg (six-scan best available vs
-     pilot matched batch, labelled with windows per batch and precision). -->
-<p align="center"><img src="assets/precision-tradeoff.svg" alt="Compiled UNesT, whole brain, six scans, seconds per brain and voxels differing from CPU FP32, by precision label on each chip." width="760"></p>
+<p align="center"><img src="assets/figures/wholebrain-thresholds.svg" width="880" alt="Bar chart of seconds per scan at three agreement thresholds. Panel A, six scans, best available configurations, TPU 1 window per batch and A100 4: TPU 12.26, 12.26 and 18.03 s against A100 3.09, 10.94 and 10.94 s. Panel B, pilot scan at matched batch of 1 window: TPU 12.34, 12.34 and 18.13 s against A100 3.42, 15.63 and 15.63 s, so the TPU is 1.27 times faster at the 0.003 percent threshold. Each bar is labelled with precision, windows per batch, stitching and worst-case voxels."></p>
+
+<details>
+<summary><b>The same numbers as tables</b></summary>
 
 **Best available configurations, all six scans** (agreement = worst-scan count of label voxels that differ from the CPU FP32 output of the same scan; 10,223,616 voxels per scan):
 
@@ -150,6 +135,8 @@ MONAI's pretrained UNesT (87M parameters) segments each scan into 133 structures
 | ≤ 0.003% | 12.34 s ("high") | 15.63 s ("highest") | **TPU 1.27×** |
 | ≤ 20 voxels | 18.13 s | 15.63 s | A100 1.16× |
 
+</details>
+
 - **These are practical best-available comparisons, not hardware-only ones.** The TPU runs one window per batch because the whole-network TorchTPU compile crashes at 4 and 8 windows per batch ([compile probe](results/exp2-unest-20261123-compile-5ecfed0/)); the A100's advantage at 4 is real and available.
 - **The matched-batch row still differs** in stitching (TPU buffered, A100 MONAI default), precision arithmetic (3 bf16 passes vs full FP32) and compiler stack, and it rests on one scan and one session per chip.
 - **By label**, the A100 is faster at default (3.49 vs 8.12 s, 2.3×), "high" (3.9×) and "highest" (1.6×). At default the A100 also agrees about 10× more closely with the CPU (0.015–0.023% vs 0.18–0.28% of voxels).
@@ -161,8 +148,7 @@ MONAI's pretrained UNesT (87M parameters) segments each scan into 133 structures
 
 ## 06 — Numerical precision and reproducibility
 
-<!-- Task 7B: add assets/figures/numerics-by-width.svg (log-scale max abs error, widths 1-8, three
-     precisions, JAX and compiled PyTorch, failed configurations marked, 1e-3 threshold line). -->
+<p align="center"><img src="assets/figures/numerics-by-width.svg" width="880" alt="Two log-scale panels, maximum absolute error and relative L2 error against float64, at CNN widths 1, 2, 4 and 8. Default precision sits near 1e-2, high near 4e-5, highest near 5e-7, with no trend across widths; JAX circles and compiled PyTorch triangles overlap; PyTorch was not run at width 1 and its batch-10,000 runs failed. Hollow squares show historical A100 JAX run 2 at widths 1 and 8, near 1e-3 at default and high and 1e-6 at highest. A dashed line marks the 1e-3 patch threshold."></p>
 
 **TPU validation with shared weights (Dec 7, 2026).** JAX at widths 1, 2, 4 and 8 and compiled PyTorch at widths 2, 4 and 8, each at three precisions and four batch sizes, against float64 CPU references built from the same SHA-256-verified weight files:
 
@@ -187,8 +173,7 @@ MONAI's pretrained UNesT (87M parameters) segments each scan into 133 structures
 
 Six network configurations, network only, one 96³ window at batch 1 (five use fixed-seed random weights; UNesT uses its trained weights):
 
-<!-- Task 7B: replace this table's visual with assets/figures/architecture-ratios.svg (TPU/A100
-     speed ratio per network at default and below 1e-4, log scale, A100-favouring bars kept). -->
+<p align="center"><img src="assets/figures/architecture-ratios.svg" width="860" alt="Diverging bar chart, log scale, of which chip is faster per network. At FP32 default the A100 is faster on all six: SegResNet 4.73, SwinUNETR-12 1.36, SwinUNETR-24 1.11, SwinUNETR-48 1.04 near tie, UNETR 1.41, UNesT 1.24 times. Below relative L2 1e-4: A100 faster on SegResNet 1.93, SwinUNETR-12 1.48 and UNETR 1.24 times; TPU faster on SwinUNETR-24 1.06 (near tie), SwinUNETR-48 2.17 and UNesT 1.74 times."></p>
 
 | Network | GFLOPs / window | Default: TPU / A100 (ms) | Below 1e-4 rel. L2: TPU "high" / A100 "highest" (ms) | Faster below 1e-4 |
 |---|---:|---|---|---|
@@ -220,9 +205,7 @@ Six network configurations, network only, one 96³ window at batch 1 (five use f
 
 <sub>Scans per hour = 3,600 / warm median: a derived rate, not a measured sustained hour of work.</sub>
 
-<!-- Task 7B: assets/figures/cost-per-scan.svg — warm cost per scan by threshold, and compile-once
-     cost per scan vs N with the 137-scan crossover, labelled "projected". -->
-<p align="center"><img src="results/cost-analysis-20261206/cost_vs_workload.svg" alt="Projected compile-once cost per scan versus number of scans for the cheapest eligible TPU and A100 configurations." width="760"></p>
+<p align="center"><img src="assets/figures/throughput-cost.svg" width="900" alt="Three panels. a: measured first-call and warm latency per scan, log scale: TPU high 406 and 12.26 s, TPU highest 532 and 18.03 s, A100 high 23 and 3.09 s, A100 highest 38 and 10.94 s, with derived scans per hour 294, 200, 1,166 and 329. b: projected warm cost per 1,000 scans: TPU 9.19, 9.19, 13.52 dollars and A100 3.15, 11.16, 11.16 dollars at the three thresholds. c: projected compile-once cost per scan against workload size at the 0.003 percent threshold; the curves cross at 136.04 scans, and the TPU is cheaper from 137."></p>
 
 **Projected cost** (Google Cloud on-demand list prices, us-east1, snapshot of 2026-12-06: TPU v6e-1 $2.70/h; `a2-highgpu-1g` $3.67/h — the TPU's hourly price is 0.735 of the A100's):
 
@@ -242,20 +225,10 @@ Six network configurations, network only, one 96³ window at batch 1 (five use f
 
 ## 09 — Profiling and software execution
 
-<!-- Task 7B/7D: replace with assets/figures/unest-profile-breakdown.svg (device time: stitching
-     copies, stitching adds, weighting, network, idle) and annotated XProf trace screenshots from the
-     locally preserved trace. -->
-<p align="center"><img src="assets/unest-profile.svg" alt="UNesT on the TPU v6e: 89% of network execution time is in operations XProf classifies as HBM-bound" width="760"></p>
+<p align="center"><img src="assets/figures/unest-profile-breakdown.svg" width="880" alt="Stacked bar of TPU device time per volume, 9,884 ms, for the original UNesT pipeline: compiled network 41.2 percent, full-accumulator copies 35.0 percent, window adds 21.6 percent, importance-map weighting 1.75 percent, final operations 0.36 percent. Stitching is 56.6 percent, 58.4 percent with weighting. Inside the network: convolution fusion 45.7, data formatting 26.8 and loop fusion 25.0 percent. The profile predates the buffered-stitching fix."></p>
 
-An XProf trace of compiled UNesT on the TPU (pilot-sized input, FP32 default, 1 window per batch, MONAI default stitching, Nov 25, before the stitching fix):
+An XProf trace of compiled UNesT on the TPU (pilot-sized input, FP32 default, 1 window per batch, MONAI default stitching, Nov 25, before the stitching fix) attributes **41.2%** of device time to the network, **56.6%** to stitching (35.0% full-accumulator copies, 21.6% window adds) and **1.75%** to importance-map weighting — **58.4%** for stitching and weighting together.
 
-| Device time per volume | ms | Share |
-|---|---:|---:|
-| Stitching: full-accumulator copies (`copy__as_strided`) | 3,464 | 35.0% |
-| Stitching: window adds into the accumulator | 2,134 | 21.6% |
-| Importance-map weighting | 173 | 1.75% |
-| Compiled UNesT network | 4,077 | 41.2% |
-| Idle | ≈ 90 | 0.9% |
 
 - **Why stitching dominated.** The 133 × 256 × 156 × 256 FP32 logits accumulator is **5.44 GB**. TorchTPU's eager path lowered MONAI's `out[idx] += p` into programs that copy or rewrite the whole buffer for every window — about 28.5 ms per window, against about 0.6 ms to move the bytes one window actually touches (arithmetic estimate).
 - **Busy is not the same as efficient.** The device duty cycle was **99.1%**, but that measures activity, not useful work. MXU utilization was not measurable (no usable hardware counters).
