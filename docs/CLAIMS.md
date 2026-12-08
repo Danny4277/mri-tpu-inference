@@ -134,6 +134,10 @@ Paths are relative to `results/` unless they start with `docs/` or `scripts/`.
 | 78 | Profile input | Synthetic `torch.randn((1,1,256,156,256))`, seed 0, not the MRI | profile only; stitching study used the real pilot scan | `scripts/profile_seg_workload.py`; `exp2-profile-20261125-d1ac7e0/` | C | — | ✔ |
 | 79 | UNesT input expectations | Bundle 0.2.7 docs: "The data should be in the MNI305 space before inference". This study applies the bundle's `NormalizeIntensityd(nonzero=True, channel_wise=True)` but does not register the scans | Exp 2 | bundle `docs/README.md` and `configs/inference.json`; `src/mri_tpu_bench/seg.py` (`preprocess`) | C | label maps are not accuracy claims | ✔ |
 | 80 | Exp 3 weights | 5 of 6 networks fixed-seed random weights; UNesT pretrained | Exp 3 | `scripts/arch_pilot.py` | C | — | ✔ |
+| 81 | Validation coverage | float64 comparison covers every successful configuration: 48/48 JAX, 27/36 compiled PyTorch; 9 failed configurations have no outputs | Dec 7 TPU | `cloud-v6e-20261207-width-validation-f3c3994/by_config.csv` | M | Task 7F wording | ✔ |
+| 82 | JAX timing reproduction | within 1% for the three configurations compared: w1 default b250 46.4 → 46.0 ms; w8 default b250 90.6 → 90.4 ms; w8 highest b2,000 244.0 → 244.1 ms | Nov 19 vs Dec 7 | `cloud-v6e-20261207-width-validation-f3c3994/README.md` | M | other configurations not compared (Task 7F scope) | ✔ Q |
+| 83 | Cost formula | cost ($) = hourly price ($/h) × time (s) / 3,600; compile-once cost of n = price × (first + (n − 1) × warm) / 3,600 | all projections | `src/mri_tpu_bench/cost.py` (`prorated_cost`, `breakeven_items`) | C | no rounding or minimum billing | ✔ |
+| 84 | Bundle version reference | 0.2.7 = Hugging Face tag `0.2.7` (commit eff70676) and Model Zoo commit 55fc1da849a7; weights SHA-256 79a52ccd…c422 | Exp 2 | `src/mri_tpu_bench/seg.py` (`BUNDLE_VERSION`, `MODEL_SHA256`); HF refs API; model-zoo `configs/metadata.json` at 55fc1da | C | — | ✔ |
 
 ## Pending (CARC job 15855821; not used in any claim)
 

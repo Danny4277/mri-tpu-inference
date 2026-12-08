@@ -18,7 +18,7 @@ The [README](../README.md) is the summary. This page records the methods, timing
 ## 2. Workloads
 
 * **Experiment 1, controlled CNN.** A 3D CNN of three blocks (stride-2 Conv3d, LayerNorm, GELU), a global mean and Dense(64); 74,048 parameters at width 1. A `width` multiplier scales the channels; width 8 has about 60× the parameters and FLOPs. Input: 10,000 patches of 32³ cut from one T1 scan (`ds114_sub009_highres.nii`, 256 × 156 × 256) at seed-42 coordinates. Swept: batch size (100–10,000), dtype (fp32, bf16), matmul precision (default, "high", "highest"), framework and execution mode. Weights are random (seeded).
-* **Experiment 2, whole-brain segmentation.** MONAI's pretrained UNesT (87M parameters, bundle `wholeBrainSeg_Large_UNEST_segmentation` version 0.2.7, weights pinned by SHA-256) segments each scan into 133 structures. Six T1 scans from OpenNeuro ds000114: the pilot and sub-01 to sub-05 (ses-test), each pinned by hash. Preprocessing is the bundle's own inference normalization (`NormalizeIntensityd`, z-score over non-zero voxels) applied to the native-space scan. The bundle's documentation says input should be registered to MNI305 space before inference; this study did not register the scans, so the label maps are not representative of the model's intended accuracy. They are used only to measure agreement between computations.
+* **Experiment 2, whole-brain segmentation.** MONAI's pretrained UNesT (87M parameters, bundle `wholeBrainSeg_Large_UNEST_segmentation` version 0.2.7 ([Hugging Face tag 0.2.7](https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/tree/0.2.7)), weights pinned by SHA-256 `79a52ccd…c422` in `seg.py`) segments each scan into 133 structures. Six T1 scans from OpenNeuro ds000114: the pilot and sub-01 to sub-05 (ses-test), each pinned by hash. Preprocessing is the bundle's own inference normalization (`NormalizeIntensityd`, z-score over non-zero voxels) applied to the native-space scan. The bundle's documentation says input should be registered to MNI305 space before inference; this study did not register the scans, so the label maps are not representative of the model's intended accuracy. They are used only to measure agreement between computations.
 * **Experiment 3, architecture pilot.** Six network configurations (SegResNet, UNETR, UNesT, SwinUNETR at feature sizes 12, 24 and 48), network only, one 96³ window at batch 1. Five use fixed-seed random weights; UNesT uses its pretrained weights.
 
 ### Sliding-window inference (Experiment 2)
@@ -44,7 +44,7 @@ At the end MONAI divides the logits buffer by the count map and returns weighted
 |---|---|---|
 | Nov 16–19 TPU and Colab runs, including the width sweeps | Exported in each job, not kept | float64 comparison at width 1 only; none above width 1 |
 | A100-PCIe runs 1 and 2 (Nov 30, Dec 3) | Exported in each job; run 2's width-8 file not kept | Run 1: width 1 only. Run 2: re-validated offline at widths 1 and 8 (`carc-a100-width-revalidation-20261206`) |
-| Dec 7 TPU validation | Shared, SHA-256-verified | Every configuration at widths 1, 2, 4, 8 against float64 |
+| Dec 7 TPU validation | Shared, SHA-256-verified | Every successful configuration (48 of 48 JAX, 27 of 36 compiled PyTorch) at widths 1, 2, 4, 8 against float64; the 9 failed configurations produced no outputs to compare |
 | Experiments 2 and 3 | Pinned bundle weights; seeded random weights | Every reported configuration against a CPU FP32 reference |
 
 ## 4. Timing boundaries
@@ -94,7 +94,7 @@ Matched JAX versions, TPU v6e-1 vs A100-PCIe, each at its fastest batch size, ra
 
 ### 6.2 Numerical agreement at all widths (Dec 7 validation, TPU)
 
-JAX at widths 1, 2, 4, 8 and compiled PyTorch at widths 2, 4, 8, each at three precisions and four batch sizes, against float64 with shared weights:
+JAX at widths 1, 2, 4, 8 and compiled PyTorch at widths 2, 4, 8, each at three precisions and four batch sizes, against float64 with shared weights. The ranges cover every successful configuration (48 JAX, 27 compiled PyTorch); the nine failed batch-10,000 PyTorch configurations have no outputs:
 
 | Precision | Max abs error | Relative L2 | Patches with error > 1e-3 |
 |---|---|---|---|
@@ -105,7 +105,7 @@ JAX at widths 1, 2, 4, 8 and compiled PyTorch at widths 2, 4, 8, each at three p
 * "High" cuts the maximum error 176–239× relative to default, "highest" 14,298–24,284×. No systematic growth with width; at default, width 8 has the smallest maximum error.
 * **JAX vs compiled PyTorch.** At matching width, precision and batch, their maximum absolute errors against the common float64 reference differ by at most 0.7% at default (≤ 10% at "high", ≤ 9% at "highest"; relative L2 by < 0.05%, ≤ 0.1% and ≤ 13%). This compares error metrics; no direct comparison of the two frameworks' output arrays was made.
 * Weights re-exported on the TPU differ from the shared CPU export by up to 3.6e-7, the same order as the "highest" error.
-* JAX timings reproduced the Nov 19 sweep within 1% (width 8 "highest": 244.0 → 244.1 ms). Compiled-PyTorch width 8 default measured 134.9, 280.1 and 216.9 ms on three dates.
+* For the three JAX configurations compared with the Nov 19 sweep, timings agreed within 1%: width 1 default batch 250 (46.4 → 46.0 ms), width 8 default batch 250 (90.6 → 90.4 ms) and width 8 "highest" batch 2,000 (244.0 → 244.1 ms). Other configurations were not compared. Compiled-PyTorch width 8 default measured 134.9, 280.1 and 216.9 ms on three dates.
 
 **A100 (run 2, re-validated offline).** At width 8, "highest" agrees with float64 to 1.3e-6 – 2.5e-6, default and "high" to 9.3e-4. With JAX, default and "high" outputs are byte-identical in 6 of 7 batch configurations at widths 1 and 8. **The exception is width 1 at batch 250**, where they differ by at most 3.5e-4 and have the same 1.12e-3 error against float64. Compiled PyTorch's default and "high" outputs differ at every batch size. Run 2's width-8 weight file was not kept, so its byte-identity to the shared weights cannot be established; its "highest" agreement is consistent with them.
 
@@ -182,9 +182,9 @@ At default precision the A100 is faster on all six (1.04–4.7×; SwinUNETR-48 i
 
 **Derived throughput.** Warm s/scan is the mean of the six per-scan warm medians, and scans per hour = 3,600 / that mean, equivalently total scans / total median processing time (`scripts/throughput_analysis.py`). It is not 3,600 divided by a median across scans, and not a measured hour of work.
 
-**Projected cost.** Google Cloud on-demand list prices, us-east1, snapshot of 2026-12-06: TPU v6e-1 $2.70/h; `a2-highgpu-1g` $3.67/h. A100 times were measured on the A100-PCIe and priced as an A2 (A100-SXM4) VM on which no benchmark ran. Warm cost per 1,000 scans: TPU $9.19 / $9.19 / $13.52 and A100 $3.15 / $11.16 / $11.16 at ≤ 0.03%, ≤ 0.003% and ≤ 20 voxels. At ≤ 0.003% the TPU is 17.6% cheaper per warm scan although 1.12× slower. In Experiment 1 the TPU is cheaper per patch in every matched-JAX-version row.
+**Projected cost.** Cost ($) = hourly price ($/h) × execution time (s) / 3,600 (`cost.prorated_cost`), with no rounding or minimum billing. Prices: Google Cloud on-demand list prices, us-east1, snapshot of 2026-12-06: TPU v6e-1 $2.70/h; `a2-highgpu-1g` $3.67/h. A100 times were measured on the A100-PCIe and priced as an A2 (A100-SXM4) VM on which no benchmark ran. Warm cost per 1,000 scans: TPU $9.19 / $9.19 / $13.52 and A100 $3.15 / $11.16 / $11.16 at ≤ 0.03%, ≤ 0.003% and ≤ 20 voxels. At ≤ 0.003% the TPU is 17.6% cheaper per warm scan although 1.12× slower. In Experiment 1 the TPU is cheaper per patch in every matched-JAX-version row.
 
-**First-call amortization.** Compile-once cost of *n* scans = price × (first call + (*n* − 1) × warm). At ≤ 0.003% the TPU becomes cheaper from **137 scans** (crossover at 136.04). This holds only if the compiled program is reused for every scan, the process runs without interruption, the 2026-12-06 prices apply, and the configurations are the agreement-eligible ones selected at that threshold (TPU "high", 1 window per batch; A100 "highest", 4 windows per batch). If every scan recompiles, the TPU is 7.8–12.9× more expensive at every *n*; at the other two thresholds the cheapest A100 configuration costs less at every *n*. No run processed 137 scans in one session. Costs exclude data loading, preprocessing, storage, networking and idle time; no billing record exists.
+**First-call amortization.** Compile-once cost of *n* scans ($) = hourly price ($/h) × [first call (s) + (*n* − 1) × warm (s)] / 3,600; the first inference is inside the first call. At ≤ 0.003% the TPU becomes cheaper from **137 scans** (crossover at 136.04). This holds only if the compiled program is reused for every scan, the process runs without interruption, the 2026-12-06 prices apply, and the configurations are the agreement-eligible ones selected at that threshold (TPU "high", 1 window per batch; A100 "highest", 4 windows per batch). If every scan recompiles, the TPU is 7.8–12.9× more expensive at every *n*; at the other two thresholds the cheapest A100 configuration costs less at every *n*. No run processed 137 scans in one session. Costs exclude data loading, preprocessing, storage, networking and idle time; no billing record exists.
 
 ## 8. Limitations
 
@@ -245,7 +245,7 @@ The Colab notebook (`notebooks/colab_pilot.ipynb`, generated by `scripts/make_no
 ## 11. References
 
 * Gorgolewski KJ, Storkey A, Bastin ME, Whittle IR, Wardlaw JM, Pernet CR. *A test-retest fMRI dataset for motor, language and spatial attention functions* ([PMC3641991](http://www.ncbi.nlm.nih.gov/pmc/articles/PMC3641991/)). Dataset: [OpenNeuro ds000114](https://openneuro.org/datasets/ds000114), doi:10.18112/openneuro.ds000114.v1.0.2, CC0.
-* MONAI Consortium, [wholeBrainSeg_Large_UNEST_segmentation](https://github.com/Project-MONAI/model-zoo/tree/dev/models/wholeBrainSeg_Large_UNEST_segmentation), bundle version 0.2.7, Apache-2.0. The bundle cites Yu et al., arXiv:2203.02430 (2022); Zhang et al., AAAI 2022; Huo et al., *NeuroImage* 194 (2019).
+* MONAI Consortium, *wholeBrainSeg_Large_UNEST_segmentation*, bundle version 0.2.7, Apache-2.0: [Hugging Face tag 0.2.7](https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/tree/0.2.7) (the copy MONAI downloads) and [Model Zoo at commit 55fc1da](https://github.com/Project-MONAI/model-zoo/tree/55fc1da849a70ed35d2900561429c042a86d65de/models/wholeBrainSeg_Large_UNEST_segmentation). Model weights SHA-256 `79a52ccd77bc35d05410f39788a1b063af3eb3b809b42241335c18aed27ec422`. The bundle cites Yu et al., arXiv:2203.02430 (2022); Zhang et al., AAAI 2022; Huo et al., *NeuroImage* 194 (2019).
 * [MONAI](https://github.com/Project-MONAI/MONAI) 1.6.1: `monai/inferers/utils.py`, `monai/data/utils.py`.
 * [Cloud TPU v6e](https://docs.cloud.google.com/tpu/docs/v6e) and [Cloud TPU pricing](https://cloud.google.com/tpu/pricing).
 * TorchTPU: [numerical precision](https://torchtpu.readthedocs.io/en/latest/numerical_precision/), [Introducing TorchTPU](https://pytorch.org/blog/introducing-torchtpu/).
