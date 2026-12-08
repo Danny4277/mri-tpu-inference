@@ -122,6 +122,8 @@ Paths are relative to `results/` unless they start with `docs/` or `scripts/`.
 | 66 | Timing end point, Exp 2 | Each timed call returns the whole-volume label map to the host | — | `src/mri_tpu_bench/seg.py` (`argmax(...).cpu().numpy()`) | M | label map, not logits | ✔ |
 | 67 | Timing end point, Exp 3 | One-element host copy as the sync point | network only | `scripts/arch_pilot.py` (`y[0, 0, 0, 0, :1].cpu()`) | M | — | ✔ |
 | 68 | Hero inputs | Scan and label map are locally preserved, git-ignored arrays; `hero_gif.py` checks both pinned SHA-256 hashes before drawing | — | `scripts/figures/hero_gif.py`, `assets/figures/SOURCES.md` | M | quantitative figures use committed records only | ✔ |
+| 69 | Sliding-window weighting | Importance map is MONAI's default `mode="constant"` (all ones), not Gaussian; the multiply still runs (`tt_jit_mul`, 0.88 ms per window) | all Exp 2 runs | MONAI 1.6.1 `sliding_window_inference` (`mode: BlendMode = BlendMode.CONSTANT`), `compute_importance_map` (`torch.ones`); no call in `seg.py`, `stitch_test.py` or `profile_seg_workload.py` passes `mode` | C | Task 7D correction: README §05 said "Gaussian". `results/cost-analysis-20261206/README.md` (scope table) still says "Gaussian-weighted"; left unedited as a historical record, superseded by this row | ✔ |
+| 70 | Exp 1 trace provenance | 8 JAX traces (widths 1, 8 × batch 250, 10,000 × fp32, bf16), hashes and capture metadata | TPU v6e-1, 2026-11-19 | `results/cloud-v6e-20261119-width-e90a44e/PROFILES.md` | C | traces local only; documentation, no new analysis | ✔ |
 
 ## Pending (CARC job 15855821; not used in any claim)
 

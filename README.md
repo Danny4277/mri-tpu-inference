@@ -112,7 +112,7 @@ Every cross-chip comparison is therefore stated at a **numerical-agreement thres
 
 ## 05 — Regime II: whole-brain segmentation
 
-MONAI's pretrained UNesT (87M parameters) segments each scan into 133 structures by sliding a 96³ window across the volume (196 overlapping windows at overlap 0.7), weighting each prediction with a Gaussian importance map and accumulating it into a full-volume logits buffer.
+MONAI's pretrained UNesT (87M parameters) segments each scan into 133 structures by sliding a 96³ window across the volume (196 overlapping windows at overlap 0.7), weighting each prediction with MONAI's default constant importance map (all ones; no `mode` is passed) and accumulating it into a full-volume logits buffer.
 
 <p align="center"><img src="assets/figures/wholebrain-thresholds.svg" width="880" alt="Bar chart of seconds per scan at three agreement thresholds. Panel A, six scans, best available configurations, TPU 1 window per batch and A100 4: TPU 12.26, 12.26 and 18.03 s against A100 3.09, 10.94 and 10.94 s. Panel B, pilot scan at matched batch of 1 window: TPU 12.34, 12.34 and 18.13 s against A100 3.42, 15.63 and 15.63 s, so the TPU is 1.27 times faster at the 0.003 percent threshold. Each bar is labelled with precision, windows per batch, stitching and worst-case voxels."></p>
 

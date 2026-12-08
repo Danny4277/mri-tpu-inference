@@ -40,3 +40,17 @@ The following are display choices only:
 - the intensity window;
 - the colors, one fixed color per label index;
 - slices 14–144 of 156, every third slice, played forward and back.
+
+## Generators whose outputs are not committed
+
+These two scripts draw visuals for an unpublished blog draft. Their outputs are not in `assets/figures/`.
+
+- **`scripts/figures/sliding_window_gif.py --out DIR`**: a six-stage sliding-window illustration. It is labelled in the figure as not an accelerator recording.
+  - Real inputs: the pilot scan and the saved TPU label map (both hash-checked, as in `hero_gif.py`), and the 196 window positions computed by MONAI 1.6.1.
+  - Drawn but not measured: no per-window logits.
+  - Weighting is shown as MONAI's default `mode="constant"` (CLAIMS row 69).
+- **`scripts/figures/stitching_diagram.py --out DIR`**: MONAI's default stitching against `buffer_steps=1`.
+  - Loop structure and slab layout come from MONAI 1.6.1's own code.
+  - Per-op times come from `exp2-profile-20261125-d1ac7e0/report.md`.
+  - Timings come from `exp2-stitch-20261125-8f459e9/*/timings.json`.
+  - The buffered path's lower memory movement is drawn as a proposed mechanism; it was not profiled.
