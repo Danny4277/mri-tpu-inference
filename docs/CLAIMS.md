@@ -44,7 +44,7 @@ Paths are relative to `results/` unless they start with `docs/` or `scripts/`.
 | 18 | Patches > 1e-3 | 0 (high, highest); 8,681–8,831 (default) | of 10,000 | same | M | — | ✔ |
 | 19 | Precision ratios | default/high 176–239×; default/highest 14,298–24,284× (max abs) | same framework, width, batch | `precision_ratios.csv` | D | — | ✔ |
 | 20 | No systematic width trend | width 8 smallest max abs at default | — | `by_config.csv` | M | — | ✔ |
-| 21 | Framework agreement | JAX vs PyTorch max abs within 0.7% (default) | — | `numerics/` | D | — | ✔ |
+| 21 | Framework agreement | At default, JAX's and compiled PyTorch's max abs errors vs the common float64 reference differ by ≤ 0.7% (≤ 10% high, ≤ 9% highest; rel. L2 < 0.05%, ≤ 0.1%, ≤ 13%) | matching width, precision, batch | `numerics/` | D | compares error metrics; the two frameworks' outputs were not compared directly (Task 7E wording) | ✔ Q |
 | 22 | Shared weights verified | SHA-256 match before benchmarks | w1/w2/w4/w8 | `inputs.json`, `scripts/cloud/tpu_width_validation.sh` | M | — | ✔ |
 | 23 | TPU-exported weights | differ by ≤ 3.6e-7 | — | width-validation README | M | — | ✔ |
 | 24 | Timing reproduced | within 1% of Nov 19 (46.4→46.0; 244.0→244.1 ms) | JAX | width-validation README | M | libtpu 0.0.54 vs 0.0.53.1 not isolated | ✔ Q |
@@ -83,10 +83,10 @@ Paths are relative to `results/` unless they start with `docs/` or `scripts/`.
 | # | Claim | Value | Conditions | Source | Type | Limitations | Status |
 |---|---|---|---|---|---|---|---|
 | 44 | First call | TPU high 399.5–406.3 s, highest 523.4–532.3 s; A100 22.5–23.1 s, 37.7–38.4 s | 6 scans | Task 2 README, `amortized.csv` | M | not compile-only; caches uncontrolled | ✔ Q |
-| 45 | Scans per hour | 294 / 200 / 1,166 / 329 | 3,600 / warm median | `exp2_by_threshold.csv` | D | not sustained throughput | ✔ Q |
+| 45 | Scans per hour | 294 / 200 / 1,166 / 329 | 3,600 / mean of the six per-scan warm medians (= total scans / total median time; `scripts/throughput_analysis.py` `mean_t`, `aggregate_per_second`) | `exp2_by_threshold.csv` | D | not sustained throughput; Task 7E corrected the definition, which earlier read "3,600 / warm median" | ✔ Q |
 | 46 | Warm cost per 1,000 scans | $9.19 / $3.15; $9.19 / $11.16; $13.52 / $11.16 | us-east1 list, 2026-12-06 | `cost-analysis-20261206/` README | P | A100 PCIe priced as A2 SXM4 | ✔ Q |
 | 47 | TPU cheaper at ≤ 0.003% | 17.6% lower (ratio 0.824) | warm | same | P | — | ✔ Q |
-| 48 | Crossover | 136.04 → 137 scans | compile once, ≤ 0.003% | `breakeven_workload.csv` | P | modelled; no 137-scan run | ✔ Q |
+| 48 | Crossover | 136.04 → 137 scans | compile once and reuse for every scan, uninterrupted process, 2026-12-06 list prices, ≤ 0.003% agreement-eligible configurations (TPU high 1/batch vs A100 highest 4/batch) | `breakeven_workload.csv` | P | modelled; no 137-scan run | ✔ Q |
 | 49 | Cold every scan | TPU 7.8–12.9× more expensive | all N | Task 3 README | P | — | ✔ |
 | 50 | Exp 1 cost | TPU cheaper in every same-software row; 78–90% lower at 8× | — | `exp1_cost_comparison.csv` | P | agreement not measured at 8× historically | ✔ |
 | 51 | Price ratio | 0.735 ($2.70 / $3.673385) | — | `inputs/prices.json` | P | dated snapshot | ✔ |
@@ -124,6 +124,16 @@ Paths are relative to `results/` unless they start with `docs/` or `scripts/`.
 | 68 | Hero inputs | Scan and label map are locally preserved, git-ignored arrays; `hero_gif.py` checks both pinned SHA-256 hashes before drawing | — | `scripts/figures/hero_gif.py`, `assets/figures/SOURCES.md` | M | quantitative figures use committed records only | ✔ |
 | 69 | Sliding-window weighting | Importance map is MONAI's default `mode="constant"` (all ones), not Gaussian; the multiply still runs (`tt_jit_mul`, 0.88 ms per window) | all Exp 2 runs | MONAI 1.6.1 `sliding_window_inference` (`mode: BlendMode = BlendMode.CONSTANT`), `compute_importance_map` (`torch.ones`); no call in `seg.py`, `stitch_test.py` or `profile_seg_workload.py` passes `mode` | C | Task 7D correction: README §05 said "Gaussian". `results/cost-analysis-20261206/README.md` (scope table) still says "Gaussian-weighted"; left unedited as a historical record, superseded by this row | ✔ |
 | 70 | Exp 1 trace provenance | 8 JAX traces (widths 1, 8 × batch 250, 10,000 × fp32, bf16), hashes and capture metadata | TPU v6e-1, 2026-11-19 | `results/cloud-v6e-20261119-width-e90a44e/PROFILES.md` | C | traces local only; documentation, no new analysis | ✔ |
+| 71 | Historical numerics coverage | Nov 19 width sweeps (TPU and Colab) ran no numerics comparison above width 1; shared hash-verified weights only from Dec 7 | — | `cloud-v6e-20261119-width-e90a44e/README.md` ("No numerics comparison was run for the wider models"), `colab-a100-20261119-width/README.md` ("no numerics comparison was run for widths above 1") | C | Task 7E: qualifies the README contribution 1 and blog Part 1 statements | ✔ |
+| 72 | MONAI vs our argmax | MONAI returns count-normalized weighted logits; the argmax over 133 channels is ours | all Exp 2 runs | MONAI 1.6.1 `sliding_window_inference`; `src/mri_tpu_bench/seg.py` (`logits.argmax(dim=1)`) | C | Task 7E wording | ✔ |
+| 73 | Copy event vs timed interval | Profiled `CopyTpuToCpu` event 9,815.6 ms; `timings.json` argmax-plus-copy interval 9.816 s profiled, 9.833–9.839 s unprofiled | profile session 2026_11_25_03_50_13 | `exp2-profile-20261125-d1ac7e0/` (`timings.json`, trace) | M | two measurements of different things; reported separately | ✔ |
+| 74 | HBM saturation | Not established: 89.2% of network time in ops XProf classifies as HBM-bound; estimated traffic ≈ 1/3 of peak; program roofline point 30% | pre-fix profile | rows 57–58 | C | Task 7E: replaces categorical "HBM-bound" conclusions | ✔ |
+| 75 | Full-shape DUS vs traffic | HLO shows full copies and full-shape dynamic-update-slices; durations measured; bytes moved inferred (in-place DUS possible) | pre-fix profile | local `hlo-excerpts.md` (hash-listed dumps), `exp2-profile-20261125-d1ac7e0/report.md` | C | Task 7E | ✔ |
+| 76 | A100 intermediate precision | Among the A100 settings evaluated, none lies between TF32 and full FP32 | PyTorch default/high/highest; JAX default/high | `src/mri_tpu_bench/torch_model.py` `configure_cuda` | C | scoped to evaluated settings, not hardware capability | ✔ |
+| 77 | Historical batch-10,000 compiles | Compiled for widths 1, 2, 4, 8 at default (fp32, bf16; Nov 19); widths 1, 8 at high/highest (Nov 23); width 1 default/highest (Nov 18). Widths 2, 4 at high/highest first tried at batch 10,000 on Dec 7 | TPU, compiled PyTorch | `cloud-v6e-20261119-width-e90a44e/`, `cloud-v6e-20261123-high-5ecfed0/`, `cloud-v6e-20261118-8194d4e/` | C | qualifies "earlier sessions succeeded" | ✔ |
+| 78 | Profile input | Synthetic `torch.randn((1,1,256,156,256))`, seed 0, not the MRI | profile only; stitching study used the real pilot scan | `scripts/profile_seg_workload.py`; `exp2-profile-20261125-d1ac7e0/` | C | — | ✔ |
+| 79 | UNesT input expectations | Bundle 0.2.7 docs: "The data should be in the MNI305 space before inference". This study applies the bundle's `NormalizeIntensityd(nonzero=True, channel_wise=True)` but does not register the scans | Exp 2 | bundle `docs/README.md` and `configs/inference.json`; `src/mri_tpu_bench/seg.py` (`preprocess`) | C | label maps are not accuracy claims | ✔ |
+| 80 | Exp 3 weights | 5 of 6 networks fixed-seed random weights; UNesT pretrained | Exp 3 | `scripts/arch_pilot.py` | C | — | ✔ |
 
 ## Pending (CARC job 15855821; not used in any claim)
 

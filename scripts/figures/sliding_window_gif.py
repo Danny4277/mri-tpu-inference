@@ -288,10 +288,10 @@ def frames(gray, lab, j, wins) -> tuple[list[Image.Image], list[int], list[Image
     img, d = base(
         5,
         op,
-        "Divide, argmax: the label map",
+        "Divide (MONAI), argmax (our code)",
         [
-            "logits ÷ count map, then argmax over the",
-            "133 channels → one label per voxel.",
+            "MONAI: logits ÷ count map. Our seg.py:",
+            "argmax over 133 channels → one label/voxel.",
             "Shown: the saved TPU label map (FP32 'high',",
             "buffered stitching), hash-checked.",
             "· model output, not ground truth",
