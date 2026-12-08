@@ -17,8 +17,6 @@ CSCI 596 — Scientific Computing and Visualization
 </picture>
 </p>
 
-<p align="center"><sub>Real data from this project: the pilot scan (OpenNeuro ds000114) and the label map the pretrained MONAI UNesT predicted for it on the TPU v6e (FP32 "high"; 201 voxels differ from the CPU output), on the same voxel grid. Colors identify label indices. This is model output, not ground truth: the scan is not skull-stripped, and the model also assigns labels to some tissue and noise outside the brain. The study measures agreement between computations, not anatomical or clinical accuracy. The hero is drawn from locally preserved arrays (git-ignored) that the script verifies against pinned SHA-256 hashes; every quantitative figure is generated from committed result files. <a href="assets/figures/hero-segmentation.png">Static image</a> · <a href="scripts/figures/hero_gif.py">how it was made</a>.</sub></p>
-
 <p align="center"><sub>The pilot scan (OpenNeuro ds000114) and the UNesT label map predicted on the TPU v6e (FP32 "high"; 201 voxels differ from the CPU output). Model output, not ground truth: the scan is not skull-stripped, and the study measures agreement between computations, not clinical accuracy. <a href="assets/figures/hero-segmentation.png">Static image</a> · <a href="scripts/figures/hero_gif.py">how it was made</a>.</sub></p>
 
 > **Research question.** How do hardware architecture and software execution strategies affect the latency, throughput, computational cost and numerical reproducibility of 3D brain MRI inference?
