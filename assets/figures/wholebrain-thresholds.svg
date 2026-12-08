@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 600" width="940" height="600" role="img" aria-labelledby="t d">
+<title id="t">Whole-brain UNesT latency at three agreement thresholds</title>
+<desc id="d">Seconds per scan for the fastest eligible configuration on each chip. Six scans, best available (TPU 1 window per batch, A100 4): at most 0.03% voxel disagreement TPU 12.26 s vs A100 3.09 s; at most 0.003% 12.26 vs 10.94 s; at most 20 voxels 18.03 vs 10.94 s. Pilot scan, both at 1 window per batch: 12.34 vs 3.42 s; 12.34 vs 15.63 s (TPU 1.27 times faster); 18.13 vs 15.63 s. Agreement is measured against the CPU FP32 output, not ground truth.</desc>
+
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+         fill: #1f2328; }
+  .muted { fill: #59636e; }
+  .grid { stroke: #d1d9e0; stroke-width: 1; }
+  .axis { stroke: #59636e; stroke-width: 1; }
+  .box { fill: #f6f8fa; stroke: #d1d9e0; }
+  .ink { stroke: #1f2328; }
+  .inkfill { fill: #1f2328; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .muted { fill: #9198a1; }
+    .grid { stroke: #3d444d; }
+    .axis { stroke: #9198a1; }
+    .box { fill: #151b23; stroke: #3d444d; }
+    .ink { stroke: #e6edf3; }
+    .inkfill { fill: #e6edf3; }
+  }
+</style>
+<text x="20" y="34" font-size="14" text-anchor="start" font-weight="600">A · Six scans, best available configurations</text>
+<text x="20" y="52" font-size="11" text-anchor="start" class="muted">TPU 1 window/batch (compiler limit) · A100 4 windows/batch</text>
+<line x1="160" y1="64" x2="160" y2="274" class="grid" stroke-width="1"/>
+<text x="160" y="290" font-size="11" text-anchor="middle" class="muted">0 s</text>
+<line x1="255" y1="64" x2="255" y2="274" class="grid" stroke-width="1"/>
+<text x="255" y="290" font-size="11" text-anchor="middle" class="muted">5 s</text>
+<line x1="350" y1="64" x2="350" y2="274" class="grid" stroke-width="1"/>
+<text x="350" y="290" font-size="11" text-anchor="middle" class="muted">10 s</text>
+<line x1="445" y1="64" x2="445" y2="274" class="grid" stroke-width="1"/>
+<text x="445" y="290" font-size="11" text-anchor="middle" class="muted">15 s</text>
+<line x1="540" y1="64" x2="540" y2="274" class="grid" stroke-width="1"/>
+<text x="540" y="290" font-size="11" text-anchor="middle" class="muted">20 s</text>
+<text x="150" y="92" font-size="12" text-anchor="end" font-weight="600">≤ 0.03% voxels</text>
+<text x="150" y="108" font-size="11" text-anchor="end" font-weight="600" style="fill:#e07b00">A100 3.97× faster</text>
+<rect x="160" y="70" width="232.87" height="22" rx="0" fill="#0f8b8d"/>
+<text x="398.87" y="85" font-size="11" text-anchor="start">12.26 s · FP32 high · 1 window/batch · buffered stitching · worst 240 voxels</text>
+<rect x="160" y="96" width="58.68" height="22" rx="0" fill="#e07b00"/>
+<text x="224.68" y="111" font-size="11" text-anchor="start">3.09 s · FP32 high · 4 windows/batch · MONAI default stitching · worst 3,002 voxels</text>
+<text x="150" y="160" font-size="12" text-anchor="end" font-weight="600">≤ 0.003% voxels</text>
+<text x="150" y="176" font-size="11" text-anchor="end" font-weight="600" style="fill:#e07b00">A100 1.12× faster</text>
+<rect x="160" y="138" width="232.87" height="22" rx="0" fill="#0f8b8d"/>
+<text x="398.87" y="153" font-size="11" text-anchor="start">12.26 s · FP32 high · 1 window/batch · buffered stitching · worst 240 voxels</text>
+<rect x="160" y="164" width="207.78" height="22" rx="0" fill="#e07b00"/>
+<text x="373.78" y="179" font-size="11" text-anchor="start">10.94 s · FP32 highest · 4 windows/batch · MONAI default stitching · worst 8 voxels</text>
+<text x="150" y="228" font-size="12" text-anchor="end" font-weight="600">≤ 20 voxels</text>
+<text x="150" y="244" font-size="11" text-anchor="end" font-weight="600" style="fill:#e07b00">A100 1.65× faster</text>
+<rect x="160" y="206" width="342.54" height="22" rx="0" fill="#0f8b8d"/>
+<text x="508.54" y="221" font-size="11" text-anchor="start">18.03 s · FP32 highest · 1 window/batch · buffered stitching · worst 19 voxels</text>
+<rect x="160" y="232" width="207.78" height="22" rx="0" fill="#e07b00"/>
+<text x="373.78" y="247" font-size="11" text-anchor="start">10.94 s · FP32 highest · 4 windows/batch · MONAI default stitching · worst 8 voxels</text>
+<text x="20" y="314" font-size="14" text-anchor="start" font-weight="600">B · Pilot scan only, matched sliding-window batch</text>
+<text x="20" y="332" font-size="11" text-anchor="start" class="muted">both 1 window/batch · stitching, arithmetic and compiler still differ</text>
+<line x1="160" y1="344" x2="160" y2="554" class="grid" stroke-width="1"/>
+<text x="160" y="570" font-size="11" text-anchor="middle" class="muted">0 s</text>
+<line x1="255" y1="344" x2="255" y2="554" class="grid" stroke-width="1"/>
+<text x="255" y="570" font-size="11" text-anchor="middle" class="muted">5 s</text>
+<line x1="350" y1="344" x2="350" y2="554" class="grid" stroke-width="1"/>
+<text x="350" y="570" font-size="11" text-anchor="middle" class="muted">10 s</text>
+<line x1="445" y1="344" x2="445" y2="554" class="grid" stroke-width="1"/>
+<text x="445" y="570" font-size="11" text-anchor="middle" class="muted">15 s</text>
+<line x1="540" y1="344" x2="540" y2="554" class="grid" stroke-width="1"/>
+<text x="540" y="570" font-size="11" text-anchor="middle" class="muted">20 s</text>
+<text x="150" y="372" font-size="12" text-anchor="end" font-weight="600">≤ 0.03% voxels</text>
+<text x="150" y="388" font-size="11" text-anchor="end" font-weight="600" style="fill:#e07b00">A100 3.61× faster</text>
+<rect x="160" y="350" width="234.42" height="22" rx="0" fill="#0f8b8d"/>
+<text x="400.42" y="365" font-size="11" text-anchor="start">12.34 s · FP32 high · 1 window/batch · buffered stitching · worst 201 voxels</text>
+<rect x="160" y="376" width="65.02" height="22" rx="0" fill="#e07b00"/>
+<text x="231.02" y="391" font-size="11" text-anchor="start">3.42 s · FP32 high · 1 window/batch · MONAI default stitching · worst 2,543 voxels</text>
+<text x="150" y="440" font-size="12" text-anchor="end" font-weight="600">≤ 0.003% voxels</text>
+<text x="150" y="456" font-size="11" text-anchor="end" font-weight="600" style="fill:#0f8b8d">TPU 1.27× faster</text>
+<rect x="160" y="418" width="234.42" height="22" rx="0" fill="#0f8b8d"/>
+<text x="400.42" y="433" font-size="11" text-anchor="start">12.34 s · FP32 high · 1 window/batch · buffered stitching · worst 201 voxels</text>
+<rect x="160" y="444" width="296.92" height="22" rx="0" fill="#e07b00"/>
+<text x="462.92" y="459" font-size="11" text-anchor="start">15.63 s · FP32 highest · 1 window/batch · MONAI default stitching · worst 8 voxels</text>
+<text x="150" y="508" font-size="12" text-anchor="end" font-weight="600">≤ 20 voxels</text>
+<text x="150" y="524" font-size="11" text-anchor="end" font-weight="600" style="fill:#e07b00">A100 1.16× faster</text>
+<rect x="160" y="486" width="344.4" height="22" rx="0" fill="#0f8b8d"/>
+<text x="510.4" y="501" font-size="11" text-anchor="start">18.13 s · FP32 highest · 1 window/batch · buffered stitching · worst 15 voxels</text>
+<rect x="160" y="512" width="296.92" height="22" rx="0" fill="#e07b00"/>
+<text x="462.92" y="527" font-size="11" text-anchor="start">15.63 s · FP32 highest · 1 window/batch · MONAI default stitching · worst 8 voxels</text>
+<rect x="23" y="578" width="16" height="10" rx="0" fill="#0f8b8d"/>
+<text x="48" y="588" font-size="11" text-anchor="start">TPU v6e-1</text>
+<rect x="123" y="578" width="16" height="10" rx="0" fill="#e07b00"/>
+<text x="148" y="588" font-size="11" text-anchor="start">A100-PCIe</text>
+<text x="920" y="588" font-size="11" text-anchor="end" class="muted">Warm median. Agreement = worst-scan label voxels differing from the CPU FP32 output, not accuracy.</text>
+</svg>

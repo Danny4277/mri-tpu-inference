@@ -1,158 +1,232 @@
-# Full details: 3D Brain MRI Inference on TPU, GPU and CPU
+# Full details: 3D brain MRI inference on TPU, GPU and CPU
 
-The short version is the [project poster](../README.md). This page has every result, the method and how to run the code.
+The [README](../README.md) is the summary. This page records the methods, timing boundaries, coverage and caveats behind every number in it, and how to run the code. Each number is mapped to its source in [CLAIMS.md](CLAIMS.md); measured results live in [`results/`](../results/) and are not changed here.
 
-**How do hardware and framework affect the latency, throughput, cost and numerical
-reproducibility of 3D brain MRI inference?**
+**Question.** How do hardware, framework, numerical precision and execution strategy affect the latency, throughput, projected cost and numerical agreement of 3D brain MRI inference?
 
-Every experiment runs the same models and weights on three platforms, with JAX and with PyTorch
-(TorchTPU on the TPU):
+## 1. Platforms and software coverage
 
-| Platform | Role |
+| Platform | Role | Software |
+|---|---|---|
+| Google Cloud TPU v6e-1 (one chip), us-east5-b; asia-northeast1-b for Experiment 3 | System under study | JAX 0.12.1; PyTorch 2.13.0 + TorchTPU 0.3.0; MONAI 1.6.1; libtpu 0.0.53, 0.0.53.1, 0.0.53.2 or 0.0.54 depending on the session |
+| NVIDIA A100-PCIE-40GB on USC's high-performance computing cluster, run by the USC Center for Advanced Research Computing (CARC) | Primary GPU | JAX 0.12.1; PyTorch 2.13.0 (`torch.compile`, Inductor); MONAI 1.6.1 |
+| NVIDIA A100-SXM4-40GB on Google Colab | Early runs only (Nov 16–19), historical context | Colab's own versions, which differ from the TPU's |
+| Apple M4 Pro, 14 cores | CPU baseline and float64 / FP32 reference outputs | JAX, PyTorch |
+
+"Matched JAX versions" means the same JAX version and benchmark code on the TPU and the A100-PCIe. It does not mean the same compiler backend (XLA:TPU with libtpu vs XLA:GPU with CUDA) or the same batch size. Colab results are never mixed into the primary ratios. libtpu changed between TPU sessions, and its effect has not been isolated.
+
+## 2. Workloads
+
+* **Experiment 1, controlled CNN.** A 3D CNN of three blocks (stride-2 Conv3d, LayerNorm, GELU), a global mean and Dense(64); 74,048 parameters at width 1. A `width` multiplier scales the channels; width 8 has about 60× the parameters and FLOPs. Input: 10,000 patches of 32³ cut from one T1 scan (`ds114_sub009_highres.nii`, 256 × 156 × 256) at seed-42 coordinates. Swept: batch size (100–10,000), dtype (fp32, bf16), matmul precision (default, "high", "highest"), framework and execution mode. Weights are random (seeded).
+* **Experiment 2, whole-brain segmentation.** MONAI's pretrained UNesT (87M parameters, bundle `wholeBrainSeg_Large_UNEST_segmentation` version 0.2.7 ([Hugging Face tag 0.2.7](https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/tree/0.2.7)), weights pinned by SHA-256 `79a52ccd…c422` in `seg.py`) segments each scan into 133 structures. Six T1 scans from OpenNeuro ds000114: the pilot and sub-01 to sub-05 (ses-test), each pinned by hash. Preprocessing is the bundle's own inference normalization (`NormalizeIntensityd`, z-score over non-zero voxels) applied to the native-space scan. The bundle's documentation says input should be registered to MNI305 space before inference; this study did not register the scans, so the label maps are not representative of the model's intended accuracy. They are used only to measure agreement between computations.
+* **Experiment 3, architecture pilot.** Six network configurations (SegResNet, UNETR, UNesT, SwinUNETR at feature sizes 12, 24 and 48), network only, one 96³ window at batch 1. Five use fixed-seed random weights; UNesT uses its pretrained weights.
+
+### Sliding-window inference (Experiment 2)
+
+The bundle is configured for 96³ inputs, so MONAI's `sliding_window_inference` runs UNesT on a 96³ region of interest (ROI) that slides across the volume at overlap 0.7: 7 × 4 × 7 = 196 windows on a 256 × 156 × 256 scan. For each window MONAI:
+
+1. multiplies the prediction by an importance map. No call in this repository passes `mode`, so MONAI 1.6.1 uses its default `mode="constant"`, for which `compute_importance_map` returns ones. The multiply still runs (`tt_jit_mul` in the profile); the weighting is **constant, not Gaussian**;
+2. adds the weighted logits into a 1 × 133 × 256 × 156 × 256 FP32 buffer (5.44 GB) and the weights into a one-channel count map.
+
+At the end MONAI divides the logits buffer by the count map and returns weighted-average logits. **Our code then takes the argmax** over the 133 channels, casts to uint8 and copies the label map to the host (`seg.py`). The cost-analysis README's timing-boundary table describes this stitching as "Gaussian-weighted"; that wording is wrong and is recorded as a correction in CLAIMS row 69 rather than edited in the historical record.
+
+## 3. Controls
+
+* **Weights.** Both CNN implementations load one `.npz` in Flax layout; `tests/test_equivalence.py` checks agreement within 1e-5. In the December validation (`cloud-v6e-20261207-width-validation-f3c3994`) each width's weight file was SHA-256-pinned and the job verified the hashes before running. The November width sweeps exported weights inside each job and did not keep them, so their weights cannot be shown identical to the shared files.
+* **References.** float64 CPU outputs for Experiment 1; CPU FP32 label maps (Experiment 2) and logits (Experiment 3) for the larger models.
+* **Static shapes and clean caches.** `torch.compile` runs use `dynamic=False`; each coordinate chunk is its own tensor; precision-specific TorchTPU runs use empty compile caches.
+* **Scheduling.** Experiment 1 times each configuration's first call separately, then runs two untimed warm-ups and ten timed rounds with the order shuffled each round. Each `bench` call is its own process.
+* **Records.** Every run writes package versions, device kind and flags to `run.json`. Success is established from these records, not process exit codes.
+
+### Historical vs shared-weight coverage
+
+| Data | Weights | Numerics coverage |
+|---|---|---|
+| Nov 16–19 TPU and Colab runs, including the width sweeps | Exported in each job, not kept | float64 comparison at width 1 only; none above width 1 |
+| A100-PCIe runs 1 and 2 (Nov 30, Dec 3) | Exported in each job; run 2's width-8 file not kept | Run 1: width 1 only. Run 2: re-validated offline at widths 1 and 8 (`carc-a100-width-revalidation-20261206`) |
+| Dec 7 TPU validation | Shared, SHA-256-verified | Every successful configuration (48 of 48 JAX, 27 of 36 compiled PyTorch) at widths 1, 2, 4, 8 against float64; the 9 failed configurations produced no outputs to compare |
+| Experiments 2 and 3 | Pinned bundle weights; seeded random weights | Every reported configuration against a CPU FP32 reference |
+
+## 4. Timing boundaries
+
+| Experiment | Inside the timed interval | Outside it |
+|---|---|---|
+| 1 | Patch extraction from the device-resident volume, the network, and the copy of all 10,000 outputs to the host | Volume upload, weight loading; compilation except in the first call |
+| 2 | `sliding_window_inference` over all windows, the argmax, the uint8 cast and the copy of the label map to the host | Reading and normalizing the scan, upload, bundle loading; compilation except in the first call |
+| 3 | One network call on a device-resident window, then a one-element host copy as the synchronization point | Window upload, weight loading, the full-output comparison |
+
+**Host dispatch vs device time.** TorchTPU dispatches asynchronously. In Experiment 2 the host *returns* from `sliding_window_inference` after about 0.14 s (0.143 s unprofiled, 0.168 s profiled); the following argmax-plus-copy interval, timed separately in Python, takes 9.833–9.839 s unprofiled (9.816 s profiled). In the XProf trace, the host's `CopyTpuToCpu` event lasts 9,815.6 ms. The interval and the event are measured differently and are reported separately. A timer stopped at the return would report a speedup that does not exist, which is why every timing ends at a host copy.
+
+**First call.** The first call in a fresh process includes compilation, tracing, cache lookups, first-touch allocation and one full inference. It is first-call overhead, not compile-only time, and compile caches were not fully controlled in every session.
+
+## 5. Precision settings by backend
+
+| Label | TPU v6e, FP32 tensors (JAX and TorchTPU) | A100, FP32 tensors (PyTorch) |
+|---|---|---|
+| default | 1 bf16 pass | TF32 convolutions (cuDNN default), FP32 matmuls |
+| "high" | 3 bf16 passes | TF32 convolutions and matmuls |
+| "highest" | 6 bf16 passes (≈ FP32) | full FP32 (cuDNN TF32 switched off) |
+
+These settings govern matmuls and convolutions only. Under JAX on the A100, default and "high" both behave as TF32. `torch.set_float32_matmul_precision` does not control cuDNN convolutions, which have their own TF32 switch (`configure_cuda` in `torch_model.py`). The TorchTPU documentation describes the setting for matmuls; that it also changes convolution results on the TPU is observed in our outputs, not documented for TorchTPU 0.3.0.
+
+Statements about the A100's intermediate precision refer to the settings evaluated here: among them, none lies between TF32 and full FP32. They are not a statement about every arithmetic mode the hardware supports.
+
+## 6. Results
+
+### 6.1 Experiment 1: CNN scaling
+
+Matched JAX versions, TPU v6e-1 vs A100-PCIe, each at its fastest batch size, ranges over two TPU sessions and two A100-PCIe jobs (`throughput-analysis-20261206/exp1_comparison.csv`):
+
+| Width | Precision | Faster |
+|---|---|---|
+| 1× | default | A100 1.15× |
+| 1× | "high" | A100 1.24–1.26× |
+| 1× | "highest" | A100 1.02–1.03× (near tie) |
+| 8× | default | TPU 3.42–3.45× |
+| 8× | "high" | TPU 1.88–1.91× |
+| 8× | "highest" | TPU 7.50–7.61× (243.9 vs 1,829 ms) |
+
+* The A100-PCIe was not measured at widths 2 and 4, so where the crossover falls on it is not established. In the historical Colab sweep (different software) the TPU led from width 2; at width 8 the TPU took 90.6 ms and the Colab A100 273.2 ms at default.
+* Width 1 → 8 cost the TPU about 2× the time at default and the A100 about 7.7×.
+* At width 1 the TPU spends about 31–34 ms of ~46 ms extracting patches; XLA lowers the per-patch `lax.dynamic_slice` under `vmap` to a serial loop (~3.1–3.4 µs per patch). Source: XProf traces from the Nov 19 width sweep, documented in [`PROFILES.md`](../results/cloud-v6e-20261119-width-e90a44e/PROFILES.md). Four batched `lax.gather` variants did not remove it (`cloud-v6e-20261120-gather-a47ffa8`).
+* **What is and is not established:** the extraction overhead and the scaling are measured; the mechanism behind the crossover, including why the TPU's time grows so slowly with width, was not isolated.
+* On the TPU, JAX is about 1.3× faster than compiled PyTorch at default (`cloud-v6e-20261118-8194d4e`). Best observed accelerator vs CPU: 54.7× (TPU) and 65.3× (A100), at default precision against full-FP32 CPU, so not at matched precision.
+
+### 6.2 Numerical agreement at all widths (Dec 7 validation, TPU)
+
+JAX at widths 1, 2, 4, 8 and compiled PyTorch at widths 2, 4, 8, each at three precisions and four batch sizes, against float64 with shared weights. The ranges cover every successful configuration (48 JAX, 27 compiled PyTorch); the nine failed batch-10,000 PyTorch configurations have no outputs:
+
+| Precision | Max abs error | Relative L2 | Patches with error > 1e-3 |
+|---|---|---|---|
+| default | 7.0e-3 – 8.7e-3 | 2.6e-3 – 4.3e-3 | 8,681 – 8,831 |
+| "high" | 3.4e-5 – 5.0e-5 | 1.53e-5 – 1.72e-5 | 0 |
+| "highest" | 3.5e-7 – 5.6e-7 | 8.33e-8 – 1.63e-7 | 0 |
+
+* "High" cuts the maximum error 176–239× relative to default, "highest" 14,298–24,284×. No systematic numerical error growth across the tested widths; at default, width 8 has the smallest maximum error.
+* **JAX vs compiled PyTorch.** At matching width, precision and batch, their maximum absolute errors against the common float64 reference differ by at most 0.7% at default (≤ 10% at "high", ≤ 9% at "highest"; relative L2 by < 0.05%, ≤ 0.1% and ≤ 13%). This compares error metrics; no direct comparison of the two frameworks' output arrays was made.
+* Weights re-exported on the TPU differ from the shared CPU export by up to 3.6e-7, the same order as the "highest" error.
+* For the three JAX configurations compared with the Nov 19 sweep, timings agreed within 1%: width 1 default batch 250 (46.4 → 46.0 ms), width 8 default batch 250 (90.6 → 90.4 ms) and width 8 "highest" batch 2,000 (244.0 → 244.1 ms). Other configurations were not compared. Compiled-PyTorch width 8 default measured 134.9, 280.1 and 216.9 ms on three dates.
+
+**A100 (run 2, re-validated offline).** At width 8, "highest" agrees with float64 to 1.3e-6 – 2.5e-6, default and "high" to 9.3e-4. With JAX, default and "high" outputs are byte-identical in 6 of 7 batch configurations at widths 1 and 8. **The exception is width 1 at batch 250**, where they differ by at most 3.5e-4 and have the same 1.12e-3 error against float64. Compiled PyTorch's default and "high" outputs differ at every batch size. Run 2's width-8 weight file was not kept, so its byte-identity to the shared weights cannot be established; its "highest" agreement is consistent with them.
+
+### 6.3 Experiment 2: whole-brain segmentation
+
+Agreement is the worst-scan count of label voxels differing from the CPU FP32 output of the same scan (10,223,616 voxels per scan).
+
+**Best available configurations, six scans** (TPU 1 window per batch, buffered stitching; A100 4 windows per batch, MONAI default stitching):
+
+| Threshold | TPU v6e-1 | A100-PCIe | Faster |
+|---|---:|---:|---|
+| ≤ 0.03% | 12.26 s ("high", 240 voxels) | 3.09 s ("high", 3,002 voxels) | A100 3.97× |
+| ≤ 0.003% | 12.26 s ("high", 240 voxels) | 10.94 s ("highest", 8 voxels) | A100 1.12× |
+| ≤ 20 voxels | 18.03 s ("highest", 19 voxels) | 10.94 s ("highest", 8 voxels) | A100 1.65× |
+
+**Pilot scan, matched batch (1 window per batch on both):** TPU 12.34 s vs A100 15.63 s at ≤ 0.003% (TPU 1.27× faster); the A100 is faster at ≤ 0.03% (3.42 vs 12.34 s) and ≤ 20 voxels (15.63 vs 18.13 s). This row still differs in stitching (TPU buffered, A100 default), arithmetic (3 bf16 passes vs full FP32) and compiler, and rests on one scan and one session per chip.
+
+* By label the A100 is faster at default (3.49 vs 8.12 s), "high" and "highest". At default the A100 agrees about 10× more closely (0.015–0.023% vs 0.18–0.28% of voxels).
+* On the TPU, "high" cuts voxel disagreement about 100× (to 0.0014–0.0023%) for 1.5× the time.
+* The TPU runs 1 window per batch because the whole-network compile crashes at 4 and 8 (§6.6).
+
+### 6.4 Buffered stitching
+
+Passing `buffer_steps=1, buffer_dim=-1` to `sliding_window_inference` groups the 196 windows into 7 overlapping slabs of 28 along z. Each window is added into a 2.04 GB slab instead of the 5.44 GB accumulator, and each slab is added into the accumulator once.
+
+| Stitching, compiled UNesT, FP32, pilot scan | s per volume (median of 2) | Voxels differing from default |
+|---|---:|---:|
+| MONAI default | 9.94 | — |
+| `buffer_steps=1, buffer_dim=-1` | **8.11** (−18.4%; 9.9396 → 8.1137 s) | **0** |
+| Own window loop, compiled add | 12.27 | 0 |
+| `buffer_steps=4, buffer_dim=-1` | 52.89 | 0 |
+
+* On all six scans the fix is 18.4–18.8% faster in FP32, with a label map identical to the default's; with bf16 it reaches 6.97–7.04 s (`exp2-stitch-scans-20261125-899564e`).
+* On the A100 the fix makes no difference (3.49 vs 3.49 s on the pilot; `carc-a100-20261203-459e320`).
+* The 1.83 s saved is about a third of the stitching and weighting time in the pre-fix profile. The buffered path was not profiled, so how much of the saving came from stitching, and whether it moves less memory, are inferences.
+
+### 6.5 Profiling: what is measured and what is inferred
+
+One XProf trace (session `2026_11_25_03_50_13`, xprof 2.24.2; `exp2-profile-20261125-d1ac7e0`). Configuration: compiled UNesT, FP32 default, 1 window per batch, MONAI default stitching, before the buffered fix. **Input: a synthetic random volume** (`torch.randn`, seed 0) with the pilot scan's shape, not the MRI. Work per window depends on shape, not values.
+
+| Evidence | Statement |
 |---|---|
-| **Google Cloud TPU v6e-1** | System under study ($2.70 per chip-hour in us-east1/us-east5 [1]) |
-| **NVIDIA A100 40GB** | GPU reference (Colab, and the USC CARC cluster) |
-| **Apple M4 Pro, 14 cores** | CPU reference |
+| **Measured** (trace durations) | Per volume: network 41.2% of device time (20.80 ms per window), `tt_jit_copy__as_strided` 35.0%, `tt_jit_add_as_strided_inverse` 21.6%, constant-weight multiply 1.75%; stitching 56.6%, 58.4% with weighting. Duty cycle 99.1%. Per call: `copy.4` 7.53 ms, its dynamic-update-slice 8.84 ms, `copy_add_fusion` 1.77 ms, the add program's dynamic-update-slice ≈ 9.0 ms. |
+| **HLO text** | The copy program copies the full `f32[1,133,256,156,256]` buffer and dynamic-update-slices the window region into it, with no `input_output_alias`. The add program declares `may-alias` and ends in a full-shape dynamic-update-slice. Window offsets are compile-time constants, so there is one program per offset. |
+| **Inferred** | That these programs come from MONAI's `out[idx] += p` (the trace has no source metadata). That the aliased update still costs about a full-buffer pass. How many bytes actually crossed HBM: a full-shape dynamic-update-slice does not by itself prove a given amount of physical traffic, because XLA can perform one in place. |
+| **Cost-model estimates** | Network: ≈ 25.1 TFLOP/s (2.65% of the 946.7 TFLOP/s roofline denominator, which differs from Google's published 918 TFLOP/s bf16 figure) and ≈ 545 GB/s (about a third of the 1,525.5 GiB/s roofline HBM peak). |
+| **Classification, not saturation** | XProf classifies 89.2% of network time as HBM-bound. The available evidence does not establish that HBM bandwidth was saturated: the estimated traffic is about a third of peak and the program-level roofline point is at 30% of HBM bandwidth. |
+| **Not measured** | MXU utilization (no usable hardware counters). Any A100 profile. The buffered path. |
 
-```mermaid
-flowchart LR
-    W["Same weights"] --> J["JAX"]
-    W --> P["PyTorch / TorchTPU"]
-    J --> T["TPU v6e-1"]
-    J --> G["A100 40GB"]
-    J --> C["M4 Pro CPU"]
-    P --> T
-    P --> G
-    P --> C
-    T & G & C --> M["Latency, throughput, cost,<br/>agreement with a full-precision reference"]
-```
+A back-of-the-envelope floor for one window's accumulator slice (≈ 940 MB read and written) at the roofline HBM peak is about 0.6 ms, against ≈ 28.5 ms measured per window for the stitching programs. The floor is arithmetic, not a measurement.
 
-* **Experiment 1, a controlled benchmark:** a 74k-parameter 3D CNN on 10,000 patches of 32³ from
-  a T1 brain scan. Batch size, model width (1x to 8x), dtype and matmul precision are swept.
-* **Experiment 2, a real model:** MONAI's pretrained UNesT (87M parameters), whole-brain
-  segmentation into 133 structures, on six T1 scans from OpenNeuro ds000114.
-* **Architecture pilot:** six 3D segmentation networks (SegResNet, SwinUNETR at three sizes,
-  UNETR, UNesT), network only, per 96³ window, on the TPU and the A100.
+**Experiment 1 profiling provenance.** The width-1 extraction figures come from eight XProf traces of the Nov 19 width sweep. They are preserved outside git; capture command, software, configuration and SHA-256 hashes are in [`PROFILES.md`](../results/cloud-v6e-20261119-width-e90a44e/PROFILES.md).
 
-## Expected vs found
+### 6.6 Compiler behavior and failures
 
-| Expectation going in | Result | Evidence |
-|---|---|---|
-| Accelerators far outpace the CPU | **Confirmed.** The M4 Pro's best is 2.56 s per 10,000 patches, about 50x the TPU and 60x the A100. | `results/cpu-20261117/` |
-| The TPU matches or beats the A100 | **Depends on model size.** At 1x width the A100 is 1.07-1.89x faster. From 2x-4x width the TPU leads, and at 8x it is 3.0x faster at default precision (91 vs 273 ms) and 8.0x at true fp32 (244 vs 1,958 ms). With matched software on USC CARC: 3.4x and 7.5x. | `results/colab-a100-20261119-width/`, `results/carc-a100-20261130-459e320/` |
-| ...on a real model | **No, for this workload.** With matched software and settings on six scans, whole-brain UNesT is faster on the A100 at every precision: 3.49 vs 8.1 s per volume at default, 3.09 vs 12.2 s at "high", 10.9 vs 17.0-18.3 s at "highest", and 10.9 vs 12.2 s at matched agreement. | `results/carc-a100-20261203-459e320/`, `results/exp2-stitch-precision-20261126-459e320/` |
-| ...across segmentation networks | **Mostly not.** Network only, batch 1: the A100 is faster on all six networks at default (1.04-4.7x) and in bf16. At full fp32 the TPU is faster on SwinUNETR-48 (1.5x) and UNesT (1.12x); for errors below 1e-4 (TPU "high" vs A100 "highest") it is faster on those two (2.2x, 1.7x). | `results/carc-a100-arch-pilot-20261203-10a1189/`, `results/arch-pilot-20261127-10c2263/` |
-| JAX is strongest on the TPU | **Confirmed.** JAX is 1.3x faster than compiled PyTorch at default precision. | `results/cloud-v6e-20261118-8194d4e/` |
-| The TPU's default precision is lower than the GPU's | **Confirmed.** Default fp32 is one bf16 pass on the TPU and TF32 on the A100. Experiment 1 error: 7.7e-3 vs 1.1e-3. UNesT: 0.18-0.28% vs 0.015-0.023% of voxels changed vs CPU fp32, about 10x more. | `results/carc-a100-20261130-459e320/`, `results/carc-a100-20261203-459e320/` |
+* **Dynamic shapes.** `torch.compile(dynamic=auto)` graphs on TorchTPU 0.3.0 were 1.7–380× slower than static ones (`cloud-v6e-20261116-78ea3d2`).
+* **Storage-offset guards and silent eager fallback.** Slicing one shared coordinate tensor made Dynamo recompile per chunk until its limit (64), then run eagerly without error. An early "highest is ignored at small batch" finding came from this fallback.
+* **Compile cache reused across precisions.** With PyTorch's on-disk FX graph and AOTAutograd caches on, a process at a new matmul precision reused a program compiled at another, silently producing default-precision results (`exp2-stitch-precision-20261126-459e320`). Recipes now clear caches per precision.
+* **UNesT at 4 and 8 windows per batch.** The whole-network TorchTPU compile crashes with `CollapsedBoundIsAdmissible ... Scaled window bound is not full coverage nor a power of 2`, triggered by the `nestViT` transformer levels (`exp2-unest-20261123-compile-5ecfed0`, `exp2-stock-bundle-20261125-5828737`). The stock bundle runs eagerly at 4 windows per batch (14.80 s per scan).
+* **Dec 7 batch-10,000 failures.** All nine compiled-PyTorch configurations at batch 10,000 (widths 2, 4, 8 × three precisions) failed at their first call with `BackendCompilerFailed`, while every process exited 0. Earlier sessions had compiled batch 10,000 for the configurations run then (widths 1, 2, 4, 8 at default; widths 1 and 8 at "high" and "highest"); widths 2 and 4 at "high" and "highest" had not been run at that batch before. The session also differed in libtpu (0.0.54) and empty caches. The cause is not determined; the full console log was lost.
 
-## Latest findings (2026-12-03): the matched A100 runs on USC CARC
+### 6.7 Experiment 3: architectures
 
-* **Whole-brain UNesT is faster on the A100 at every precision** (six scans, compiled, same
-  versions as the TPU): 3.49 vs 8.1 s per volume at default, 3.09 vs 12.2 s at "high", 10.9 vs
-  17.0-18.3 s at "highest". At matched agreement (at most 0.003% of voxels off CPU fp32) the A100
-  is 1.1x faster. The stitching fix makes no difference on the A100. Results are in
-  `results/carc-a100-20261203-459e320/`.
-* **Architecture pilot on the A100.** 7-34 ms per window at default, faster than the TPU on every
-  network; the lead shrinks from 4.7x (SegResNet) to 1.04x (SwinUNETR-48). At full fp32 the TPU
-  wins on SwinUNETR-48 and UNesT. Results are in `results/carc-a100-arch-pilot-20261203-10a1189/`.
-* **Experiment 1 reproduced.** A second CARC job matched the first within 1-2%.
+At default precision the A100 is faster on all six (1.04–4.7×; SwinUNETR-48 is a near tie). Below relative L2 1e-4 (TPU "high" vs A100 "highest") the TPU is faster on SwinUNETR-48 (2.17×) and UNesT (1.74×), near-tied on SwinUNETR-24 (1.06×), and slower on SegResNet, SwinUNETR-12 and UNETR. FLOPs per window vary 14× while TPU latency at default spans 15–35 ms; the best TPU case reaches about 3% of the published 918 TFLOP/s bf16 peak (a FLOP-count estimate). Sources: `arch-pilot-20261127-10c2263`, `carc-a100-arch-pilot-20261203-10a1189`.
 
-## Earlier findings (2026-11-26 and 27)
+## 7. Throughput and projected cost
 
-* **Compiled precision on the TPU (UNesT, six scans).**
-  * "high": 0.0014-0.0023% of voxels differ from CPU fp32. That is about 100x fewer than the
-    default, for 1.5x the time (12.2 s vs 8.1 s per volume).
-  * "highest": 8-19 voxels differ, for 2.25x the time.
-  * Results are in `results/exp2-stitch-precision-20261126-459e320/`.
-* **A TorchTPU pitfall: compiled programs reused across precisions.**
-  * PyTorch's on-disk compile cache reused a program compiled at one
-    `set_float32_matmul_precision` in a later process at a different one. The run then
-    silently gave default-precision results.
-  * Every recipe now runs each precision with a clean cache.
-* **Architecture pilot: TPU time barely follows model size.**
-  * All six networks take 15-35 ms per window at default precision, although their FLOPs
-    differ 14x.
-  * The best case reaches about 3% of the v6e's 918 bf16 TFLOP/s peak [2].
-  * The precision levels separate cleanly on every network: default about 0.5-0.8% relative
-    error, "high" about 3e-5, "highest" about 2e-6.
-  * Results are in `results/arch-pilot-20261127-10c2263/`.
+| UNesT, six scans | First call (s) | Warm (s/scan) | Scans per hour (derived) |
+|---|---:|---:|---:|
+| TPU "high", 1/batch | 399.5–406.3 | 12.26 | 294 |
+| TPU "highest", 1/batch | 523.4–532.3 | 18.03 | 200 |
+| A100 "high", 4/batch | 22.5–23.1 | 3.09 | 1,166 |
+| A100 "highest", 4/batch | 37.7–38.4 | 10.94 | 329 |
 
-## What cannot be concluded yet
+**Derived throughput.** Warm s/scan is the mean of the six per-scan warm medians, and scans per hour = 3,600 / that mean, equivalently total scans / total median processing time (`scripts/throughput_analysis.py`). It is not 3,600 divided by a median across scans, and not a measured hour of work.
 
-* **Why the TPU trails at default precision on these networks.** Neither chip has been profiled
-  across all six networks.
-* **Numerical agreement at larger CNN widths**, and compiled PyTorch at 8x width on the A100 (it
-  ran out of host memory).
-* **Cost per scan.** Not yet computed for the A100.
+**Projected cost.** Cost ($) = hourly price ($/h) × execution time (s) / 3,600 (`cost.prorated_cost`), with no rounding or minimum billing. Prices: Google Cloud on-demand list prices, us-east1, snapshot of 2026-12-06: TPU v6e-1 $2.70/h; `a2-highgpu-1g` $3.67/h. A100 times were measured on the A100-PCIe and priced as an A2 (A100-SXM4) VM on which no benchmark ran. Warm cost per 1,000 scans: TPU $9.19 / $9.19 / $13.52 and A100 $3.15 / $11.16 / $11.16 at ≤ 0.03%, ≤ 0.003% and ≤ 20 voxels. At ≤ 0.003% the TPU is 17.6% cheaper per warm scan although 1.12× slower. In Experiment 1 the TPU is cheaper per patch in every matched-JAX-version row.
 
-## Future work
+**First-call amortization.** Compile-once cost of *n* scans ($) = hourly price ($/h) × [first call (s) + (*n* − 1) × warm (s)] / 3,600; the first inference is inside the first call. At ≤ 0.003% the TPU becomes cheaper from **137 scans** (crossover at 136.04). This holds only if the compiled program is reused for every scan, the process runs without interruption, the 2026-12-06 prices apply, and the configurations are the agreement-eligible ones selected at that threshold (TPU "high", 1 window per batch; A100 "highest", 4 windows per batch). If every scan recompiles, the TPU is 7.8–12.9× more expensive at every *n*; at the other two thresholds the cheapest A100 configuration costs less at every *n*. No run processed 137 scans in one session. Costs exclude data loading, preprocessing, storage, networking and idle time; no billing record exists.
 
-1. Test larger and multi-window batches in the architecture pilot.
-2. Profile both chips' per-window time (full-resolution, few-channel layers or layout padding).
-3. Remove the patch-extraction loop that dominates Experiment 1 at 1x width.
-4. Report cost per scan at matched accuracy.
-5. Report the TorchTPU issues found: silent eager fallback, recompiles on dynamic shapes, the
-   precision reused through the compile cache, and the whole-network compile crash at 4 windows
-   per batch.
+## 8. Limitations
 
-[1] https://cloud.google.com/tpu/pricing
-[2] https://docs.cloud.google.com/tpu/docs/v6e
+| Category | Limitation |
+|---|---|
+| Clinical scope | Agreement with CPU computations of the same model, not expert labels. Six non-skull-stripped T1 scans from one dataset, in native space rather than the bundle's expected MNI305 space. No clinical claim. |
+| Hardware and sessions | One chip of each kind; one session per chip and configuration in Experiments 2 and 3; compiled-PyTorch TPU timings varied up to about 2× between sessions. |
+| Missing A100 data | No A100 results with the shared weights at CNN widths 2 and 4, and no A100 whole-brain run with matched stitching. Nothing here uses or implies such results. |
+| Historical coverage | November runs: per-job weights not kept; no numerics above width 1. |
+| Comparability | Six-scan whole-brain comparisons use different windows per batch; the matched-batch comparison is pilot-only and still differs in stitching, arithmetic and compiler. |
+| Experiments 1 and 3 | Random-weight CNN; five of six architecture-pilot networks use random weights. |
+| Profiling | One TPU profile on a synthetic input, before the stitching fix; no A100 profile; MXU utilization not measured; FLOP and bandwidth rates are cost-model estimates; bytes moved are inferred. |
+| Timing | First-call overhead is not compile-only time; compile caches were not fully controlled. |
+| Cost | Projections from a dated price snapshot; PCIe timings priced as SXM4; untimed steps excluded. |
+| Software | libtpu varied between sessions; the Dec 7 compile failures are unexplained. |
 
-## Experiment 1 in detail
+**Future work:** A100 validation at widths 2 and 4 with the shared weights; a matched-batch, matched-stitching whole-brain comparison; profiling the buffered path and the A100; fused or memory-aware stitching; layout and kernel work on the full-resolution convolution blocks; batch-size and memory scaling; newer accelerators and more datasets.
 
-
-| | JAX | PyTorch |
-|---|---|---|
-| **TPU v6e** | `jax.jit` + `vmap` / `lax.map` | TorchTPU: eager, DeferAndFuse, `torch.compile(backend="tpu")` |
-| **GPU** | `jax.jit` | CUDA: eager, `torch.compile` |
-| **CPU** | `jax.jit` | eager |
-
-* **Workload:** 10,000 random 32³ patches from one T1 brain MRI (`ds114_sub009_highres.nii`, shape 256×156×256), seed 42.
-* **Model:** a 3D CNN with 3 × (Conv3d stride 2, LayerNorm, GELU), global mean and Dense(64), 74,048 parameters, randomly initialised.
-* **Variables:** batch size (100 to 10,000), precision (fp32, bf16), matmul precision (default, high, highest), execution mode.
-* **Metrics:** first-call (compile) time; warm latency (median, std, bootstrap 95% CI); throughput; peak memory where the backend reports it; output difference against a float64 reference.
-
-## Methodology
-
-* **Identical weights everywhere.** `weights/brain_cnn_seed0.npz` holds the weights in Flax layout, and both models load them. The PyTorch model is matched to Flax's conventions:
-  * asymmetric "SAME" padding;
-  * LayerNorm over channels, eps 1e-6;
-  * tanh-approximated GELU.
-
-  `tests/test_equivalence.py` checks that the two outputs agree to within 1e-5.
-* **Patch extraction inside the compiled function in both frameworks.** JAX slices each patch with `lax.dynamic_slice` inside `jax.jit`. PyTorch gathers the patches inside `PatchModel`, so `torch.compile` compiles extraction and the CNN as one graph. Both read a float32 volume's values and compute in the chosen dtype, so the patches are identical.
-* **Static shapes for `torch.compile`.** Compile mode uses `dynamic=False` by default (`--compile-dynamic`), so Dynamo builds one graph per batch size. Each chunk of coordinates is its own tensor, since TorchTPU's Dynamo guards on storage offset and recompiles for every slice of a shared tensor. On TorchTPU 0.3.0 the shape-generic (`auto`) graphs were 1.7 to 380 times slower (`results/cloud-v6e-20261116-78ea3d2/`).
-* **Same end point for every timing.** Each run ends when the full (N, 64) output is on the host, for every framework and device.
-* **Interleaved, randomised rounds.** Each configuration is compiled first and its first-call time recorded. It is then warmed up and timed over R rounds, with the order shuffled every round, so drift during a session affects all configurations equally (`timing.py`).
-* **One process per framework.** Each `bench` call is a separate process, so JAX and PyTorch never hold the accelerator at the same time.
-* **float64 reference.** PyTorch on CPU in float64 computes the reference outputs (`mri-bench reference`). `mri-bench compare` scores every saved output against it.
-* **Full environment record.** Every run saves package versions, device kind and `TORCH_TPU_*` flags in `run.json`.
-
-## Repository layout
+## 9. Repository layout
 
 ```
 src/mri_tpu_bench/
   data.py         scan download (checksum-pinned), normalisation, coordinate sampling
   weights.py      framework-neutral weights and Flax <-> PyTorch layout conversion
   jax_model.py    Flax model, vmap / lax.map pipelines
-  torch_model.py  PyTorch model matched to Flax, chunked pipeline, TorchTPU support
+  torch_model.py  PyTorch model matched to Flax, chunked pipeline, TorchTPU and CUDA settings
   timing.py       interleaved benchmark harness with bootstrap CI
   numerics.py     output comparison metrics
   environment.py  version and hardware capture
-  seg.py          Experiment 2: UNesT bundle, preprocessing, sliding-window segmentation
-  arch.py         architecture pilot: network builders, FLOP counts, logit comparison
+  seg.py          Experiment 2: UNesT bundle, preprocessing, sliding-window segmentation, argmax
+  arch.py         Experiment 3: network builders, FLOP counts, logit comparison
+  throughput.py   derived throughput      cost.py   cost and break-even model
   cli.py          `mri-bench` command line
-notebooks/colab_pilot.ipynb   Colab pilot (generated by scripts/make_notebook.py)
-scripts/cloud/                Cloud TPU VM setup, sweep and diagnostic scripts (see its README)
-scripts/carc/                 A100 jobs on the USC CARC cluster
-weights/                      shared model weights (committed, 300 KB)
-results/                      run summaries (JSONL/CSV committed; raw .npy outputs ignored)
-tests/                        pytest suite (CPU only, no download needed)
+scripts/cloud/    Cloud TPU recipes          scripts/carc/   A100 jobs on the university cluster
+scripts/figures/  figure generators          assets/figures/ README figures
+weights/          shared model weights       results/        committed run summaries
+docs/             this page, CLAIMS.md       tests/          pytest suite (CPU only)
 ```
 
-## Quickstart (local, CPU)
+## 10. Quickstart (local CPU)
 
-Python 3.10 or newer. On Apple Silicon, use a native arm64 Python, not an Intel or Rosetta build, or jaxlib will fail.
+Python 3.10 or newer; on Apple Silicon use a native arm64 Python.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -164,28 +238,20 @@ mri-bench bench --framework torch --device cpu --num-patches 1000 --batch-sizes 
 mri-bench compare
 ```
 
-The scan downloads into `data/` on first use (about 40 MB, SHA-256 verified) and is never committed.
+The pilot scan downloads into `data/` on first use (about 40 MB) and is verified against its pinned SHA-256 on every load.
 
-## Colab pilot
+The Colab notebook (`notebooks/colab_pilot.ipynb`, generated by `scripts/make_notebook.py`) reproduces the early pilot runs. Colab hardware and software are not under our control, so its results are historical context only.
 
-Open `notebooks/colab_pilot.ipynb` in Colab: File, then Open notebook, then the GitHub tab. Run setup, then the section for the current runtime (TPU, GPU or CPU). The repo is public, so the notebook clones it without a token. Results go to `MyDrive/mri-tpu-inference/results/`.
+## 11. References
 
-**Caveats:**
-* Colab is a pilot environment. Hardware and software versions are not under our control and can change between sessions, so the final numbers will come from Cloud runs.
-* TorchTPU's documentation covers installation on a Cloud TPU VM (`pip install torch_tpu`, Python 3.12). Installation on Colab is not documented and is still to be verified.
-
-## TorchTPU references
-
-* [Get started on a VM](https://github.com/google-pytorch/torch_tpu/blob/main/docs/get_started_on_a_vm.md): install steps and `device="tpu"`.
-* [Execution model](https://github.com/google-pytorch/torch_tpu/blob/main/docs/torchtpu_execution_model.md): strict eager, DeferAndFuse (`TORCH_TPU_DEFER_AND_FUSE=1`), `torch.compile(backend="tpu")`.
-* [Numerical precision](https://github.com/google-pytorch/torch_tpu/blob/main/docs/numerical_precision.md): the default fp32 matmul precision is a single bf16 pass; `high` uses 3 passes and `highest` uses 6.
+* Gorgolewski KJ, Storkey A, Bastin ME, Whittle IR, Wardlaw JM, Pernet CR. *A test-retest fMRI dataset for motor, language and spatial attention functions* ([PMC3641991](http://www.ncbi.nlm.nih.gov/pmc/articles/PMC3641991/)). Dataset: [OpenNeuro ds000114](https://openneuro.org/datasets/ds000114), doi:10.18112/openneuro.ds000114.v1.0.2, CC0.
+* MONAI Consortium, *wholeBrainSeg_Large_UNEST_segmentation*, bundle version 0.2.7, Apache-2.0: [Hugging Face tag 0.2.7](https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/tree/0.2.7) (the copy MONAI downloads) and [Model Zoo at commit 55fc1da](https://github.com/Project-MONAI/model-zoo/tree/55fc1da849a70ed35d2900561429c042a86d65de/models/wholeBrainSeg_Large_UNEST_segmentation). Model weights SHA-256 `79a52ccd77bc35d05410f39788a1b063af3eb3b809b42241335c18aed27ec422`. The bundle cites Yu et al., arXiv:2203.02430 (2022); Zhang et al., AAAI 2022; Huo et al., *NeuroImage* 194 (2019).
+* [MONAI](https://github.com/Project-MONAI/MONAI) 1.6.1: `monai/inferers/utils.py`, `monai/data/utils.py`.
+* [Cloud TPU v6e](https://docs.cloud.google.com/tpu/docs/v6e) and [Cloud TPU pricing](https://cloud.google.com/tpu/pricing).
+* TorchTPU: [numerical precision](https://torchtpu.readthedocs.io/en/latest/numerical_precision/), [Introducing TorchTPU](https://pytorch.org/blog/introducing-torchtpu/).
+* NVIDIA, [Accelerating AI Training with TF32 Tensor Cores](https://developer.nvidia.com/blog/accelerating-ai-training-with-tf32-tensor-cores/) (2021).
+* [XProf](https://github.com/openxla/xprof).
 
 ## Development
 
-* `ruff check . && ruff format --check . && pytest` must pass. CI runs the same checks on every push and pull request.
-* Work on a branch and open a pull request into `main`.
-* Regenerate the notebook after editing `scripts/make_notebook.py`:
-
-  ```bash
-  python scripts/make_notebook.py notebooks/colab_pilot.ipynb
-  ```
+`ruff check . && ruff format --check . && pytest` must pass; CI runs the same checks on every push and pull request. Regenerate the notebook after editing `scripts/make_notebook.py` with `python scripts/make_notebook.py notebooks/colab_pilot.ipynb`.
