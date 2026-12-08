@@ -102,7 +102,7 @@ JAX at widths 1, 2, 4, 8 and compiled PyTorch at widths 2, 4, 8, each at three p
 | "high" | 3.4e-5 – 5.0e-5 | 1.53e-5 – 1.72e-5 | 0 |
 | "highest" | 3.5e-7 – 5.6e-7 | 8.33e-8 – 1.63e-7 | 0 |
 
-* "High" cuts the maximum error 176–239× relative to default, "highest" 14,298–24,284×. No systematic growth with width; at default, width 8 has the smallest maximum error.
+* "High" cuts the maximum error 176–239× relative to default, "highest" 14,298–24,284×. No systematic numerical error growth across the tested widths; at default, width 8 has the smallest maximum error.
 * **JAX vs compiled PyTorch.** At matching width, precision and batch, their maximum absolute errors against the common float64 reference differ by at most 0.7% at default (≤ 10% at "high", ≤ 9% at "highest"; relative L2 by < 0.05%, ≤ 0.1% and ≤ 13%). This compares error metrics; no direct comparison of the two frameworks' output arrays was made.
 * Weights re-exported on the TPU differ from the shared CPU export by up to 3.6e-7, the same order as the "highest" error.
 * For the three JAX configurations compared with the Nov 19 sweep, timings agreed within 1%: width 1 default batch 250 (46.4 → 46.0 ms), width 8 default batch 250 (90.6 → 90.4 ms) and width 8 "highest" batch 2,000 (244.0 → 244.1 ms). Other configurations were not compared. Compiled-PyTorch width 8 default measured 134.9, 280.1 and 216.9 ms on three dates.

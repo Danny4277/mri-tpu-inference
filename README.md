@@ -37,7 +37,7 @@ CSCI 596 — Scientific Computing and Visualization
 
 | | Key result | Evidence |
 |---|---|---|
-| Precision is a dial on agreement | On the TPU CNN, "high" cuts maximum error against float64 **176–239×** and "highest" **14,298–24,284×** vs default; no growth with width. | Measured |
+| Precision is a dial on agreement | On the TPU CNN, "high" cuts maximum error against float64 **176–239×** and "highest" **14,298–24,284×** vs default; no systematic numerical error growth across the tested widths. | Measured |
 | Stitching dominated the TPU pipeline | **58.4%** of profiled device time was stitching and weighting, **41.2%** the network; one MONAI argument cut latency **18.4%** with identical labels. | Measured |
 | Cost depends on agreement and workload | At ≤ 0.003% disagreement the TPU's warm cost per scan is **17.6% lower**; with first-call overhead it is cheaper only from **137 scans** per compiled session. | Projected |
 
@@ -158,7 +158,7 @@ By label, the A100 is faster at default (3.49 vs 8.12 s), "high" (3.9×) and "hi
 | "high" | 3.4e-5 – 5.0e-5 | 1.53e-5 – 1.72e-5 | 0 |
 | default | 7.0e-3 – 8.7e-3 | 2.6e-3 – 4.3e-3 | 8,681 – 8,831 |
 
-- **Precision dominates width;** error does not grow with width. At default, the two frameworks' maximum errors against float64 differ by ≤ 0.7% (error metrics, not a direct output comparison).
+- **Precision dominates width;** no systematic numerical error growth across the tested widths. At default, the two frameworks' maximum errors against float64 differ by ≤ 0.7% (error metrics, not a direct output comparison).
 - **Nine compile failures behind exit code 0:** every compiled-PyTorch batch-10,000 run failed with `BackendCompilerFailed`, cause undetermined.
 - **The weight-export backend matters:** TPU-exported weights differ from the CPU export by up to 3.6e-7, the size of the "highest" error.
 
@@ -268,17 +268,17 @@ Sources: [UNesT profile](results/exp2-profile-20261125-d1ac7e0/), [stitching stu
 | TPU advantages carry over to a pretrained whole-brain model. | A100 1.12–3.97× faster in every six-scan best-available comparison; TPU faster only at matched batch on the pilot at ≤ 0.003%. | **Not supported**; **conditional** at matched batch |
 | JAX outperforms PyTorch on the TPU. | ~1.3× faster at default; close at "highest"; JAX completed every Dec 7 configuration. | **Supported** at default |
 | Default precision differs across platforms. | TPU default error ~7× (CNN, JAX) to ~10× (UNesT, pilot, PyTorch) the A100's. | **Supported** for the models tested |
-| Numerical error grows with model width. | No systematic growth across widths 1–8 at any precision on the TPU. | **Not supported** |
+| Numerical error grows with model width. | No systematic numerical error growth across the tested widths (1–8) at any precision on the TPU. | **Not supported** |
 | FLOPs predict latency. | 14× FLOP range, 15–35 ms TPU latency range; ~3% of peak. | **Not supported** |
 
 ---
 
 ## 11 — Conclusions
 
-1. **Regime matters more than chip.** The A100 won small, low-intensity work and the best-available whole-brain pipeline; the TPU won wide convolutions and heavy networks when close agreement with FP32 was required.
+1. **Regime matters more than chip.** The A100 won small, low-intensity work and the best-available whole-brain pipeline; the TPU won the wider CNN configurations and selected segmentation networks evaluated in this study (SwinUNETR-48 and UNesT, network only) when close agreement with FP32 was required.
 2. **Compare at an agreement threshold, not a precision label.** "FP32" meant 1, 3 or 6 bf16 passes on the TPU and TF32 or full FP32 on the A100; the ranking changed with the threshold.
 3. **Data movement and execution strategy, not arithmetic, dominated the TPU pipeline's time.** Stitching took more device time than the network, the evidence does not establish HBM saturation, and a one-argument change cut measured latency by 18.4%.
-4. **Compilation is a first-class cost.** A 400–530 s first call makes the TPU projected-cheaper only after about 137 scans at the middle threshold; compiler limits, not hardware, set its UNesT batch size.
+4. **Compilation is a first-class cost.** A 400–530 s first call makes the TPU projected-cheaper only after about 137 scans at the middle threshold; observed compilation failures constrained the TPU's usable compiled UNesT batch size.
 5. **Reproducibility needs explicit controls.** Pinned hashes, clean caches, explicit precision settings and float64 references exposed silent precision reuse, lost artifacts and failed compiles behind exit code 0.
 
 ---
