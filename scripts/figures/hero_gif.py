@@ -3,7 +3,8 @@
 
     python scripts/figures/hero_gif.py            # writes assets/figures/hero-segmentation.{gif,png}
 
-Inputs (local only, git-ignored; hashes in assets/figures/SOURCES.md):
+Inputs (locally preserved, git-ignored; both are checked against the pinned SHA-256 hashes below,
+also listed in assets/figures/SOURCES.md):
   data/ds114_sub009_highres.nii                                   pilot T1 scan
   results/exp2-stitch-precision-20261126-459e320/pilot/fix-high/label.npy
       TPU v6e-1, compiled UNesT, FP32 "high", buffered stitching; 201 voxels differ from CPU FP32.
@@ -40,6 +41,7 @@ SCAN = ROOT / "data/ds114_sub009_highres.nii"
 LABEL = ROOT / "results/exp2-stitch-precision-20261126-459e320/pilot/fix-high/label.npy"
 OUT = ROOT / "assets/figures"
 SCAN_SHA256 = "e09e091882d64bbfb220ee74d2c83c9260470aa24e869d48158de6f573fb9b06"
+LABEL_SHA256 = "885b7a5ce69d3cee4136db69647ab3054638e20a81bf8b90b0979ab368d411bb"
 
 PANEL = 184  # pixels per panel side
 STEP = 3  # coronal slices per frame
@@ -167,6 +169,8 @@ def frame(gray, lab, pal, j, n_a, scale) -> Image.Image:
 def main() -> int:
     if sha256(SCAN) != SCAN_SHA256:
         sys.exit(f"{SCAN}: SHA-256 does not match the pinned pilot scan")
+    if sha256(LABEL) != LABEL_SHA256:
+        sys.exit(f"{LABEL}: SHA-256 does not match the pinned label map")
     img = nib.load(SCAN)
     if nib.aff2axcodes(img.affine) != ("R", "A", "S"):
         sys.exit("unexpected scan orientation")

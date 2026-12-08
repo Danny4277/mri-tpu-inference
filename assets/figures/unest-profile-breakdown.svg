@@ -50,7 +50,7 @@
 <rect x="500" y="200" width="75" height="12" rx="0" fill="#0f8b8d" fill-opacity="0.4"/>
 <text x="585" y="210" font-size="11" text-anchor="start">loop fusion (norm, activation) 25.0%</text>
 <text x="500" y="236" font-size="11" text-anchor="start" class="muted">89.2% of network time is in ops XProf classifies as HBM-bound;</text>
-<text x="500" y="251" font-size="11" text-anchor="start" class="muted">bytes accessed ≈ 545 GB/s (XLA cost model, ≈ 33% of peak; an estimate).</text>
+<text x="500" y="251" font-size="11" text-anchor="start" class="muted">≈ 545 GB/s: XLA cost-model estimate, ≈ 33% of XProf&#x27;s HBM peak.</text>
 <text x="40" y="270" font-size="11" text-anchor="start" class="muted">Idle ≈ 90 ms per volume (0.9% of the trace): a 99.1% duty cycle measures activity, not MXU utilization (not measured).</text>
 <text x="40" y="290" font-size="11" text-anchor="start" class="muted">Each window&#x27;s add copied or rewrote the 5.44 GB FP32 logits accumulator: ≈ 28.5 ms per window vs ≈ 0.6 ms to move one window&#x27;s bytes (arithmetic).</text>
 <text x="40" y="314" font-size="11" text-anchor="start" font-weight="600">This profile predates buffer_steps=1, which cut the pilot scan from 9.94 to 8.11 s; the optimized pipeline was not re-profiled.</text>

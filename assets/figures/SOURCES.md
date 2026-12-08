@@ -20,7 +20,7 @@ python scripts/figures/hero_gif.py       # hero GIF + PNG (needs the local scan 
 
 ## Local-only inputs (git-ignored)
 
-These are preserved in the verified backup `mri-bench-viz-20261207`.
+The hero is the only figure drawn from these locally preserved arrays; `hero_gif.py` refuses to run unless both match the pinned SHA-256 hashes below. Every quantitative figure is generated from committed result files. The arrays are also preserved in the verified backup `mri-bench-viz-20261207`.
 
 | File | SHA-256 |
 |---|---|

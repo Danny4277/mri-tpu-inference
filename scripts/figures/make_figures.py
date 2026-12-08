@@ -187,14 +187,14 @@ def crossover() -> None:
         "Left: historical Nov 19 sweep, TPU v6e-1 against Colab A100 (different software), JAX, "
         "widths 1, 2, 4 and 8. Default: TPU 46.4, 52.8, 61.7, 90.6 ms; A100 39.6, 63.5, 120.4, "
         "273.2 ms. Highest: TPU 60.7, 89.3, 135.4, 244.0 ms; A100 56.7, 155.7, 527.5, 1958.3 ms. "
-        "Right: same software (JAX 0.12.1), TPU v6e-1 against USC CARC A100, widths 1 and 8 only; "
+        "Right: matched JAX version (0.12.1), not identical backend compilers or batch sizes, TPU v6e-1 against USC CARC A100, widths 1 and 8 only; "
         "at width 8 the TPU is 3.4 times faster at default and 7.5 times at highest; widths 2 and 4 "
         "on CARC are pending.",
     )
     y = LogAxis(30, 3000, 350, 60)
     panels = [
         (70, 420, "Historical sweep (Nov 19): TPU v6e-1 vs Colab A100", True),
-        (520, 870, "Same software (JAX 0.12.1): TPU v6e-1 vs CARC A100", False),
+        (520, 870, "Matched JAX 0.12.1: TPU v6e-1 vs CARC A100", False),
     ]
     xs = [1, 2, 4, 8]
     for p0, p1, title, hist in panels:
@@ -806,7 +806,7 @@ def profile() -> None:
     s.text(
         500,
         251,
-        "bytes accessed ≈ 545 GB/s (XLA cost model, ≈ 33% of peak; an estimate).",
+        "≈ 545 GB/s: XLA cost-model estimate, ≈ 33% of XProf's HBM peak.",
         size=11,
         cls="muted",
     )
