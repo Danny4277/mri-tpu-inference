@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-labelledby="t d">
 <title id="t">CNN width scaling: TPU v6e-1 versus A100</title>
-<desc id="d">Left: historical Nov 19 sweep, TPU v6e-1 against Colab A100 (different software), JAX, widths 1, 2, 4 and 8. Default: TPU 46.4, 52.8, 61.7, 90.6 ms; A100 39.6, 63.5, 120.4, 273.2 ms. Highest: TPU 60.7, 89.3, 135.4, 244.0 ms; A100 56.7, 155.7, 527.5, 1958.3 ms. Right: matched JAX version (0.12.1), not identical backend compilers or batch sizes, TPU v6e-1 against A100-PCIe, widths 1 and 8 only; at width 8 the TPU is 3.4 times faster at default and 7.5 times at highest; widths 2 and 4 are pending (additional GPU validation).</desc>
+<desc id="d">Left: historical Nov 19 sweep, TPU v6e-1 against Colab A100 (different software), JAX, widths 1, 2, 4 and 8. Default: TPU 46.4, 52.8, 61.7, 90.6 ms; A100 39.6, 63.5, 120.4, 273.2 ms. Highest: TPU 60.7, 89.3, 135.4, 244.0 ms; A100 56.7, 155.7, 527.5, 1958.3 ms. Right: matched JAX version (0.12.1), not identical backend compilers or batch sizes, TPU v6e-1 against A100-PCIe, widths 1 and 8 only; at width 8 the TPU is 3.4 times faster at default and 7.5 times at highest; widths 2 and 4 were not measured on the A100-PCIe (a limitation of this comparison).</desc>
 
 <style>
   text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
@@ -80,10 +80,12 @@
 <text x="695" y="388" font-size="12" text-anchor="middle" class="muted">CNN width (channels × 1, 2, 4, 8)</text>
 <rect x="576.67" y="70" width="40" height="270" rx="4" class="box" fill-opacity="0.6"/>
 <text x="596.67" y="200" font-size="11" text-anchor="middle" class="muted">A100</text>
-<text x="596.67" y="214" font-size="11" text-anchor="middle" class="muted">pending</text>
+<text x="596.67" y="214" font-size="11" text-anchor="middle" class="muted">not</text>
+<text x="596.67" y="228" font-size="11" text-anchor="middle" class="muted">measured</text>
 <rect x="633.33" y="70" width="40" height="270" rx="4" class="box" fill-opacity="0.6"/>
 <text x="653.33" y="200" font-size="11" text-anchor="middle" class="muted">A100</text>
-<text x="653.33" y="214" font-size="11" text-anchor="middle" class="muted">pending</text>
+<text x="653.33" y="214" font-size="11" text-anchor="middle" class="muted">not</text>
+<text x="653.33" y="228" font-size="11" text-anchor="middle" class="muted">measured</text>
 <line x1="525" y1="322.57" x2="525" y2="322.43" stroke="#7fc5c6" stroke-width="2"/>
 <circle cx="525" cy="322.5" r="4.5" fill="#7fc5c6" stroke="#7fc5c6" stroke-width="1.6"/>
 <line x1="531" y1="331.46" x2="531" y2="331.09" stroke="#f3bd80" stroke-width="2"/>

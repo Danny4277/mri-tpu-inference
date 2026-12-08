@@ -39,7 +39,7 @@ CSCI 596 — Scientific Computing and Visualization
 |---|---|---|
 | Accelerators vs CPU | Best observed: **54.7×** (TPU) and **65.3×** (A100) faster than the Apple M4 Pro CPU, 2.56 s vs 46.8 ms and 39.2 ms per 10,000 patches. The accelerators ran at default precision, the CPU in full FP32. | Measured (best observed, not matched precision) |
 | Precision is a dial on agreement | For the CNN on the TPU (JAX and compiled TorchTPU, matmuls and convolutions), "high" cuts the maximum error against a float64 reference **176–239×** and "highest" **14,298–24,284×** relative to default, with no systematic growth in numerical error across the tested CNN widths (1–8). | Measured (Dec 7 validation, shared weights) |
-| Stitching, not the network, dominated the profiled TPU pipeline | **58.4%** of TPU device time went to sliding-window stitching and weighting, **41.2%** to the network. One MONAI argument then cut measured end-to-end latency on the pilot scan by **18.4%** (9.94 s → 8.11 s) with identical labels. | Measured (XProf and stitching study, Nov 25) |
+| Stitching, not the network, dominated the profiled TPU pipeline | **58.4%** of TPU device time went to sliding-window stitching and its constant-weight multiply, **41.2%** to the network. One MONAI argument then cut measured end-to-end latency on the pilot scan by **18.4%** (9.94 s → 8.11 s) with identical labels. | Measured (XProf and stitching study, Nov 25) |
 | Cost depends on agreement and workload size | At ≤ 0.003% voxel disagreement the TPU's projected warm cost per scan is **17.6% lower** despite being slower; counting first-call overhead, it becomes cheaper only from **137 scans** per compiled session. | Projected (list prices, 2026-12-06) |
 
 ---
@@ -86,11 +86,11 @@ Every cross-chip comparison is therefore stated at a **numerical-agreement thres
 
 ## 04 — Regime I: controlled CNN scaling
 
-<p align="center"><img src="assets/figures/cnn-width-scaling.svg" width="880" alt="Two panels of median milliseconds per 10,000 patches on a log scale. Left, historical Nov 19 sweep, TPU v6e-1 against Colab A100 with different software: default TPU 46.4, 52.8, 61.7, 90.6 ms and A100 39.6, 63.5, 120.4, 273.2 ms at widths 1, 2, 4, 8; highest TPU 60.7, 89.3, 135.4, 244.0 ms and A100 56.7, 155.7, 527.5, 1958.3 ms. Right, same software, TPU against A100-PCIe at widths 1 and 8 only, with widths 2 and 4 marked pending: A100 1.145 to 1.154 times faster at width 1 default; TPU 3.415 to 3.449 times faster at width 8 default, 1.885 to 1.909 at high and 7.497 to 7.610 at highest."></p>
+<p align="center"><img src="assets/figures/cnn-width-scaling.svg" width="880" alt="Two panels of median milliseconds per 10,000 patches on a log scale. Left, historical Nov 19 sweep, TPU v6e-1 against Colab A100 with different software: default TPU 46.4, 52.8, 61.7, 90.6 ms and A100 39.6, 63.5, 120.4, 273.2 ms at widths 1, 2, 4, 8; highest TPU 60.7, 89.3, 135.4, 244.0 ms and A100 56.7, 155.7, 527.5, 1958.3 ms. Right, matched JAX versions, TPU against A100-PCIe at widths 1 and 8 only, with widths 2 and 4 marked not measured: A100 1.145 to 1.154 times faster at width 1 default; TPU 3.415 to 3.449 times faster at width 8 default, 1.885 to 1.909 at high and 7.497 to 7.610 at highest."></p>
 
-<sub>Left: historical sweep, TPU and Colab A100 on different software, not used for primary ratios. Right: the same-software A100-PCIe comparison, which measured widths 1 and 8 only; widths 2 and 4 are additional GPU validation pending.</sub>
+<sub>Left: historical sweep, TPU and Colab A100 on different software, not used for primary ratios. Right: the matched-JAX-version A100-PCIe comparison, which covers widths 1 and 8 only; widths 2 and 4 were not measured on the A100-PCIe, a limitation of this comparison.</sub>
 
-**Matched framework versions on both chips** (JAX 0.12.1; TPU v6e-1 vs A100-PCIe; patches per second at each configuration's fastest batch size; ranges span two TPU sessions and two A100-PCIe jobs). "Same software" here means the same JAX version and benchmark code, not identical backend compilers (XLA:TPU with libtpu vs XLA:GPU with CUDA) and not necessarily the same batch size: at 8× "high", for example, the TPU's fastest batch was 250 and the A100's 1,000–2,000. The historical width-8 rows are therefore neither a fully shared-weight nor a matched-batch comparison.
+**Matched framework versions on both chips** (JAX 0.12.1; TPU v6e-1 vs A100-PCIe; patches per second at each configuration's fastest batch size; ranges span two TPU sessions and two A100-PCIe jobs). "Matched JAX versions" here means the same JAX version and benchmark code, not identical backend compilers (XLA:TPU with libtpu vs XLA:GPU with CUDA) and not necessarily the same batch size: at 8× "high", for example, the TPU's fastest batch was 250 and the A100's 1,000–2,000. The historical width-8 rows are therefore neither a fully shared-weight nor a matched-batch comparison.
 
 | Width | Precision | TPU v6e-1 | A100-PCIe | Faster |
 |---|---|---:|---:|---|
@@ -102,7 +102,7 @@ Every cross-chip comparison is therefore stated at a **numerical-agreement thres
 | 8× | "highest" | 40,990–40,999 | 5,388–5,467 | **TPU 7.50–7.61×** (243.9 vs 1,829 ms) |
 
 - **What changes with width.** 60× more parameters and FLOPs cost the TPU about 2× the time at default precision, but cost the A100 about 7.7×. At width 1 the TPU spends a fixed ~31–34 ms of its ~46 ms on extracting patches from the volume, which no batched-gather variant removed ([gather study](results/cloud-v6e-20261120-gather-a47ffa8/)).
-- **Where the crossover lies.** In the Colab sweep the TPU leads from 2× width. The same-software A100-PCIe runs cover only 1× and 8×; A100 widths 2× and 4× are additional GPU validation pending.
+- **Where the crossover lies.** In the Colab sweep the TPU leads from 2× width. The matched-JAX-version A100-PCIe runs cover only 1× and 8×; the A100-PCIe was not measured at 2× and 4×, so where the crossover falls on it is not established.
 - **PyTorch at 1× width** follows JAX: A100 1.29–1.35× faster at default, 1.23× at "highest". On the TPU, JAX is about 1.3× faster than compiled PyTorch at default precision ([Nov 18](results/cloud-v6e-20261118-8194d4e/)).
 - **Weight provenance.** The historical 8× weights were exported inside each job and were not kept, so the historical width-8 outputs cannot be proven byte-identical to the shared weights used in the Dec 7 validation; their float64 agreement at "highest" (≤ 2.5e-6) is consistent with them (§06).
 
@@ -216,7 +216,7 @@ Six network configurations, network only, one 96³ window at batch 1 (five use f
 | ≤ 20 voxels | $13.52 | $11.16 | A100 (17.5% lower) |
 
 - **Compilation amortization decides the economics.** If one process compiles once and serves N scans, the TPU at ≤ 0.003% becomes cheaper than the A100 from **137 scans** (modelled crossover at 136.04). If every scan recompiles, the TPU is 7.8–12.9× more expensive at every N. At ≤ 0.03% and ≤ 20 voxels the cheapest A100 configuration costs less at every N.
-- **Experiment 1:** the TPU is cheaper per patch in every same-software row, even at 1× width where it is slower; at 8× it costs 78–90% less.
+- **Experiment 1:** the TPU is cheaper per patch in every matched-JAX-version row, even at 1× width where it is slower; at 8× it costs 78–90% less.
 - **What the projection is.** A100 times were measured on the university cluster's A100-PCIe and priced as a Google Cloud A2 (A100-SXM4); no benchmark ran on an A2 VM. Costs exclude data loading, preprocessing, storage, networking and idle VM time. No run processed 137 scans in one session. These are projections, not expenditure; no billing record exists for any platform.
 
 *Sources: [throughput analysis](results/throughput-analysis-20261206/) (`amortized.csv`), [cost analysis](results/cost-analysis-20261206/) (`exp2_cost_by_threshold.csv`, `breakeven_workload.csv`, `inputs/prices.json`).*
@@ -225,9 +225,9 @@ Six network configurations, network only, one 96³ window at batch 1 (five use f
 
 ## 09 — Profiling and software execution
 
-<p align="center"><img src="assets/figures/unest-profile-breakdown.svg" width="880" alt="Stacked bar of TPU device time per volume, 9,884 ms, for the original UNesT pipeline: compiled network 41.2 percent, full-accumulator copies 35.0 percent, window adds 21.6 percent, importance-map weighting 1.75 percent, final operations 0.36 percent. Stitching is 56.6 percent, 58.4 percent with weighting. Inside the network: convolution fusion 45.7, data formatting 26.8 and loop fusion 25.0 percent. The profile predates the buffered-stitching fix."></p>
+<p align="center"><img src="assets/figures/unest-profile-breakdown.svg" width="880" alt="Stacked bar of TPU device time per volume, 9,884 ms, for the original UNesT pipeline: compiled network 41.2 percent, full-accumulator copies 35.0 percent, window adds 21.6 percent, constant weighting multiply (MONAI default, weight 1) 1.75 percent, final operations 0.36 percent. Stitching is 56.6 percent, 58.4 percent with weighting. Inside the network: convolution fusion 45.7, data formatting 26.8 and loop fusion 25.0 percent. The profile predates the buffered-stitching fix."></p>
 
-An XProf trace of compiled UNesT on the TPU (pilot-sized input, FP32 default, 1 window per batch, MONAI default stitching, Nov 25, before the stitching fix) attributes **41.2%** of device time to the network, **56.6%** to stitching (35.0% full-accumulator copies, 21.6% window adds) and **1.75%** to importance-map weighting — **58.4%** for stitching and weighting together.
+An XProf trace of compiled UNesT on the TPU (pilot-sized input, FP32 default, 1 window per batch, MONAI default stitching, Nov 25, before the stitching fix) attributes **41.2%** of device time to the network, **56.6%** to stitching (35.0% full-accumulator copies, 21.6% window adds) and **1.75%** to multiplying each window by MONAI's default constant importance map (weight 1, not Gaussian) — **58.4%** for stitching and weighting together.
 
 
 - **Why stitching dominated.** The 133 × 256 × 156 × 256 FP32 logits accumulator is **5.44 GB**. TorchTPU's eager path lowered MONAI's `out[idx] += p` into programs that copy or rewrite the whole buffer for every window — about 28.5 ms per window, against about 0.6 ms to move the bytes one window actually touches (arithmetic estimate).
@@ -270,7 +270,7 @@ An XProf trace of compiled UNesT on the TPU (pilot-sized input, FP32 default, 1 
 
 ## 12 — Limitations and future work
 
-**Main limitations:** agreement is measured against computational references, not expert labels; one chip of each kind; one session per configuration in Experiments 2 and 3; and additional GPU validation (A100 widths 2 and 4, and a matched-stitching whole-brain run) is pending and outside the current results.
+**Main limitations:** agreement is measured against computational references, not expert labels; one chip of each kind; one session per configuration in Experiments 2 and 3; and the study has no A100 measurements at CNN widths 2 and 4 with the shared weights, and no A100 whole-brain run with matched stitching.
 
 <details>
 <summary><b>All limitations</b></summary>
@@ -281,7 +281,7 @@ An XProf trace of compiled UNesT on the TPU (pilot-sized input, FP32 default, 1 
 | Hardware | One TPU v6e-1 and one A100 40 GB (PCIe on the university cluster; SXM4 on Colab). Results may not transfer to other generations or multi-chip systems. |
 | Sessions | Experiments 2 and 3 have one session per chip and configuration. Compiled-PyTorch TPU timings varied up to about 2× between sessions. |
 | Comparability | Six-scan whole-brain comparisons use different windows per batch; the matched-batch comparison is pilot-only and still differs in stitching, arithmetic and compiler. |
-| Experiment 1 | Random-weight CNN; same-software A100 data exist only at widths 1 and 8. Historical width-8 weight files were not kept. |
+| Experiment 1 | Random-weight CNN; matched-JAX-version A100 data exist only at widths 1 and 8. Historical width-8 weight files were not kept. |
 | Experiment 3 | Network only, batch 1; five of six networks have random weights. |
 | Profiling | One TPU profile, captured before the stitching fix. No A100 profile. MXU utilization not measured; bandwidth is a cost-model estimate. |
 | Timing | First-call overhead is not compile-only time; compile caches were not fully controlled. |
@@ -290,7 +290,7 @@ An XProf trace of compiled UNesT on the TPU (pilot-sized input, FP32 default, 1 
 
 </details>
 
-**Future work:** A100 validation at widths 2 and 4 and a matched-batch, matched-stitching whole-brain comparison (awaiting GPU resource availability; outside the current results); fused or memory-aware stitching that avoids full-accumulator copies; layout and kernel work on the full-resolution convolution blocks; batch-size and memory scaling; A100 profiling; adaptive precision; newer accelerator generations and more MRI datasets.
+**Future work:** A100 validation at widths 2 and 4 and a matched-batch, matched-stitching whole-brain comparison; fused or memory-aware stitching that avoids full-accumulator copies; layout and kernel work on the full-resolution convolution blocks; batch-size and memory scaling; A100 profiling; adaptive precision; newer accelerator generations and more MRI datasets.
 
 ---
 

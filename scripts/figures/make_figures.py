@@ -189,7 +189,7 @@ def crossover() -> None:
         "273.2 ms. Highest: TPU 60.7, 89.3, 135.4, 244.0 ms; A100 56.7, 155.7, 527.5, 1958.3 ms. "
         "Right: matched JAX version (0.12.1), not identical backend compilers or batch sizes, TPU v6e-1 against A100-PCIe, widths 1 and 8 only; "
         "at width 8 the TPU is 3.4 times faster at default and 7.5 times at highest; widths 2 and 4 "
-        "are pending (additional GPU validation).",
+        "were not measured on the A100-PCIe (a limitation of this comparison).",
     )
     y = LogAxis(30, 3000, 350, 60)
     panels = [
@@ -236,7 +236,8 @@ def crossover() -> None:
             for i in (1, 2):
                 s.rect(x(i) - 20, 70, 40, 270, cls="box", rx=4, opacity=0.6)
                 s.text(x(i), 200, "A100", size=11, anchor="middle", cls="muted")
-                s.text(x(i), 214, "pending", size=11, anchor="middle", cls="muted")
+                s.text(x(i), 214, "not", size=11, anchor="middle", cls="muted")
+                s.text(x(i), 228, "measured", size=11, anchor="middle", cls="muted")
             offs = {"default": -12, "high": 0, "highest": 12}
             for (w, prec), d in sorted(carc.items()):
                 i = xs.index(w)
@@ -731,7 +732,7 @@ PROFILE = [
     ("Compiled UNesT network", 4077.1, TPU),
     ("Stitching: full-accumulator copies (copy__as_strided)", 3464.2, "#c0392b"),
     ("Stitching: window adds into accumulator", 2133.6, "#e57373"),
-    ("Importance-map weighting", 173.4, "#f0b27a"),
+    ("Constant weighting multiply (weight 1)", 173.4, "#f0b27a"),
     ("Final divide, argmax, casts", 36.0, MUTED),
 ]
 NETWORK_CATEGORIES = [
@@ -748,7 +749,7 @@ def profile() -> None:
         330,
         "Device time of the original TPU UNesT pipeline (XProf, before the stitching fix)",
         "Share of TPU device time per volume: compiled network 41.2 percent; stitching 56.6 percent "
-        "(full-accumulator copies 35.0, window adds 21.6); importance-map weighting 1.75 percent; final "
+        "(full-accumulator copies 35.0, window adds 21.6); the constant weighting multiply (MONAI default, weight 1) 1.75 percent; final "
         "divide, argmax and casts 0.36 percent. Stitching and weighting together are 58.4 percent. "
         "The profile predates the buffered-stitching fix, which cut the pilot scan from 9.94 to 8.11 s.",
     )
