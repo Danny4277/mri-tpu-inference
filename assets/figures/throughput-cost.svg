@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="t d">
+<title id="t">Whole-brain throughput and projected cost</title>
+<desc id="d">Left: first-call latency and warm latency per scan for the comparison-A configurations, and the derived equivalent sequential scans per hour. Middle: projected warm cost per 1,000 scans at us-east1 list prices (2026-12-06): TPU 9.19, 9.19 and 13.52 dollars; A100 3.15, 11.16 and 11.16 dollars at the three thresholds. Right: projected compile-once cost per scan against workload size at the at-most-0.003% threshold; the TPU becomes cheaper from 137 scans.</desc>
+
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+         fill: #1f2328; }
+  .muted { fill: #59636e; }
+  .grid { stroke: #d1d9e0; stroke-width: 1; }
+  .axis { stroke: #59636e; stroke-width: 1; }
+  .box { fill: #f6f8fa; stroke: #d1d9e0; }
+  .ink { stroke: #1f2328; }
+  .inkfill { fill: #1f2328; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .muted { fill: #9198a1; }
+    .grid { stroke: #3d444d; }
+    .axis { stroke: #9198a1; }
+    .box { fill: #151b23; stroke: #3d444d; }
+    .ink { stroke: #e6edf3; }
+    .inkfill { fill: #e6edf3; }
+  }
+</style>
+<text x="160" y="26" font-size="13" text-anchor="middle" font-weight="600">a · Measured latency (s)</text>
+<line x1="150" y1="40" x2="150" y2="330" class="grid" stroke-width="1"/>
+<text x="150" y="346" font-size="11" text-anchor="middle" class="muted">1</text>
+<line x1="200" y1="40" x2="200" y2="330" class="grid" stroke-width="1"/>
+<text x="200" y="346" font-size="11" text-anchor="middle" class="muted">10</text>
+<line x1="250" y1="40" x2="250" y2="330" class="grid" stroke-width="1"/>
+<text x="250" y="346" font-size="11" text-anchor="middle" class="muted">100</text>
+<line x1="300" y1="40" x2="300" y2="330" class="grid" stroke-width="1"/>
+<text x="300" y="346" font-size="11" text-anchor="middle" class="muted">1,000</text>
+<text x="225" y="362" font-size="11" text-anchor="middle" class="muted">seconds (log)</text>
+<text x="140" y="62" font-size="12" text-anchor="end" font-weight="600">TPU high, 1/batch</text>
+<rect x="150" y="50" width="130.44" height="14" rx="0" fill="#0f8b8d" fill-opacity="0.45"/>
+<rect x="150" y="68" width="54.42" height="14" rx="0" fill="#0f8b8d"/>
+<text x="284.44" y="61" font-size="10" text-anchor="start">first call 406</text>
+<text x="208.42" y="79" font-size="10" text-anchor="start">warm 12.26</text>
+<text x="140" y="80" font-size="11" text-anchor="end" class="muted">≈ 294 scans/h*</text>
+<text x="140" y="134" font-size="12" text-anchor="end" font-weight="600">TPU highest, 1/batch</text>
+<rect x="150" y="122" width="136.31" height="14" rx="0" fill="#0f8b8d" fill-opacity="0.45"/>
+<rect x="150" y="140" width="62.8" height="14" rx="0" fill="#0f8b8d"/>
+<text x="290.31" y="133" font-size="10" text-anchor="start">first call 532</text>
+<text x="216.8" y="151" font-size="10" text-anchor="start">warm 18.03</text>
+<text x="140" y="152" font-size="11" text-anchor="end" class="muted">≈ 200 scans/h*</text>
+<text x="140" y="206" font-size="12" text-anchor="end" font-weight="600">A100 high, 4/batch</text>
+<rect x="150" y="194" width="68.15" height="14" rx="0" fill="#e07b00" fill-opacity="0.45"/>
+<rect x="150" y="212" width="24.49" height="14" rx="0" fill="#e07b00"/>
+<text x="222.15" y="205" font-size="10" text-anchor="start">first call 23</text>
+<text x="178.49" y="223" font-size="10" text-anchor="start">warm 3.09</text>
+<text x="140" y="224" font-size="11" text-anchor="end" class="muted">≈ 1,166 scans/h*</text>
+<text x="140" y="278" font-size="12" text-anchor="end" font-weight="600">A100 highest, 4/batch</text>
+<rect x="150" y="266" width="79.19" height="14" rx="0" fill="#e07b00" fill-opacity="0.45"/>
+<rect x="150" y="284" width="51.94" height="14" rx="0" fill="#e07b00"/>
+<text x="233.19" y="277" font-size="10" text-anchor="start">first call 38</text>
+<text x="205.94" y="295" font-size="10" text-anchor="start">warm 10.94</text>
+<text x="140" y="296" font-size="11" text-anchor="end" class="muted">≈ 329 scans/h*</text>
+<text x="20" y="380" font-size="10" text-anchor="start" class="muted">* derived: 3,600 / warm median, not a measured sustained hour</text>
+<text x="500" y="26" font-size="13" text-anchor="middle" font-weight="600">b · Projected warm cost / 1,000 scans</text>
+<line x1="420" y1="40" x2="420" y2="330" class="grid" stroke-width="1"/>
+<text x="420" y="346" font-size="11" text-anchor="middle" class="muted">$0</text>
+<line x1="480" y1="40" x2="480" y2="330" class="grid" stroke-width="1"/>
+<text x="480" y="346" font-size="11" text-anchor="middle" class="muted">$5</text>
+<line x1="540" y1="40" x2="540" y2="330" class="grid" stroke-width="1"/>
+<text x="540" y="346" font-size="11" text-anchor="middle" class="muted">$10</text>
+<line x1="600" y1="40" x2="600" y2="330" class="grid" stroke-width="1"/>
+<text x="600" y="346" font-size="11" text-anchor="middle" class="muted">$15</text>
+<text x="412" y="82" font-size="12" text-anchor="end" font-weight="600">≤ 0.03%</text>
+<rect x="420" y="56" width="110.3" height="18" rx="0" fill="#0f8b8d"/>
+<text x="534.3" y="69" font-size="11" text-anchor="start">$9.19</text>
+<rect x="420" y="78" width="37.82" height="18" rx="0" fill="#e07b00"/>
+<text x="461.82" y="91" font-size="11" text-anchor="start">$3.15</text>
+<text x="420" y="118" font-size="11" text-anchor="start" font-weight="600" style="fill:#e07b00">A100 65.7% lower</text>
+<text x="412" y="178" font-size="12" text-anchor="end" font-weight="600">≤ 0.003%</text>
+<rect x="420" y="152" width="110.3" height="18" rx="0" fill="#0f8b8d"/>
+<text x="534.3" y="165" font-size="11" text-anchor="start">$9.19</text>
+<rect x="420" y="174" width="133.9" height="18" rx="0" fill="#e07b00"/>
+<text x="557.9" y="187" font-size="11" text-anchor="start">$11.16</text>
+<text x="420" y="214" font-size="11" text-anchor="start" font-weight="600" style="fill:#0f8b8d">TPU 17.6% lower</text>
+<text x="412" y="274" font-size="12" text-anchor="end" font-weight="600">≤ 20 vox</text>
+<rect x="420" y="248" width="162.25" height="18" rx="0" fill="#0f8b8d"/>
+<text x="586.25" y="261" font-size="11" text-anchor="start">$13.52</text>
+<rect x="420" y="270" width="133.9" height="18" rx="0" fill="#e07b00"/>
+<text x="557.9" y="283" font-size="11" text-anchor="start">$11.16</text>
+<text x="420" y="310" font-size="11" text-anchor="start" font-weight="600" style="fill:#e07b00">A100 17.5% lower</text>
+<text x="810" y="26" font-size="13" text-anchor="middle" font-weight="600">c · Projected cost per scan, ≤ 0.003%</text>
+<line x1="690" y1="50" x2="690" y2="330" class="grid" stroke-width="1"/>
+<text x="690" y="346" font-size="11" text-anchor="middle" class="muted">1</text>
+<line x1="770" y1="50" x2="770" y2="330" class="grid" stroke-width="1"/>
+<text x="770" y="346" font-size="11" text-anchor="middle" class="muted">10</text>
+<line x1="850" y1="50" x2="850" y2="330" class="grid" stroke-width="1"/>
+<text x="850" y="346" font-size="11" text-anchor="middle" class="muted">100</text>
+<line x1="930" y1="50" x2="930" y2="330" class="grid" stroke-width="1"/>
+<text x="930" y="346" font-size="11" text-anchor="middle" class="muted">1,000</text>
+<line x1="690" y1="287.86" x2="930" y2="287.86" class="grid" stroke-width="1"/>
+<text x="684" y="291.86" font-size="11" text-anchor="end" class="muted">$0.01</text>
+<line x1="690" y1="147.86" x2="930" y2="147.86" class="grid" stroke-width="1"/>
+<text x="684" y="151.86" font-size="11" text-anchor="end" class="muted">$0.10</text>
+<text x="810" y="362" font-size="11" text-anchor="middle" class="muted">scans per compiled session (log)</text>
+<path d="M690,80.12 L694,86.89 L698,93.64 L702,100.36 L706,107.05 L710,113.7 L714,120.32 L718,126.89 L722,133.4 L726,139.87 L730,146.27 L734,152.61 L738,158.88 L742,165.07 L746,171.17 L750,177.18 L754,183.08 L758,188.88 L762,194.55 L766,200.1 L770,205.51 L774,210.78 L778,215.89 L782,220.83 L786,225.61 L790,230.21 L794,234.62 L798,238.84 L802,242.87 L806,246.7 L810,250.33 L814,253.76 L818,256.99 L822,260.02 L826,262.85 L830,265.49 L834,267.94 L838,270.22 L842,272.32 L846,274.25 L850,276.03 L854,277.66 L858,279.15 L862,280.51 L866,281.75 L870,282.87 L874,283.9 L878,284.82 L882,285.66 L886,286.41 L890,287.09 L894,287.7 L898,288.26 L902,288.75 L906,289.2 L910,289.6 L914,289.96 L918,290.28 L922,290.57 L926,290.82 L930,291.05" fill="none" stroke="#0f8b8d" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="690" cy="80.12" r="3.5" fill="#0f8b8d" stroke="#0f8b8d" stroke-width="1.6"/>
+<circle cx="752.25" cy="180.52" r="3.5" fill="#0f8b8d" stroke="#0f8b8d" stroke-width="1.6"/>
+<circle cx="770" cy="205.51" r="3.5" fill="#0f8b8d" stroke="#0f8b8d" stroke-width="1.6"/>
+<circle cx="850" cy="276.03" r="3.5" fill="#0f8b8d" stroke="#0f8b8d" stroke-width="1.6"/>
+<circle cx="930" cy="291.05" r="3.5" fill="#0f8b8d" stroke="#0f8b8d" stroke-width="1.6"/>
+<path d="M690,204.89 L694,209.81 L698,214.56 L702,219.13 L706,223.51 L710,227.71 L714,231.7 L718,235.5 L722,239.1 L726,242.5 L730,245.69 L734,248.69 L738,251.49 L742,254.1 L746,256.52 L750,258.77 L754,260.84 L758,262.76 L762,264.51 L766,266.12 L770,267.59 L774,268.93 L778,270.15 L782,271.26 L786,272.26 L790,273.17 L794,273.99 L798,274.74 L802,275.41 L806,276.01 L810,276.55 L814,277.04 L818,277.48 L822,277.87 L826,278.22 L830,278.54 L834,278.82 L838,279.07 L842,279.3 L846,279.5 L850,279.69 L854,279.85 L858,279.99 L862,280.12 L866,280.24 L870,280.34 L874,280.43 L878,280.51 L882,280.59 L886,280.65 L890,280.71 L894,280.76 L898,280.81 L902,280.85 L906,280.89 L910,280.92 L914,280.95 L918,280.98 L922,281 L926,281.02 L930,281.04" fill="none" stroke="#e07b00" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="690" cy="204.89" r="3.5" fill="#e07b00" stroke="#e07b00" stroke-width="1.6"/>
+<circle cx="752.25" cy="259.96" r="3.5" fill="#e07b00" stroke="#e07b00" stroke-width="1.6"/>
+<circle cx="770" cy="267.59" r="3.5" fill="#e07b00" stroke="#e07b00" stroke-width="1.6"/>
+<circle cx="850" cy="279.69" r="3.5" fill="#e07b00" stroke="#e07b00" stroke-width="1.6"/>
+<circle cx="930" cy="281.04" r="3.5" fill="#e07b00" stroke="#e07b00" stroke-width="1.6"/>
+<line x1="860.69" y1="50" x2="860.69" y2="330" stroke="#8c959f" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="856.69" y="306" font-size="10" text-anchor="end">equal at 136.04 scans;</text>
+<text x="856.69" y="319" font-size="10" text-anchor="end" font-weight="600">TPU cheaper from 137</text>
+<text x="696" y="74.12" font-size="10" text-anchor="start" style="fill:#0f8b8d">TPU high (first call 406 s)</text>
+<text x="926" y="273.04" font-size="10" text-anchor="end" style="fill:#e07b00">A100 highest</text>
+<text x="690" y="380" font-size="10" text-anchor="start" class="muted">compile once: (first + (N−1)·warm) · price / N</text>
+<text x="690" y="393" font-size="10" text-anchor="start" class="muted">dots: Task 3 table (N = 1, 6, 10, 100, 1,000)</text>
+<text x="690" y="406" font-size="10" text-anchor="start" class="muted">cold every scan (not drawn): TPU 7.8–12.9× costlier</text>
+<text x="480" y="425" font-size="10" text-anchor="middle" class="muted">Projected: CARC A100-PCIE timings priced as GCP a2-highgpu-1g ($3.673/h); TPU v6e-1 $2.70/h; us-east1 on-demand list, 2026-12-06. Not expenditure.</text>
+</svg>

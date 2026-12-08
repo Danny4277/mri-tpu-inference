@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-labelledby="t d">
+<title id="t">Architecture-dependent speed ratio, TPU v6e-1 versus A100</title>
+<desc id="d">Speed ratio per network, network only, batch 1, one 96-cubed window. At FP32 default the A100 is faster on all six (SegResNet 4.73, SwinUNETR-12 1.36, SwinUNETR-24 1.12, SwinUNETR-48 1.04 near tie, UNETR 1.41, UNesT 1.24). Below relative L2 error 1e-4 (TPU high vs A100 highest): SegResNet A100 1.93, SwinUNETR-12 A100 1.48, SwinUNETR-24 TPU 1.06 near tie, SwinUNETR-48 TPU 2.17, UNETR A100 1.24, UNesT TPU 1.74.</desc>
+
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+         fill: #1f2328; }
+  .muted { fill: #59636e; }
+  .grid { stroke: #d1d9e0; stroke-width: 1; }
+  .axis { stroke: #59636e; stroke-width: 1; }
+  .box { fill: #f6f8fa; stroke: #d1d9e0; }
+  .ink { stroke: #1f2328; }
+  .inkfill { fill: #1f2328; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; }
+    .muted { fill: #9198a1; }
+    .grid { stroke: #3d444d; }
+    .axis { stroke: #9198a1; }
+    .box { fill: #151b23; stroke: #3d444d; }
+    .ink { stroke: #e6edf3; }
+    .inkfill { fill: #e6edf3; }
+  }
+</style>
+<text x="575" y="28" font-size="14" text-anchor="middle" font-weight="600">Who is faster, and by how much (log scale)</text>
+<line x1="330" y1="50" x2="330" y2="360" class="grid" stroke-width="1"/>
+<text x="330" y="376" font-size="11" text-anchor="middle" class="muted">A100 8×</text>
+<line x1="428" y1="50" x2="428" y2="360" class="grid" stroke-width="1"/>
+<text x="428" y="376" font-size="11" text-anchor="middle" class="muted">A100 4×</text>
+<line x1="526" y1="50" x2="526" y2="360" class="grid" stroke-width="1"/>
+<text x="526" y="376" font-size="11" text-anchor="middle" class="muted">A100 2×</text>
+<line x1="624" y1="50" x2="624" y2="360" class="axis" stroke-width="1.5"/>
+<text x="624" y="376" font-size="11" text-anchor="middle" class="muted">equal</text>
+<line x1="722" y1="50" x2="722" y2="360" class="grid" stroke-width="1"/>
+<text x="722" y="376" font-size="11" text-anchor="middle" class="muted">TPU 2×</text>
+<line x1="820" y1="50" x2="820" y2="360" class="grid" stroke-width="1"/>
+<text x="820" y="376" font-size="11" text-anchor="middle" class="muted">TPU 4×</text>
+<rect x="610.52" y="50" width="26.95" height="310" rx="0" class="box" fill-opacity="0.7"/>
+<text x="575" y="392" font-size="11" text-anchor="middle" class="muted">shaded: within 10%, a small difference or near tie (Task 2 convention; one session per chip)</text>
+<text x="150" y="74" font-size="13" text-anchor="end" font-weight="600">SegResNet</text>
+<text x="150" y="90" font-size="11" text-anchor="end" class="muted">126 GFLOPs/window</text>
+<rect x="404.33" y="58" width="219.67" height="16" rx="0" fill="#f3bd80"/>
+<text x="630" y="70" font-size="11" text-anchor="start">A100 4.73× · default</text>
+<rect x="531.09" y="78" width="92.91" height="16" rx="0" fill="#e07b00"/>
+<text x="630" y="90" font-size="11" text-anchor="start">A100 1.93× · &lt; 1e-4</text>
+<text x="150" y="124" font-size="13" text-anchor="end" font-weight="600">SwinUNETR-12</text>
+<text x="150" y="140" font-size="11" text-anchor="end" class="muted">47 GFLOPs/window</text>
+<rect x="580.83" y="108" width="43.17" height="16" rx="0" fill="#f3bd80"/>
+<text x="630" y="120" font-size="11" text-anchor="start">A100 1.36× · default</text>
+<rect x="568.96" y="128" width="55.04" height="16" rx="0" fill="#e07b00"/>
+<text x="630" y="140" font-size="11" text-anchor="start">A100 1.48× · &lt; 1e-4</text>
+<text x="150" y="174" font-size="13" text-anchor="end" font-weight="600">SwinUNETR-24</text>
+<text x="150" y="190" font-size="11" text-anchor="end" class="muted">171 GFLOPs/window</text>
+<rect x="608.98" y="158" width="15.02" height="16" rx="0" fill="#f3bd80"/>
+<text x="630" y="170" font-size="11" text-anchor="start">A100 1.11× · default</text>
+<rect x="624" y="178" width="7.94" height="16" rx="0" fill="#0f8b8d"/>
+<text x="637.94" y="190" font-size="11" text-anchor="start">TPU 1.06× · &lt; 1e-4</text>
+<text x="150" y="224" font-size="13" text-anchor="end" font-weight="600">SwinUNETR-48</text>
+<text x="150" y="240" font-size="11" text-anchor="end" class="muted">647 GFLOPs/window</text>
+<rect x="618.01" y="208" width="5.99" height="16" rx="0" fill="#f3bd80"/>
+<text x="630" y="220" font-size="11" text-anchor="start">A100 1.04× · default</text>
+<rect x="624" y="228" width="109.26" height="16" rx="0" fill="#0f8b8d"/>
+<text x="739.26" y="240" font-size="11" text-anchor="start">TPU 2.17× · &lt; 1e-4</text>
+<text x="150" y="274" font-size="13" text-anchor="end" font-weight="600">UNETR</text>
+<text x="150" y="290" font-size="11" text-anchor="end" class="muted">150 GFLOPs/window</text>
+<rect x="575.76" y="258" width="48.24" height="16" rx="0" fill="#f3bd80"/>
+<text x="630" y="270" font-size="11" text-anchor="start">A100 1.41× · default</text>
+<rect x="593.83" y="278" width="30.17" height="16" rx="0" fill="#e07b00"/>
+<text x="630" y="290" font-size="11" text-anchor="start">A100 1.24× · &lt; 1e-4</text>
+<text x="150" y="324" font-size="13" text-anchor="end" font-weight="600">UNesT</text>
+<text x="150" y="340" font-size="11" text-anchor="end" class="muted">465 GFLOPs/window</text>
+<rect x="593.88" y="308" width="30.12" height="16" rx="0" fill="#f3bd80"/>
+<text x="630" y="320" font-size="11" text-anchor="start">A100 1.24× · default</text>
+<rect x="624" y="328" width="78.07" height="16" rx="0" fill="#0f8b8d"/>
+<text x="708.07" y="340" font-size="11" text-anchor="start">TPU 1.74× · &lt; 1e-4</text>
+<rect x="263" y="404" width="16" height="10" rx="0" fill="#f3bd80"/>
+<text x="288" y="414" font-size="11" text-anchor="start">A100 faster, FP32 default</text>
+<rect x="473" y="404" width="16" height="10" rx="0" fill="#e07b00"/>
+<text x="498" y="414" font-size="11" text-anchor="start">A100 faster, &lt; 1e-4 rel. L2</text>
+<rect x="683" y="404" width="16" height="10" rx="0" fill="#0f8b8d"/>
+<text x="708" y="414" font-size="11" text-anchor="start">TPU faster, &lt; 1e-4</text>
+<text x="20" y="414" font-size="11" text-anchor="start" class="muted">5 of 6 random weights</text>
+</svg>
