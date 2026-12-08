@@ -54,10 +54,10 @@ def methodology() -> None:
         470,
         "Experimental methodology",
         "Brain MRI from OpenNeuro ds000114 is preprocessed and fed to three workloads. Experiment 1, "
-        "a controlled 3D CNN on 10,000 patches, runs JAX and PyTorch on TPU v6e-1, A100 (Colab and "
-        "USC CARC) and the M4 Pro CPU. Experiment 2, MONAI UNesT whole-brain segmentation on six "
-        "scans, runs PyTorch on TPU v6e-1 and CARC A100, with CPU FP32 references. Experiment 3, "
-        "six segmentation networks on one 96-cubed window, runs PyTorch on TPU v6e-1 and CARC A100. "
+        "a controlled 3D CNN on 10,000 patches, runs JAX and PyTorch on TPU v6e-1, A100-PCIe (university cluster), "
+        "A100-SXM4 (Colab, early runs) and the M4 Pro CPU. Experiment 2, MONAI UNesT whole-brain segmentation on six "
+        "scans, runs PyTorch on TPU v6e-1 and A100-PCIe, with CPU FP32 references. Experiment 3, "
+        "six segmentation networks on one 96-cubed window, runs PyTorch on TPU v6e-1 and A100-PCIe. "
         "Outputs are scored for latency, agreement with references, profiles, throughput and cost.",
     )
 
@@ -112,19 +112,19 @@ def methodology() -> None:
         [
             ("JAX + PyTorch", ""),
             ("TPU v6e-1", TPU),
-            ("A100 Colab + CARC", A100),
+            ("A100-PCIe + Colab SXM4", A100),
             ("M4 Pro CPU", MUTED),
         ],
         [
             ("PyTorch (MONAI)", ""),
             ("TPU v6e-1", TPU),
-            ("A100 CARC", A100),
+            ("A100-PCIe", A100),
             ("CPU FP32 reference", MUTED),
         ],
         [
             ("PyTorch (MONAI)", ""),
             ("TPU v6e-1", TPU),
-            ("A100 CARC", A100),
+            ("A100-PCIe", A100),
             ("CPU FP32 reference", MUTED),
         ],
     ]
@@ -187,14 +187,14 @@ def crossover() -> None:
         "Left: historical Nov 19 sweep, TPU v6e-1 against Colab A100 (different software), JAX, "
         "widths 1, 2, 4 and 8. Default: TPU 46.4, 52.8, 61.7, 90.6 ms; A100 39.6, 63.5, 120.4, "
         "273.2 ms. Highest: TPU 60.7, 89.3, 135.4, 244.0 ms; A100 56.7, 155.7, 527.5, 1958.3 ms. "
-        "Right: matched JAX version (0.12.1), not identical backend compilers or batch sizes, TPU v6e-1 against USC CARC A100, widths 1 and 8 only; "
+        "Right: matched JAX version (0.12.1), not identical backend compilers or batch sizes, TPU v6e-1 against A100-PCIe, widths 1 and 8 only; "
         "at width 8 the TPU is 3.4 times faster at default and 7.5 times at highest; widths 2 and 4 "
-        "on CARC are pending.",
+        "are pending (additional GPU validation).",
     )
     y = LogAxis(30, 3000, 350, 60)
     panels = [
-        (70, 420, "Historical sweep (Nov 19): TPU v6e-1 vs Colab A100", True),
-        (520, 870, "Matched JAX 0.12.1: TPU v6e-1 vs CARC A100", False),
+        (70, 420, "Historical sweep (Nov 19): TPU v6e-1 vs Colab A100-SXM4", True),
+        (520, 870, "Matched JAX 0.12.1: TPU v6e-1 vs A100-PCIe", False),
     ]
     xs = [1, 2, 4, 8]
     for p0, p1, title, hist in panels:
@@ -235,7 +235,7 @@ def crossover() -> None:
         else:
             for i in (1, 2):
                 s.rect(x(i) - 20, 70, 40, 270, cls="box", rx=4, opacity=0.6)
-                s.text(x(i), 200, "CARC", size=11, anchor="middle", cls="muted")
+                s.text(x(i), 200, "A100", size=11, anchor="middle", cls="muted")
                 s.text(x(i), 214, "pending", size=11, anchor="middle", cls="muted")
             offs = {"default": -12, "high": 0, "highest": 12}
             for (w, prec), d in sorted(carc.items()):
@@ -268,8 +268,8 @@ def crossover() -> None:
         [
             ("line", TPU, "TPU default"),
             ("dash", TPU, "TPU highest"),
-            ("line", A100, "Colab A100 default"),
-            ("dash", A100, "Colab A100 highest"),
+            ("line", A100, "Colab A100-SXM4 default"),
+            ("dash", A100, "Colab A100-SXM4 highest"),
         ],
         11,
         15,
@@ -292,7 +292,7 @@ def crossover() -> None:
     s.text(
         460,
         412,
-        "Measured median latency at each configuration's fastest batch size. Bars span two TPU sessions × two CARC jobs.",
+        "Measured median latency at each configuration's fastest batch size. Bars span two TPU sessions × two A100 jobs.",
         size=11,
         anchor="middle",
         cls="muted",
@@ -485,7 +485,7 @@ def wholebrain() -> None:
                     size=11,
                 )
     legend(s, 20, 588, [("bar", TPU, "TPU v6e-1")], 11)
-    legend(s, 120, 588, [("bar", A100, "A100 (USC CARC)")], 11)
+    legend(s, 120, 588, [("bar", A100, "A100-PCIe")], 11)
     s.text(
         920,
         588,
@@ -548,7 +548,7 @@ def architectures() -> None:
     s.text(
         575,
         392,
-        "shaded: within 10%, a small difference or near tie (Task 2 convention; one session per chip)",
+        "shaded: within 10%, a small difference or near tie (the analysis convention; one session per chip)",
         size=11,
         anchor="middle",
         cls="muted",
@@ -709,12 +709,12 @@ def throughput_cost() -> None:
         fill=A100,
     )
     s.text(690, 380, "compile once: (first + (N−1)·warm) · price / N", size=10, cls="muted")
-    s.text(690, 393, "dots: Task 3 table (N = 1, 6, 10, 100, 1,000)", size=10, cls="muted")
+    s.text(690, 393, "dots: cost-table values (N = 1, 6, 10, 100, 1,000)", size=10, cls="muted")
     s.text(690, 406, "cold every scan (not drawn): TPU 7.8–12.9× costlier", size=10, cls="muted")
     s.text(
         480,
         425,
-        "Projected: CARC A100-PCIE timings priced as GCP a2-highgpu-1g ($3.673/h); TPU v6e-1 $2.70/h; "
+        "Projected: A100-PCIe timings priced as GCP a2-highgpu-1g (A100-SXM4) ($3.673/h); TPU v6e-1 $2.70/h; "
         "us-east1 on-demand list, 2026-12-06. Not expenditure.",
         size=10,
         anchor="middle",

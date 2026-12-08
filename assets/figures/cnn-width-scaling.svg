@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-labelledby="t d">
 <title id="t">CNN width scaling: TPU v6e-1 versus A100</title>
-<desc id="d">Left: historical Nov 19 sweep, TPU v6e-1 against Colab A100 (different software), JAX, widths 1, 2, 4 and 8. Default: TPU 46.4, 52.8, 61.7, 90.6 ms; A100 39.6, 63.5, 120.4, 273.2 ms. Highest: TPU 60.7, 89.3, 135.4, 244.0 ms; A100 56.7, 155.7, 527.5, 1958.3 ms. Right: matched JAX version (0.12.1), not identical backend compilers or batch sizes, TPU v6e-1 against USC CARC A100, widths 1 and 8 only; at width 8 the TPU is 3.4 times faster at default and 7.5 times at highest; widths 2 and 4 on CARC are pending.</desc>
+<desc id="d">Left: historical Nov 19 sweep, TPU v6e-1 against Colab A100 (different software), JAX, widths 1, 2, 4 and 8. Default: TPU 46.4, 52.8, 61.7, 90.6 ms; A100 39.6, 63.5, 120.4, 273.2 ms. Highest: TPU 60.7, 89.3, 135.4, 244.0 ms; A100 56.7, 155.7, 527.5, 1958.3 ms. Right: matched JAX version (0.12.1), not identical backend compilers or batch sizes, TPU v6e-1 against A100-PCIe, widths 1 and 8 only; at width 8 the TPU is 3.4 times faster at default and 7.5 times at highest; widths 2 and 4 are pending (additional GPU validation).</desc>
 
 <style>
   text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
@@ -21,7 +21,7 @@
     .inkfill { fill: #e6edf3; }
   }
 </style>
-<text x="245" y="30" font-size="14" text-anchor="middle" font-weight="600">Historical sweep (Nov 19): TPU v6e-1 vs Colab A100</text>
+<text x="245" y="30" font-size="14" text-anchor="middle" font-weight="600">Historical sweep (Nov 19): TPU v6e-1 vs Colab A100-SXM4</text>
 <line x1="70" y1="350" x2="420" y2="350" class="grid" stroke-width="1"/>
 <text x="64" y="354" font-size="11" text-anchor="end" class="muted">30</text>
 <line x1="70" y1="274.18" x2="420" y2="274.18" class="grid" stroke-width="1"/>
@@ -61,7 +61,7 @@
 <circle cx="400" cy="86.86" r="3.5" fill="none" stroke="#e07b00" stroke-width="1.6"/>
 <text x="392" y="78.86" font-size="11" text-anchor="end" font-weight="600">Colab: TPU 8.0×</text>
 <text x="392" y="298.4" font-size="11" text-anchor="end" font-weight="600">TPU 3.0×</text>
-<text x="695" y="30" font-size="14" text-anchor="middle" font-weight="600">Matched JAX 0.12.1: TPU v6e-1 vs CARC A100</text>
+<text x="695" y="30" font-size="14" text-anchor="middle" font-weight="600">Matched JAX 0.12.1: TPU v6e-1 vs A100-PCIe</text>
 <line x1="520" y1="350" x2="870" y2="350" class="grid" stroke-width="1"/>
 <text x="514" y="354" font-size="11" text-anchor="end" class="muted">30</text>
 <line x1="520" y1="274.18" x2="870" y2="274.18" class="grid" stroke-width="1"/>
@@ -79,10 +79,10 @@
 <text x="710" y="368" font-size="12" text-anchor="middle">8×</text>
 <text x="695" y="388" font-size="12" text-anchor="middle" class="muted">CNN width (channels × 1, 2, 4, 8)</text>
 <rect x="576.67" y="70" width="40" height="270" rx="4" class="box" fill-opacity="0.6"/>
-<text x="596.67" y="200" font-size="11" text-anchor="middle" class="muted">CARC</text>
+<text x="596.67" y="200" font-size="11" text-anchor="middle" class="muted">A100</text>
 <text x="596.67" y="214" font-size="11" text-anchor="middle" class="muted">pending</text>
 <rect x="633.33" y="70" width="40" height="270" rx="4" class="box" fill-opacity="0.6"/>
-<text x="653.33" y="200" font-size="11" text-anchor="middle" class="muted">CARC</text>
+<text x="653.33" y="200" font-size="11" text-anchor="middle" class="muted">A100</text>
 <text x="653.33" y="214" font-size="11" text-anchor="middle" class="muted">pending</text>
 <line x1="525" y1="322.57" x2="525" y2="322.43" stroke="#7fc5c6" stroke-width="2"/>
 <circle cx="525" cy="322.5" r="4.5" fill="#7fc5c6" stroke="#7fc5c6" stroke-width="1.6"/>
@@ -113,9 +113,9 @@
 <line x1="80" y1="81" x2="102" y2="81" stroke="#0f8b8d" stroke-width="2.2" stroke-dasharray="5 3"/>
 <text x="108" y="85" font-size="11" text-anchor="start">TPU highest</text>
 <line x1="80" y1="96" x2="102" y2="96" stroke="#e07b00" stroke-width="2.2"/>
-<text x="108" y="100" font-size="11" text-anchor="start">Colab A100 default</text>
+<text x="108" y="100" font-size="11" text-anchor="start">Colab A100-SXM4 default</text>
 <line x1="80" y1="111" x2="102" y2="111" stroke="#e07b00" stroke-width="2.2" stroke-dasharray="5 3"/>
-<text x="108" y="115" font-size="11" text-anchor="start">Colab A100 highest</text>
+<text x="108" y="115" font-size="11" text-anchor="start">Colab A100-SXM4 highest</text>
 <circle cx="781" cy="258" r="4.5" fill="#7fc5c6" stroke="#7fc5c6" stroke-width="1.6"/>
 <text x="798" y="262" font-size="11" text-anchor="start">TPU default</text>
 <circle cx="781" cy="273" r="4.5" fill="#3fa7a9" stroke="#3fa7a9" stroke-width="1.6"/>
@@ -128,5 +128,5 @@
 <text x="798" y="322" font-size="11" text-anchor="start">A100 high</text>
 <rect x="776.5" y="328.5" width="9" height="9" fill="#e07b00" stroke="#e07b00" stroke-width="1.6"/>
 <text x="798" y="337" font-size="11" text-anchor="start">A100 highest</text>
-<text x="460" y="412" font-size="11" text-anchor="middle" class="muted">Measured median latency at each configuration&#x27;s fastest batch size. Bars span two TPU sessions × two CARC jobs.</text>
+<text x="460" y="412" font-size="11" text-anchor="middle" class="muted">Measured median latency at each configuration&#x27;s fastest batch size. Bars span two TPU sessions × two A100 jobs.</text>
 </svg>

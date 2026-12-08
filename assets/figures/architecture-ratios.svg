@@ -35,7 +35,7 @@
 <line x1="820" y1="50" x2="820" y2="360" class="grid" stroke-width="1"/>
 <text x="820" y="376" font-size="11" text-anchor="middle" class="muted">TPU 4×</text>
 <rect x="610.52" y="50" width="26.95" height="310" rx="0" class="box" fill-opacity="0.7"/>
-<text x="575" y="392" font-size="11" text-anchor="middle" class="muted">shaded: within 10%, a small difference or near tie (Task 2 convention; one session per chip)</text>
+<text x="575" y="392" font-size="11" text-anchor="middle" class="muted">shaded: within 10%, a small difference or near tie (the analysis convention; one session per chip)</text>
 <text x="150" y="74" font-size="13" text-anchor="end" font-weight="600">SegResNet</text>
 <text x="150" y="90" font-size="11" text-anchor="end" class="muted">126 GFLOPs/window</text>
 <rect x="404.33" y="58" width="219.67" height="16" rx="0" fill="#f3bd80"/>
