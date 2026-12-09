@@ -1,0 +1,7 @@
+chip,precision,arithmetic,windows_per_batch,stitching,scans,sum_median_s,mean_s_per_scan,per_scan_median_min_s,per_scan_median_max_s,aggregate_scans_per_s,aggregate_scans_per_hour_equiv,aggregate_windows_per_s,first_call_cold_max_s,first_call_cold_min_s,cold_first_calls,worst_voxels_vs_cpu,worst_pct_vs_cpu,min_dice,<=0.03% voxels,<=0.003% voxels,<=20 voxels
+A100,default,"convolutions TF32 (cuDNN default), matmuls FP32",1,MONAI buffered (buffer_steps=1),6,23.5042,3.91737,3.91361,3.92215,0.255273,918.983,50.0335,29.7328,29.1871,6,2319,0.0226828,0.996866,True,False,False
+A100,high,convolutions and matmuls TF32,1,MONAI buffered (buffer_steps=1),6,20.6597,3.44328,3.43531,3.44864,0.29042,1045.51,56.9224,32.0617,28.27,6,2956,0.0289134,0.993902,True,False,False
+A100,highest,FP32,1,MONAI buffered (buffer_steps=1),6,94.4354,15.7392,15.673,15.7725,0.0635355,228.728,12.453,49.5959,42.4458,6,9,8.80315e-05,0.99984,True,True,True
+TPU,default,1 bf16 pass,1,MONAI buffered (buffer_steps=1),6,48.7012,8.11687,8.09161,8.13165,0.1232,443.521,24.1472,83.3402,79.2772,2,28179,0.275627,0.9734,False,False,False
+TPU,high,3 bf16 passes,1,MONAI buffered (buffer_steps=1),6,73.5363,12.256,12.2081,12.3381,0.0815924,293.733,15.9921,406.25,399.463,6,240,0.00234751,0.9991,True,True,False
+TPU,highest,6 bf16 passes,1,MONAI buffered (buffer_steps=1),6,108.17,18.0283,16.9499,18.3173,0.0554682,199.686,10.8718,532.345,523.36,6,19,0.000185844,0.9998,True,True,True

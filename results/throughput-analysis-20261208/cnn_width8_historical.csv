@@ -1,0 +1,13 @@
+source,session,platform,framework,width,matmul_precision,batch_sizes_measured,batch_sizes_failed,batch_size,median_ms,patches_per_s
+throughput-analysis-20261206/exp1_best.csv (historical; weights not the shared files),carc-a100-20261130-459e320,A100 (USC CARC),jax,8,default,250 1000 2000 10000,10000,1000,309.469,32313.4
+throughput-analysis-20261206/exp1_best.csv (historical; weights not the shared files),carc-a100-20261130-459e320,A100 (USC CARC),jax,8,high,250 1000 2000 10000,10000,2000,309.636,32296.0
+throughput-analysis-20261206/exp1_best.csv (historical; weights not the shared files),carc-a100-20261130-459e320,A100 (USC CARC),jax,8,highest,250 1000 2000 10000,10000,2000,1829.05,5467.32
+throughput-analysis-20261206/exp1_best.csv (historical; weights not the shared files),carc-a100-20261203-459e320,A100 (USC CARC),jax,8,default,250 1000 2000 10000,10000,1000,312.392,32011.0
+throughput-analysis-20261206/exp1_best.csv (historical; weights not the shared files),carc-a100-20261203-459e320,A100 (USC CARC),jax,8,high,250 1000 2000 10000,10000,1000,313.557,31892.1
+throughput-analysis-20261206/exp1_best.csv (historical; weights not the shared files),carc-a100-20261203-459e320,A100 (USC CARC),jax,8,highest,250 1000 2000 10000,10000,2000,1856.04,5387.83
+throughput-analysis-20261206/exp1_best.csv (historical; weights not the shared files),cloud-v6e-20261119-width-e90a44e,TPU v6e-1,jax,8,default,250 1000 2000 10000,,250,82.5563,121129.0
+throughput-analysis-20261206/exp1_best.csv (historical; weights not the shared files),cloud-v6e-20261119-width-e90a44e,TPU v6e-1,jax,8,default,250 1000 2000 10000,,250,90.5792,110401.0
+throughput-analysis-20261206/exp1_best.csv (historical; weights not the shared files),cloud-v6e-20261119-width-e90a44e,TPU v6e-1,jax,8,highest,250 1000 2000 10000,,2000,243.963,40989.8
+throughput-analysis-20261206/exp1_best.csv (historical; weights not the shared files),cloud-v6e-20261123-high-5ecfed0,TPU v6e-1,jax,8,default,250 1000 2000 10000,,250,90.6086,110365.0
+throughput-analysis-20261206/exp1_best.csv (historical; weights not the shared files),cloud-v6e-20261123-high-5ecfed0,TPU v6e-1,jax,8,high,250 1000 2000 10000,,250,164.273,60874.2
+throughput-analysis-20261206/exp1_best.csv (historical; weights not the shared files),cloud-v6e-20261123-high-5ecfed0,TPU v6e-1,jax,8,highest,250 1000 2000 10000,,2000,243.908,40999.1

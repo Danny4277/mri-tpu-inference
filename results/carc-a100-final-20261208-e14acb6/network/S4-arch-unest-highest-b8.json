@@ -1,0 +1,114 @@
+{
+ "batch": 8,
+ "cpu_reference_s": 14.957452406175435,
+ "device": "cuda",
+ "dtype": "fp32",
+ "error": null,
+ "error_vs_cpu_fp32": {
+  "max_abs": 0.00024455785751342773,
+  "pct_label_differs": 0.0003532127097800926,
+  "rel_l2": 2.540534709927303e-06,
+  "voxels_label_differs": 25
+ },
+ "first_call_s": 48.987554798834026,
+ "flags": {
+  "cuda_matmul_tf32": false,
+  "cudnn_benchmark": true,
+  "cudnn_tf32": false,
+  "float32_matmul_precision": "highest"
+ },
+ "flops": {
+  "conv_gflops": 433.535,
+  "matmul_gflops": 31.766,
+  "matmul_share": 0.0683,
+  "other_gflops": 0.0,
+  "total_gflops": 465.3
+ },
+ "instrumentation": {
+  "nvtx": false,
+  "profiled": false,
+  "record_memory": true
+ },
+ "max_ms": 299.90460677072406,
+ "median_ms": 299.0084339398891,
+ "median_ms_per_window": 37.376054242486134,
+ "memory": {
+  "device_total_bytes": 42404806656,
+  "first_call_peak_allocated_bytes": 21163187200,
+  "first_call_peak_reserved_bytes": 21248344064,
+  "host_peak_rss_bytes": 6228672512,
+  "timed_peak_allocated_bytes": 5087992832,
+  "timed_peak_reserved_bytes": 8868855808
+ },
+ "min_ms": 297.56644926965237,
+ "model": "unest",
+ "params": 87205158,
+ "precision": "highest",
+ "status": "ok",
+ "times_ms": [
+  297.56644926965237,
+  299.118775408715,
+  298.65979589521885,
+  298.3060237020254,
+  298.2135098427534,
+  299.59878511726856,
+  298.39738504961133,
+  299.18397683650255,
+  297.780339140445,
+  299.0182777866721,
+  299.27079984918237,
+  298.99859009310603,
+  298.4986938536167,
+  298.52476296946406,
+  299.1495542228222,
+  299.2716818116605,
+  298.62493090331554,
+  299.23689598217607,
+  299.90460677072406,
+  299.1528701968491
+ ],
+ "torch": "2.13.0+cu130",
+ "window_starts": [
+  [
+   28,
+   60,
+   0
+  ],
+  [
+   56,
+   28,
+   0
+  ],
+  [
+   56,
+   60,
+   0
+  ],
+  [
+   84,
+   28,
+   0
+  ],
+  [
+   84,
+   60,
+   0
+  ],
+  [
+   112,
+   28,
+   0
+  ],
+  [
+   112,
+   60,
+   0
+  ],
+  [
+   140,
+   28,
+   0
+  ]
+ ],
+ "windows": 8
+}

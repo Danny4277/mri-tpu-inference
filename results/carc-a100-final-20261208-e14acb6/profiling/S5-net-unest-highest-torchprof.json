@@ -1,0 +1,64 @@
+{
+ "cpu_reference_s": 5.512630674988031,
+ "device": "cuda",
+ "dtype": "fp32",
+ "error": null,
+ "error_vs_cpu_fp32": {
+  "max_abs": 0.00030553340911865234,
+  "pct_label_differs": 0.0005086263020833334,
+  "rel_l2": 2.763249911371845e-06,
+  "voxels_label_differs": 9
+ },
+ "first_call_s": 26.525213977787644,
+ "flags": {
+  "cuda_matmul_tf32": false,
+  "cudnn_benchmark": true,
+  "cudnn_tf32": false,
+  "float32_matmul_precision": "highest"
+ },
+ "flops": {
+  "conv_gflops": 433.535,
+  "matmul_gflops": 31.766,
+  "matmul_share": 0.0683,
+  "other_gflops": 0.0,
+  "total_gflops": 465.3
+ },
+ "instrumentation": {
+  "nvtx": false,
+  "profiled": true,
+  "record_memory": false
+ },
+ "max_ms": 78.02413683384657,
+ "median_ms": 77.40276819095016,
+ "min_ms": 76.39471394941211,
+ "model": "unest",
+ "params": 87205158,
+ "precision": "highest",
+ "status": "ok",
+ "times_ms": [
+  77.52665504813194,
+  77.80365413054824,
+  77.54338718950748,
+  76.39471394941211,
+  76.83164300397038,
+  77.27888133376837,
+  77.65233004465699,
+  78.02413683384657,
+  77.19344086945057,
+  76.61307416856289
+ ],
+ "torch": "2.13.0+cu130",
+ "window_starts": [
+  [
+   28,
+   60,
+   0
+  ],
+  [
+   140,
+   28,
+   0
+  ]
+ ],
+ "windows": 2
+}

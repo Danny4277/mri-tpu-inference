@@ -1,0 +1,52 @@
+{
+ "cpu_fp32_label_references": {
+  "pilot": {
+   "path": "results/exp2-unest-20261117/seg-cpu-eager-20261116T235626Z/outputs/fp32.npy",
+   "sha256": "0225198e5115bfc6d834465adc7a6bda36594f68700595e90d710baf8e5acb18"
+  },
+  "sub-01": {
+   "path": "results/exp2-scans-20261123-1f991e0/cpu_reference/sub-01/seg-cpu-eager-sw1-20261123T080356Z/outputs/fp32.npy",
+   "sha256": "17701e2a8aa1636b842a735be2347bc6078d4337aced5d8b0b400ec502556eb8"
+  },
+  "sub-02": {
+   "path": "results/exp2-scans-20261123-1f991e0/cpu_reference/sub-02/seg-cpu-eager-sw1-20261123T080942Z/outputs/fp32.npy",
+   "sha256": "5cd35e74ab8f0ed3c06306b9bb266be02c910417cb094738cf577abd590f1bc9"
+  },
+  "sub-03": {
+   "path": "results/exp2-scans-20261123-1f991e0/cpu_reference/sub-03/seg-cpu-eager-sw1-20261123T081524Z/outputs/fp32.npy",
+   "sha256": "3385cd598fd747cef70779df59f6f7307fd6ba54b79049ca407b949cb2388ca4"
+  },
+  "sub-04": {
+   "path": "results/exp2-scans-20261123-1f991e0/cpu_reference/sub-04/seg-cpu-eager-sw1-20261123T082049Z/outputs/fp32.npy",
+   "sha256": "5ef35a27ed45356c489295636fdf6cc51793f82b806218a585a8403462f42074"
+  },
+  "sub-05": {
+   "path": "results/exp2-scans-20261123-1f991e0/cpu_reference/sub-05/seg-cpu-eager-sw1-20261123T082543Z/outputs/fp32.npy",
+   "sha256": "c830703275fe01980978770018716cba9ad6e5f6e2f489ffc9f3d143656e315b"
+  }
+ },
+ "pilot_sensitivity_reference": {
+  "path": "results/exp2-scans-20261123-1f991e0/cpu_reference/pilot-sw1/seg-cpu-eager-sw1-20261123T083108Z/outputs/fp32.npy",
+  "sha256": "7d320734634b89d76f2e818acfb47061388cc181e54f4bc93b96a1629cc442ec"
+ },
+ "tpu_label_maps": {
+  "pilot/default": "results/exp2-stitch-precision-20261126-459e320/pilot/fix-default",
+  "pilot/high": "results/exp2-stitch-precision-20261126-459e320/pilot/fix-high",
+  "pilot/highest": "results/exp2-stitch-precision-20261126-459e320/pilot/fix-highest",
+  "sub-01/default": "results/exp2-stitch-scans-20261125-899564e/sub-01/monai_buf1-fp32",
+  "sub-01/high": "results/exp2-stitch-precision-20261126-459e320/sub-01/fix-high",
+  "sub-01/highest": "results/exp2-stitch-precision-20261126-459e320/sub-01/fix-highest",
+  "sub-02/default": "results/exp2-stitch-scans-20261125-899564e/sub-02/monai_buf1-fp32",
+  "sub-02/high": "results/exp2-stitch-precision-20261126-459e320/sub-02/fix-high",
+  "sub-02/highest": "results/exp2-stitch-precision-20261126-459e320/sub-02/fix-highest",
+  "sub-03/default": "results/exp2-stitch-scans-20261125-899564e/sub-03/monai_buf1-fp32",
+  "sub-03/high": "results/exp2-stitch-precision-20261126-459e320/sub-03/fix-high",
+  "sub-03/highest": "results/exp2-stitch-precision-20261126-459e320/sub-03/fix-highest",
+  "sub-04/default": "results/exp2-stitch-scans-20261125-899564e/sub-04/monai_buf1-fp32",
+  "sub-04/high": "results/exp2-stitch-precision-20261126-459e320/sub-04/fix-high",
+  "sub-04/highest": "results/exp2-stitch-precision-20261126-459e320/sub-04/fix-highest",
+  "sub-05/default": "results/exp2-stitch-scans-20261125-899564e/sub-05/monai_buf1-fp32",
+  "sub-05/high": "results/exp2-stitch-precision-20261126-459e320/sub-05/fix-high",
+  "sub-05/highest": "results/exp2-stitch-precision-20261126-459e320/sub-05/fix-highest"
+ }
+}

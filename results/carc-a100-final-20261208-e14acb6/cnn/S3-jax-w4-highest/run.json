@@ -1,0 +1,50 @@
+{
+ "config": {
+  "batch_sizes": [
+   250,
+   1000,
+   2000,
+   10000
+  ],
+  "command": "bench",
+  "compile_dynamic": "false",
+  "device": "cuda",
+  "dtypes": [
+   "fp32"
+  ],
+  "framework": "jax",
+  "gather": "slice",
+  "matmul_precision": "highest",
+  "mode": "compile",
+  "num_patches": 10000,
+  "out": "<cluster path>",
+  "patch_size": 32,
+  "profile_dir": null,
+  "repeats": 10,
+  "scan": null,
+  "seed": 42,
+  "warmup": 2,
+  "weights": "weights/width4.npz"
+ },
+ "environment": {
+  "colab": false,
+  "cpu_count": 64,
+  "device_kind": "NVIDIA A100-PCIE-40GB",
+  "env_flags": {},
+  "machine": "x86_64",
+  "packages": {
+   "flax": "0.12.12",
+   "jax": "0.12.1",
+   "jaxlib": "0.12.1",
+   "libtpu": null,
+   "nibabel": "5.5.0",
+   "numpy": "2.5.5",
+   "torch": "2.13.0",
+   "torch_tpu": null
+  },
+  "platform": "Linux-4.18.0-553.126.1.el8_10.x86_64-x86_64-with-glibc2.28",
+  "python": "3.12.16",
+  "timestamp_utc": "2026-12-08T11:03:56.332547+00:00"
+ },
+ "peak_memory_bytes_session": 23575032832
+}

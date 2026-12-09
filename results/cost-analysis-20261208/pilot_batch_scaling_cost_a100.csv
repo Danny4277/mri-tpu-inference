@@ -1,0 +1,13 @@
+scope,precision,windows_per_batch,median_s_per_scan,usd_per_1000_scans_warm,voxels_vs_cpu,basis
+pilot scan only (A100); not a six-scan result,default,1,3.91644,3.99628,1954,"projected: measured on A100-PCIE-40GB, priced as a2-highgpu-1g (A100-SXM4-40GB); not measured on an A2 VM"
+pilot scan only (A100); not a six-scan result,default,2,3.66178,3.73642,1966,"projected: measured on A100-PCIE-40GB, priced as a2-highgpu-1g (A100-SXM4-40GB); not measured on an A2 VM"
+pilot scan only (A100); not a six-scan result,default,4,3.49286,3.56406,1940,"projected: measured on A100-PCIE-40GB, priced as a2-highgpu-1g (A100-SXM4-40GB); not measured on an A2 VM"
+pilot scan only (A100); not a six-scan result,default,8,3.81888,3.89673,1972,"projected: measured on A100-PCIE-40GB, priced as a2-highgpu-1g (A100-SXM4-40GB); not measured on an A2 VM"
+pilot scan only (A100); not a six-scan result,high,1,3.44864,3.51894,2564,"projected: measured on A100-PCIE-40GB, priced as a2-highgpu-1g (A100-SXM4-40GB); not measured on an A2 VM"
+pilot scan only (A100); not a six-scan result,high,2,3.24664,3.31282,2620,"projected: measured on A100-PCIE-40GB, priced as a2-highgpu-1g (A100-SXM4-40GB); not measured on an A2 VM"
+pilot scan only (A100); not a six-scan result,high,4,3.10865,3.17202,2539,"projected: measured on A100-PCIE-40GB, priced as a2-highgpu-1g (A100-SXM4-40GB); not measured on an A2 VM"
+pilot scan only (A100); not a six-scan result,high,8,3.396,3.46523,2570,"projected: measured on A100-PCIE-40GB, priced as a2-highgpu-1g (A100-SXM4-40GB); not measured on an A2 VM"
+pilot scan only (A100); not a six-scan result,highest,1,15.673,15.9925,5,"projected: measured on A100-PCIE-40GB, priced as a2-highgpu-1g (A100-SXM4-40GB); not measured on an A2 VM"
+pilot scan only (A100); not a six-scan result,highest,2,14.0331,14.3192,8,"projected: measured on A100-PCIE-40GB, priced as a2-highgpu-1g (A100-SXM4-40GB); not measured on an A2 VM"
+pilot scan only (A100); not a six-scan result,highest,4,10.5362,10.751,6,"projected: measured on A100-PCIE-40GB, priced as a2-highgpu-1g (A100-SXM4-40GB); not measured on an A2 VM"
+pilot scan only (A100); not a six-scan result,highest,8,8.84217,9.02242,12,"projected: measured on A100-PCIE-40GB, priced as a2-highgpu-1g (A100-SXM4-40GB); not measured on an A2 VM"

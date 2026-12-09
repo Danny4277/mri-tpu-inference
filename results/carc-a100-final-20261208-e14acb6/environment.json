@@ -1,0 +1,34 @@
+{
+ "cpus": 4,
+ "cuda_driver_api": "13.0",
+ "driver": "580.159.04",
+ "execution_commit": "e14acb622b50b20ebb5f3623286e0742099b6286",
+ "gpu": "NVIDIA A100-PCIE-40GB",
+ "gpu_memory_mib": 40960,
+ "gpus": 1,
+ "host_memory_reserved_mb": 65536,
+ "packages": {
+  "einops": "0.8.2",
+  "flax": "0.12.12",
+  "jax": "0.12.1",
+  "jaxlib": "0.12.1",
+  "monai": "1.6.1",
+  "nibabel": "5.5.0",
+  "numpy": "2.5.5",
+  "torch": "2.13.0"
+ },
+ "platform": "Linux x86_64 (Rocky 8 kernel, glibc 2.28)",
+ "python": "3.12.16",
+ "thread_env": {
+  "MKL_NUM_THREADS": "4",
+  "NUMEXPR_NUM_THREADS": "4",
+  "OMP_NUM_THREADS": "4",
+  "OPENBLAS_NUM_THREADS": "4"
+ },
+ "torch_build": "2.13.0+cu130",
+ "torchinductor_caches": {
+  "TORCHINDUCTOR_AUTOGRAD_CACHE": "0",
+  "TORCHINDUCTOR_FX_GRAPH_CACHE": "0",
+  "cache_dir": "fresh per step"
+ }
+}

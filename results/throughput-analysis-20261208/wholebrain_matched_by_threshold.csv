@@ -1,0 +1,4 @@
+comparison,threshold,a100_precision,a100_mean_s_per_scan,a100_scans_per_hour_equiv,a100_worst_voxels,tpu_precision,tpu_mean_s_per_scan,tpu_scans_per_hour_equiv,tpu_worst_voxels,faster_aggregate,ratio_aggregate,every_scan_eligible_a100,every_scan_eligible_tpu,scans_where_aggregate_winner_is_faster,faster_on_every_scan,per_scan_ratio_min,per_scan_ratio_max
+"matched: 1 window/batch, buffered stitching, same six scans and weights",<=0.03% voxels,high,3.44328,1045.51,2956,high,12.256,293.733,240,A100,3.55941,True,True,6,True,3.54216,3.58331
+"matched: 1 window/batch, buffered stitching, same six scans and weights",<=0.003% voxels,highest,15.7392,228.728,9,high,12.256,293.733,240,TPU,1.2842,True,True,6,True,1.27029,1.29057
+"matched: 1 window/batch, buffered stitching, same six scans and weights",<=20 voxels,highest,15.7392,228.728,9,highest,18.0283,199.686,19,A100,1.14544,True,True,6,True,1.07581,1.16358

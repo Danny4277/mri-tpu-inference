@@ -1,0 +1,42 @@
+{
+ "device": "cuda",
+ "dtype": "fp32",
+ "error": null,
+ "flags": {
+  "cuda_matmul_tf32": false,
+  "cudnn_benchmark": true,
+  "cudnn_tf32": false,
+  "float32_matmul_precision": "highest"
+ },
+ "instrumentation": {
+  "nvtx": false,
+  "profiled": false,
+  "record_memory": true
+ },
+ "median_s": 10.53620321303606,
+ "memory": {
+  "device_total_bytes": 42404806656,
+  "first_call_peak_allocated_bytes": 20952043008,
+  "first_call_peak_reserved_bytes": 20977811456,
+  "host_peak_rss_bytes": 2100523008,
+  "timed_peak_allocated_bytes": 12200877056,
+  "timed_peak_reserved_bytes": 15692988416
+ },
+ "precision": "highest",
+ "scan": "pilot",
+ "shape": [
+  256,
+  156,
+  256
+ ],
+ "status": "ok",
+ "sw_batch_size": 4,
+ "times_s": [
+  10.512716084253043,
+  10.53620321303606,
+  10.55327004706487
+ ],
+ "torch": "2.13.0+cu130",
+ "variant": "monai_buf1",
+ "warmup_s": 48.0799343730323
+}

@@ -1,0 +1,4 @@
+comparison,threshold,tpu_precision,a100_precision,tpu_usd_per_1000_scans,a100_usd_per_1000_scans,cheaper,cost_ratio,breakeven_tpu_over_a100_price_warm,list_price_ratio,tpu_usd_per_1000_scans_spot,a100_usd_per_1000_scans_spot,cheaper_spot
+"matched: 1 window/batch, buffered stitching, six scans",<=0.03% voxels,high,high,9.192,3.51347,A100,2.61622,0.280946,0.735017,2.1651,2.10806,A100
+"matched: 1 window/batch, buffered stitching, six scans",<=0.003% voxels,high,highest,9.192,16.06,TPU,1.74718,1.2842,0.735017,2.1651,9.63593,TPU
+"matched: 1 window/batch, buffered stitching, six scans",<=20 voxels,highest,highest,13.5212,16.06,TPU,1.18777,0.873027,0.735017,3.18481,9.63593,TPU
