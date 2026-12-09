@@ -54,6 +54,8 @@ One 133-class FP32 output volume for one brain is 5.4 GB. Datasheets quote peak 
 5. **Agreement-constrained throughput and cost analyses** separating warm latency, first-call overhead and projected cost.
 6. **A record of compiler behavior that changes results**: eager fallback, recompilation, cache reuse across precisions, compile failures.
 
+**Functional versus performance portability.** Experiments 2 and 3 ran MONAI's PyTorch segmentation networks on the TPU through TorchTPU, a recently released native PyTorch backend for Cloud TPUs, without reimplementing them in JAX. PyTorch could already run on TPUs through PyTorch/XLA; TorchTPU's announcement presents the new backend as needing only minimal code changes, such as moving a model to the `tpu` device instead of `cuda`. The same announcement states that such a change alone does not achieve peak TPU performance, because a model's shapes, sharding and operations may be skewed toward GPU architectures ([Introducing TorchTPU](https://pytorch.org/blog/introducing-torchtpu/); [TorchTPU introduction](https://torchtpu.readthedocs.io/en/latest/intro_to_torchtpu/)). Many existing medical imaging workflows were developed and evaluated on GPUs; the UNesT bundle used here documents training and inference on a GPU with at least 24 GB of memory ([bundle documentation](https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/blob/main/docs/README.md)). This study therefore separates *functional portability* (the model runs on the TPU and its outputs agree with a reference) from *performance portability* (it runs efficiently there). The measured pipeline is not an unmodified port: it adds compilation, a fixed batch of one window, explicit precision settings and, after profiling, buffered stitching. Its results describe that configuration, not the limit of what TPU-aware optimization could reach.
+
 ---
 
 ## 03 — Experimental methodology
@@ -329,6 +331,8 @@ Sources: [UNesT profile](results/exp2-profile-20261125-d1ac7e0/), [A100 profiles
 
 **Future work:** A100 CNN coverage at widths 1 and 8 across precisions and batch sizes; TPU whole-brain batching above 1 window; memory-aware stitching; layout work on the full-resolution convolutions; buffered-path TPU profiling and A100 hardware-counter profiling; repeated sessions; newer accelerators and more datasets.
 
+**TPU-aware optimization of existing PyTorch models.** A systematic study of how far existing PyTorch medical imaging models can be optimized for TPUs while staying in PyTorch: channels-last tensor layouts, which TorchTPU's documentation recommends over PyTorch's default channel-first layout for CNNs; window batch sizes and shapes the compiler accepts; fused accumulation of window outputs; targeted work on the convolutions that dominate network time; precision chosen per operation from the required agreement threshold; and, where compiled code stays inefficient, custom Pallas kernels called from PyTorch ([TorchTPU: custom kernels](https://torchtpu.readthedocs.io/en/latest/custom_kernels/)). These are hypotheses to test, not measured results; a TPU-specific redesign is not guaranteed to be faster.
+
 ---
 
 ## 13 — Reproduction, repository and references
@@ -372,7 +376,8 @@ tests/               CPU-only pytest suite
 - Gorgolewski KJ, Storkey A, Bastin ME, Whittle IR, Wardlaw JM, Pernet CR. *A test-retest fMRI dataset for motor, language and spatial attention functions* ([PMC3641991](http://www.ncbi.nlm.nih.gov/pmc/articles/PMC3641991/)). Dataset: [OpenNeuro ds000114](https://openneuro.org/datasets/ds000114), doi:10.18112/openneuro.ds000114.v1.0.2, CC0.
 - MONAI Consortium, *wholeBrainSeg_Large_UNEST_segmentation*, bundle version 0.2.7, Apache-2.0: [Hugging Face tag 0.2.7](https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/tree/0.2.7) and [Model Zoo at commit 55fc1da](https://github.com/Project-MONAI/model-zoo/tree/55fc1da849a70ed35d2900561429c042a86d65de/models/wholeBrainSeg_Large_UNEST_segmentation); weights pinned by SHA-256 in `seg.py`. The bundle cites Yu et al., arXiv:2203.02430 (2022); Zhang et al., AAAI 2022; Huo et al., *NeuroImage* 194 (2019).
 - [Cloud TPU v6e](https://docs.cloud.google.com/tpu/docs/v6e) and [Cloud TPU pricing](https://cloud.google.com/tpu/pricing).
-- TorchTPU: [numerical precision](https://torchtpu.readthedocs.io/en/latest/numerical_precision/), [Introducing TorchTPU](https://pytorch.org/blog/introducing-torchtpu/).
+- TorchTPU: [Introducing TorchTPU](https://pytorch.org/blog/introducing-torchtpu/), [introduction](https://torchtpu.readthedocs.io/en/latest/intro_to_torchtpu/), [numerical precision](https://torchtpu.readthedocs.io/en/latest/numerical_precision/), [custom kernels](https://torchtpu.readthedocs.io/en/latest/custom_kernels/).
+- MONAI UNesT bundle [documentation](https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/blob/main/docs/README.md).
 - [MONAI](https://github.com/Project-MONAI/MONAI) 1.6.1 and [XProf](https://github.com/openxla/xprof).
 
 </details>

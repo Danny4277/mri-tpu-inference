@@ -174,6 +174,21 @@ Paths in rows 85–112 are relative to `results/`. Rows 5–8, 26–28, 32, 44�
 | 111 | A100 device-to-host copy | 1 copy per scan: 1.84 ms at 1 window/batch, highest; 3.40 ms at 4 windows/batch, default | trace events | `carc-a100-final-20261208-e14acb6/``profiling_summary.csv` | M | — | ✔ |
 | 112 | A100 profiling coverage | Nsight Compute skipped (counters not permitted); 3 Nsight Systems reports preserved, not analyzed; network-only convolution shares 88.6/87.0% (highest), 49.8/36.7% (default) for UNesT/SwinUNETR-48 | Dec 8 | `carc-a100-final-20261208-e14acb6/``profiling_inventory.csv`, `probe.json` | M | not comparable with the TPU XProf profile (synthetic input, original stitching, default precision) | ✔ Q |
 
+## Research context: TorchTPU and portability (2026-12-09)
+
+Documentation claims, not measurements. Sources read 2026-12-09.
+
+| # | Claim | Value | Conditions | Source | Type | Limitations | Status |
+|---|---|---|---|---|---|---|---|
+| 113 | TorchTPU is a native PyTorch backend for Cloud TPUs; existing workloads move with minimal code changes (e.g. device `cuda` → `tpu`) | — | TorchTPU docs, "latest" | [Introducing TorchTPU](https://pytorch.org/blog/introducing-torchtpu/) (page last updated 2026-10-21); [TorchTPU introduction](https://torchtpu.readthedocs.io/en/latest/intro_to_torchtpu/) | C | vendor documentation | ✔ |
+| 114 | That change alone does not achieve peak TPU performance; shapes, sharding and ops may be skewed toward a GPU architecture | — | announcement wording | [Introducing TorchTPU](https://pytorch.org/blog/introducing-torchtpu/) | C | the announcement's performance demonstrations use other workloads and hardware; not tested here | ✔ Q |
+| 115 | PyTorch ran on TPUs before TorchTPU, through PyTorch/XLA (introduced 2020) | — | announcement wording | [Introducing TorchTPU](https://pytorch.org/blog/introducing-torchtpu/) | C | — | ✔ |
+| 116 | Experiments 2 and 3 ran MONAI's PyTorch networks on the TPU through TorchTPU 0.3.0, without a JAX reimplementation | — | software table, §03 | README §03; `src/mri_tpu_bench/seg.py`, `scripts/arch_pilot.py` | C | pipeline adds compilation, 1 window/batch, explicit precision, buffered stitching (rows 29–36, 61) | ✔ |
+| 117 | UNesT bundle documents training and inference on at least one 24 GB GPU | — | bundle docs, `main` | [bundle README](https://huggingface.co/MONAI/wholeBrainSeg_Large_UNEST_segmentation/blob/main/docs/README.md) | C | no GPU model named; the bundle does not say it was designed or optimized for GPUs | ✔ Q |
+| 118 | TorchTPU docs call PyTorch's default channel-first layout very inefficient for CNNs on TPU and recommend channel-last | — | docs, "latest" | [TorchTPU introduction](https://torchtpu.readthedocs.io/en/latest/intro_to_torchtpu/) | C | not measured on these models | ✔ |
+| 119 | TorchTPU can call Pallas kernels written in JAX from PyTorch (`torch.tpu.pallas.jax_op`) | — | docs, "latest" | [TorchTPU: custom kernels](https://torchtpu.readthedocs.io/en/latest/custom_kernels/) | C | — | ✔ |
+| 120 | Layout, compiler-aware batching, fused accumulation, targeted convolution work, precision-aware inference and custom kernels may improve TPU performance | — | future work | — | H | hypotheses; no gains measured or guaranteed | Q |
+
 ## Figures (Task 7B)
 
 Each figure draws only values listed in the rows above or in its committed input file. See `assets/figures/SOURCES.md`.
