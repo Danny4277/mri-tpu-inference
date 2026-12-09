@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="t d">
 <title id="t">Whole-brain throughput and projected cost</title>
-<desc id="d">Left: first-call and warm latency per scan, with derived equivalent sequential scans per hour, for the TPU configurations and the A100 at 4 windows per batch (best available) and 1 window per batch (matched execution). Middle: projected warm cost per 1,000 scans at us-east1 list prices (2026-12-06): TPU 9.19, 9.19 and 13.52 dollars; A100 best available 3.15, 11.16 and 11.16; A100 matched 3.51, 16.06 and 16.06 at the three thresholds. Right: projected compile-once cost per scan against workload size at the at-most-0.003% threshold; the TPU becomes cheaper than the best-available A100 from 137 scans and than the matched A100 from 38 scans.</desc>
+<desc id="d">Left: first-call and warm latency per scan, with derived equivalent sequential scans per hour, for the TPU configurations and the A100 at 4 windows per batch (best available) and 1 window per batch (matched execution). Middle: projected warm cost per 1,000 scans at us-east1 list prices (2026-12-06): TPU 9.19, 9.19 and 13.52 dollars; A100 best available 3.15, 11.16 and 11.16; A100 matched 3.51, 16.06 and 16.06 at the three thresholds. Right: projected compile-once cost per scan against workload size at the at-most-0.003% threshold; a cost model projects the TPU becoming cheaper than the best-available A100 from about 137 scans and than the matched A100 from about 38 scans (approximate projections under stated assumptions).</desc>
 
 <style>
   text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
@@ -144,7 +144,7 @@
 <text x="930" y="250.92" font-size="10" text-anchor="end" style="fill:#e07b00">A100 highest 1/batch (dashed)</text>
 <text x="696" y="314.05" font-size="10" text-anchor="start" style="fill:#e07b00">A100 highest 4/batch (solid)</text>
 <text x="690" y="380" font-size="10" text-anchor="start" class="muted">compile once: (first + (N−1)·warm) · price / N</text>
-<text x="690" y="393" font-size="10" text-anchor="start" class="muted">TPU cheaper from 38 scans (matched) or 137 (A100 batched)</text>
+<text x="690" y="393" font-size="10" text-anchor="start" class="muted">projected crossover ≈ 38 scans (matched), ≈ 137 (A100 batched)</text>
 <text x="690" y="406" font-size="10" text-anchor="start" class="muted">dots at N = 1, 6, 10, 100, 1,000</text>
 <text x="480" y="445" font-size="10" text-anchor="middle" class="muted">Projected: A100-PCIe timings priced as GCP a2-highgpu-1g (A100-SXM4) ($3.673/h); TPU v6e-1 $2.70/h; us-east1 on-demand list, 2026-12-06. Not expenditure.</text>
 </svg>

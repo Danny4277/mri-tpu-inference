@@ -26,7 +26,7 @@ byte-identical. `inputs.sha256` lists every file read.
   - Amortization uses the **largest cold first call** of each configuration.
   - Four TPU default first calls (sub-02..05, 13.6–14.4 s) reused a program compiled earlier in
     the same session (sub-01, 83.3 s). They are marked `cache hit` in
-    `wholebrain_matched_per_scan.csv` and are never used as a compile cost.
+    `wholebrain_matched_per_scan.csv` and are never used as first-call overhead.
   - A100 first calls are per process, with a fresh TorchInductor cache. Triton's kernel cache was not
     isolated.
 
@@ -82,7 +82,7 @@ questions and are not combined.**
 - **The same buffered configuration in two sessions** differed by +0.45% (default, 1 window/batch),
   +0.01% (default, 4 windows/batch) and −4.2% ("highest", 4 windows/batch).
 
-So buffered stitching does not measurably improve A100 latency. Between-session variation is larger
+So buffered stitching produced no measurable latency improvement in the tested A100 configurations. Between-session variation is larger
 than any stitching effect. On the TPU, the same change cut time by 18%.
 
 ## 4. Pilot-only batch scaling (A100; one scan, not a six-scan result)
@@ -141,7 +141,8 @@ against the same float64 references.
 - **The crossover depends on precision:**
   - default: between widths 1 and 2;
   - "high": between widths 2 and 4;
-  - "highest": the TPU leads at every width measured on both chips (2, 4 and 8).
+  - "highest": the TPU leads at every jointly tested width (2, 4 and 8); the crossover location
+    is not established (width 1 "highest" not measured on the A100).
 - **Matched batch** (`cnn_matched_batch.csv`) gives the same direction as the best-tested comparison
   in every row. Two rows are near ties: width 1 default and width 2 "high", both at batch 250
   (A100 1.001× and 1.005×).

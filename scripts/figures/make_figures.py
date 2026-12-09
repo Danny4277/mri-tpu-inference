@@ -671,8 +671,9 @@ def throughput_cost() -> None:
         "batch (matched execution). Middle: projected warm cost per 1,000 scans at us-east1 list prices "
         "(2026-12-06): TPU 9.19, 9.19 and 13.52 dollars; A100 best available 3.15, 11.16 and 11.16; A100 "
         "matched 3.51, 16.06 and 16.06 at the three thresholds. Right: projected compile-once cost per "
-        "scan against workload size at the at-most-0.003% threshold; the TPU becomes cheaper than the "
-        "best-available A100 from 137 scans and than the matched A100 from 38 scans.",
+        "scan against workload size at the at-most-0.003% threshold; a cost model projects the TPU "
+        "becoming cheaper than the best-available A100 from about 137 scans and than the matched A100 "
+        "from about 38 scans (approximate projections under stated assumptions).",
     )
     # (a) first call vs warm, log scale
     x = LogAxis(1, 1000, 150, 300)
@@ -797,7 +798,11 @@ def throughput_cost() -> None:
     s.text(xc(1) + 6, yc(0.0065), "A100 highest 4/batch (solid)", size=10, fill=A100)
     s.text(690, 380, "compile once: (first + (N−1)·warm) · price / N", size=10, cls="muted")
     s.text(
-        690, 393, "TPU cheaper from 38 scans (matched) or 137 (A100 batched)", size=10, cls="muted"
+        690,
+        393,
+        "projected crossover ≈ 38 scans (matched), ≈ 137 (A100 batched)",
+        size=10,
+        cls="muted",
     )
     s.text(690, 406, "dots at N = 1, 6, 10, 100, 1,000", size=10, cls="muted")
     s.text(

@@ -57,6 +57,9 @@ With the A100 at 4 windows/batch and default stitching:
 
 ## Compile-once crossovers (`breakeven_workload.csv`)
 
+These are approximate model projections under the assumptions below, not experimentally
+established thresholds.
+
 | Comparison | Pair | Cheaper at 1 scan | Cheaper at large n | Crossover |
 |---|---|---|---|---|
 | Best available (2026-12-06 inputs, recomputed) | TPU "high" 1/batch vs A100 "highest" 4/batch | A100 | TPU | **136.04 → 137 scans** (reproduces the earlier figure) |
@@ -65,10 +68,10 @@ With the A100 at 4 windows/batch and default stitching:
 | Matched execution | TPU "high" or "highest" vs A100 default or "high" | A100 | A100 | none: the A100 is cheaper at every n |
 
 - **The old 137-scan figure applies only to the best-available pairing.** Under matched execution,
-  the TPU "high" configuration overtakes A100 "highest" after about 38 scans, because the A100 at
+  the model projects TPU "high" overtaking A100 "highest" after roughly 38 scans, because the A100 at
   1 window/batch is slower than at 4.
 - **The comparison that decides depends on whether batching is allowed.** In the best-available
-  comparison, where the A100 batches 4 windows, the crossover is 137 scans.
+  comparison, where the A100 batches 4 windows, the projected crossover is roughly 137 scans.
 - **Assumptions:** one uninterrupted process compiles once and reuses its program; the 2026-12-06
   prices; no other overheads.
 

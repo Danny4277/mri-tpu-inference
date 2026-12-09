@@ -40,7 +40,7 @@ CSCI 596 — Scientific Computing and Visualization
 | Precision is a dial on agreement | On the TPU CNN, "high" cuts maximum error against float64 **176–239×** and "highest" **14,298–24,284×** vs default; no systematic numerical error growth across the tested widths. | Measured |
 | Stitching dominated the TPU pipeline | **58.4%** of profiled device time was stitching and weighting, **41.2%** the network; one MONAI argument cut latency **18.4%** with identical labels. | Measured |
 | Stitching was a TPU bottleneck, not a GPU one | On the A100, buffered stitching changed latency by under 0.4%; at FP32 "highest", convolution took **86%** of profiled GPU time. | Measured |
-| Cost depends on agreement and workload | At ≤ 0.003% disagreement the TPU's warm cost per scan is **17.6% lower** than the best-available A100 configuration and **42.8% lower** under matched execution; with first-call overhead it is cheaper from **137** or **38 scans** per compiled session, respectively. | Projected |
+| Cost depends on agreement and workload | At ≤ 0.003% disagreement the TPU's warm cost per scan is **17.6% lower** than the best-available A100 configuration and **42.8% lower** under matched execution; with first-call overhead, a cost model projects it cheaper from roughly **137** or **38 scans** per compiled session, respectively (approximate projections under stated assumptions). | Projected |
 
 ---
 
@@ -88,7 +88,7 @@ One 133-class FP32 output volume for one brain is 5.4 GB. Datasheets quote peak 
 
 <sub>Left: historical sweep against a Colab A100 on different software, not used for primary ratios. Right: both chips load the same hash-verified weights, run JAX 0.12.1 and are checked against the same float64 references; backend compilers differ.</sub>
 
-- **The crossover depends on precision.** At default the A100 leads at 1× (1.09×) and the TPU from 2× (1.29×, then 2.22× at 4×). At "high" the A100 leads at 2× (1.09×) and the TPU at 4× (1.45×). At "highest" the TPU leads at every width measured on both chips: 1.89× at 2×, 4.26× at 4×, 7.67× at 8×.
+- **The crossover depends on precision.** At default the A100 leads at 1× (1.09×) and the TPU from 2× (1.29×, then 2.22× at 4×). At "high" the A100 leads at 2× (1.09×) and the TPU at 4× (1.45×). At "highest" the TPU leads at every jointly tested width (2×, 4×, 8×: 1.89×, 4.26×, 7.67×); where that crossover lies is not established, because width 1 "highest" was not measured on the A100.
 - **Scaling differs.** From 2× to 8× width at "highest", TPU time grew 2.7× and A100 time 11×. At width 1 the TPU spends ~31–34 of ~46 ms extracting patches ([trace provenance](results/cloud-v6e-20261119-width-e90a44e/PROFILES.md)); the crossover mechanism was not isolated.
 - **Coverage.** The A100 covers widths 2 and 4 at every precision and batch size; width 1 at default only; width 8 at "highest", batch 2,000 only, so its best width-8 batch was not established. This is not a full four-width factorial.
 
@@ -147,7 +147,7 @@ MONAI's pretrained UNesT (87M parameters) labels 133 structures. The bundle is c
 | ≤ 20 voxels | 18.03 s — "highest", 19 voxels | 15.74 s — "highest", 9 voxels | A100 1.15× | A100 1.08–1.16× on all 6 |
 
 - **By label** the A100 is faster at default (3.92 vs 8.12 s), "high" (3.6×) and "highest" (1.15×), and at default agrees 7–10× more closely with the CPU (0.015–0.023% vs 0.18–0.28% of voxels).
-- **Buffered stitching does nothing for the A100.** Within one session it was 0.07–0.36% *slower* than MONAI's default in all five pairs tested; the same configuration measured in two sessions differed by up to 4.2%. On the TPU the same change cut latency by 18%.
+- **Buffered stitching produced no measurable latency improvement in the tested A100 configurations.** Within one session it was 0.07–0.36% *slower* than MONAI's default in all five pairs tested; the same configuration measured in two sessions differed by up to 4.2%. On the TPU the same change cut latency by 18%.
 - **Batch scaling (A100, pilot scan only).** At "highest", 2, 4 and 8 windows per batch take 14.03, 10.54 and 8.84 s (12 voxels at 8); default and "high" are fastest at 4 (3.49 and 3.11 s). Timed peak GPU memory rose from 8.4 to 15.3 GiB allocated and 20.5 GiB reserved at 8, the largest size tested; that is not a capacity limit. These are one scan and are not mixed with six-scan results.
 
 Sources: [throughput analysis, Dec 8](results/throughput-analysis-20261208/), [final A100 job](results/carc-a100-final-20261208-e14acb6/), [throughput analysis, Dec 6](results/throughput-analysis-20261206/), [TPU six-scan precision sweep](results/exp2-stitch-precision-20261126-459e320/), [TPU six-scan stitching](results/exp2-stitch-scans-20261125-899564e/), [A100 run 2](results/carc-a100-20261203-459e320/), [compile probe](results/exp2-unest-20261123-compile-5ecfed0/).
@@ -219,7 +219,7 @@ Sources: [throughput analysis](results/throughput-analysis-20261206/), [TPU pilo
 
 ## 08 — Throughput and computational cost
 
-<p align="center"><img src="assets/figures/throughput-cost.svg" width="900" alt="Three panels. a: measured first-call and warm latency per scan, log scale: TPU high 406 and 12.26 s, TPU highest 532 and 18.03 s, A100 high at 1 window per batch 32 and 3.44 s and at 4 windows 23 and 3.09 s, A100 highest at 1 window 50 and 15.74 s and at 4 windows 38 and 10.94 s, with derived scans per hour. b: projected warm cost per 1,000 scans at the three thresholds: TPU 9.19, 9.19 and 13.52 dollars; A100 at 4 windows per batch 3.15, 11.16 and 11.16; A100 at 1 window per batch 3.51, 16.06 and 16.06. c: projected compile-once cost per scan against workload size at the 0.003 percent threshold; the TPU becomes cheaper than A100 highest at 1 window per batch from 38 scans and than A100 highest at 4 windows from 137 scans."></p>
+<p align="center"><img src="assets/figures/throughput-cost.svg" width="900" alt="Three panels. a: measured first-call and warm latency per scan, log scale: TPU high 406 and 12.26 s, TPU highest 532 and 18.03 s, A100 high at 1 window per batch 32 and 3.44 s and at 4 windows 23 and 3.09 s, A100 highest at 1 window 50 and 15.74 s and at 4 windows 38 and 10.94 s, with derived scans per hour. b: projected warm cost per 1,000 scans at the three thresholds: TPU 9.19, 9.19 and 13.52 dollars; A100 at 4 windows per batch 3.15, 11.16 and 11.16; A100 at 1 window per batch 3.51, 16.06 and 16.06. c: projected compile-once cost per scan against workload size at the 0.003 percent threshold; a cost model projects the TPU becoming cheaper than A100 highest at 1 window per batch from about 38 scans and than A100 highest at 4 windows from about 137 scans."></p>
 
 | UNesT, six scans | First call (s) | Warm (s/scan) | Scans/hour (derived) |
 |---|---:|---:|---:|
@@ -230,11 +230,11 @@ Sources: [throughput analysis](results/throughput-analysis-20261206/), [TPU pilo
 | A100 "high", 4/batch (best available) | 22.5–23.1 | 3.09 | 1,166 |
 | A100 "highest", 4/batch (best available) | 37.7–38.4 | 10.94 | 329 |
 
-<sub>First call = compilation, tracing, cache lookups, allocation and one inference, not compile-only time. Four TPU default first calls that reused a program compiled earlier in the same session are excluded from compile costs. Warm = mean of the six per-scan warm medians; scans/hour = 3,600 / that mean (total scans / total median time), a derived rate, not a measured hour.</sub>
+<sub>First call = compilation, tracing, cache lookups, allocation and one inference, not compile-only time. Four TPU default first calls that reused a program compiled earlier in the same session are excluded from first-call overhead. A100 first calls used fresh TorchInductor caches, but Triton's kernel cache was not isolated. Warm = mean of the six per-scan warm medians; scans/hour = 3,600 / that mean (total scans / total median time), a derived rate, not a measured hour.</sub>
 
 - **Projected cost = hourly price ($/h) × execution time (s) / 3,600**, at 2026-12-06 on-demand list prices (TPU v6e-1 $2.70/h; `a2-highgpu-1g` $3.67/h). A100-PCIe times are priced as an A2 (SXM4) VM on which nothing ran; these are projections, not expenditure.
 - **At ≤ 0.003%** the TPU is 17.6% cheaper per warm scan than the best-available A100 configuration (although 1.12× slower) and 42.8% cheaper than the matched one. At ≤ 0.03% the A100 is cheaper in both comparisons. At ≤ 20 voxels the best-available A100 is cheaper, but under matched execution the TPU is 1.19× cheaper even though it is 1.15× slower.
-- **Amortization decides it.** If one uninterrupted process compiles once and reuses the program for *n* scans, the TPU becomes cheaper at ≤ 0.003% from **137 scans** against the best-available A100 (crossover 136.04, recomputed unchanged) and from **38 scans** against the matched A100 (37.99). If every scan recompiles, the TPU is 6.0× (matched) to 7.8–12.9× (best available) more expensive. No run processed that many scans.
+- **Amortization decides it.** If one uninterrupted process compiles once and reuses the program for *n* scans, the cost model projects the TPU cheaper at ≤ 0.003% from roughly **137 scans** against the best-available A100 (crossover 136.04, recomputed unchanged) and roughly **38 scans** against the matched A100 (37.99). These are approximate model projections under their assumptions, not experimentally established thresholds. If every scan recompiles, the TPU is 6.0× (matched) to 7.8–12.9× (best available) more expensive. No run processed that many scans.
 
 <details>
 <summary><b>Cost tables and exclusions</b></summary>
@@ -264,7 +264,7 @@ An XProf trace of compiled UNesT on the TPU (input: a synthetic random volume wi
 **The A100 pipeline is dominated by the network instead.** torch.profiler on the real pilot scan with buffered stitching attributes, of the profiler's self-CUDA total:
 - **86.3%** to cuDNN convolution at 1 window per batch, "highest" (13.5 of 15.7 s, FP32 kernels), and the accumulation ops of stitching (`add_` + `mul`) 2.4%;
 - 45.7% to convolution and 10.9% to `add_` + `mul` at 4 windows per batch, default (TF32 kernels);
-- one ~2 ms device-to-host copy of the logits per scan (1.8 and 3.4 ms).
+- one device-to-host copy of the logits per scan: 1.84 ms at 1 window per batch, "highest", and 3.40 ms at 4 windows per batch, default.
 
 This says where GPU time went, not that the hardware is compute-bound: no hardware counters were collected. It is not a matched reproduction of the TPU profile, which used a synthetic input, MONAI's original stitching and default precision, so the percentages are not directly comparable.
 
@@ -300,8 +300,8 @@ Sources: [UNesT profile](results/exp2-profile-20261125-d1ac7e0/), [A100 profiles
 
 1. **Regime matters more than chip.** The A100 won small, low-intensity work and the best-available whole-brain pipeline; the TPU won the wider CNN configurations, the matched whole-brain pipeline at ≤ 0.003%, and selected segmentation networks evaluated in this study (SwinUNETR-48 and UNesT, network only) when close agreement with FP32 was required.
 2. **Compare at an agreement threshold, not a precision label.** "FP32" meant 1, 3 or 6 bf16 passes on the TPU and TF32 or full FP32 on the A100; the ranking changed with the threshold.
-3. **Bottlenecks are chip-specific.** On the TPU, stitching took more device time than the network and a one-argument change cut latency by 18.4%; the evidence does not establish HBM saturation. On the A100 the same change did nothing, and convolution took most GPU time.
-4. **Compilation and batching are first-class costs.** A 400–530 s first call makes the TPU projected-cheaper at the middle threshold only after about 38 scans (matched) or 137 (A100 batching 4 windows); compilation failures held the TPU to 1 window per batch.
+3. **Bottlenecks are chip-specific.** On the TPU, stitching took more device time than the network and a one-argument change cut latency by 18.4%; the evidence does not establish HBM saturation. On the A100 the same change produced no measurable latency improvement in the tested A100 configurations, and convolution took most GPU time.
+4. **Compilation and batching are first-class costs.** With a 400–530 s first call, the cost model projects the TPU cheaper at the middle threshold only after roughly 38 scans (matched) or 137 (A100 batching 4 windows), approximate projections under stated assumptions; compilation failures held the TPU to 1 window per batch.
 5. **Reproducibility needs explicit controls.** Pinned hashes, clean caches, explicit precision settings and float64 references exposed silent precision reuse, lost artifacts and failed compiles behind exit code 0.
 
 ---
