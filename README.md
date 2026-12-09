@@ -4,8 +4,7 @@
 
 <p align="center">
 <b>Daniel Hernandez</b><br>
-University of Southern California<br>
-CSCI 596 — Scientific Computing and Visualization
+University of Southern California
 </p>
 
 <p align="center"><code>JAX</code> &nbsp; <code>PyTorch</code> &nbsp; <code>TorchTPU</code> &nbsp; <code>MONAI</code> &nbsp; <code>CUDA</code> &nbsp; <code>OpenXLA</code> &nbsp; <code>XProf</code></p>
