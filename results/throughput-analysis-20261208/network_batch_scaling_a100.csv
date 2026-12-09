@@ -1,0 +1,13 @@
+model,precision,batch_windows,median_ms_per_batch,median_ms_per_window,windows_per_s,first_call_s,rel_l2_vs_cpu_fp32,first_call_peak_allocated_GiB,timed_peak_allocated_GiB,timed_peak_reserved_GiB,host_peak_rss_GiB,largest_tested,source
+swinunetr48,default,2,66.1702,33.0851,30.2251,49.5722,0.000908618,10.5617,1.85998,3.59375,3.77751,False,results/carc-a100-final-20261208-e14acb6/network/S4-arch-swinunetr48-default-b2.json
+swinunetr48,default,4,129.543,32.3858,30.8778,55.2352,0.000922685,10.7291,3.4491,6.87305,5.62736,False,results/carc-a100-final-20261208-e14acb6/network/S4-arch-swinunetr48-default-b4.json
+swinunetr48,default,8,255.367,31.9209,31.3275,60.5815,0.000907652,16.6741,6.62681,13.4668,9.41026,True,results/carc-a100-final-20261208-e14acb6/network/S4-arch-swinunetr48-default-b8.json
+swinunetr48,highest,2,246.046,123.023,8.12855,54.145,1.34378e-06,10.5617,1.70171,3.27539,3.66092,False,results/carc-a100-final-20261208-e14acb6/network/S4-arch-swinunetr48-highest-b2.json
+swinunetr48,highest,4,341.647,85.4118,11.708,63.3347,1.33825e-06,10.7291,2.98179,6.23828,5.54467,False,results/carc-a100-final-20261208-e14acb6/network/S4-arch-swinunetr48-highest-b4.json
+swinunetr48,highest,8,474.011,59.2514,16.8772,77.4125,1.28781e-06,11.0593,5.6772,12.1992,9.3052,True,results/carc-a100-final-20261208-e14acb6/network/S4-arch-swinunetr48-highest-b8.json
+unest,default,2,33.2532,16.6266,60.1446,29.9581,0.000464054,18.9084,1.45414,2.57422,3.05779,False,results/carc-a100-final-20261208-e14acb6/network/S4-arch-unest-default-b2.json
+unest,default,4,62.9818,15.7455,63.5104,30.5416,0.00038525,19.4576,2.54911,4.74023,4.03704,False,results/carc-a100-final-20261208-e14acb6/network/S4-arch-unest-default-b4.json
+unest,default,8,121.794,15.2243,65.6846,33.7076,0.000453426,19.7098,4.73856,9.11914,5.75699,True,results/carc-a100-final-20261208-e14acb6/network/S4-arch-unest-default-b8.json
+unest,highest,2,137.756,68.8779,14.5185,33.4591,2.77852e-06,18.9084,1.45414,2.36133,3.1076,False,results/carc-a100-final-20261208-e14acb6/network/S4-arch-unest-highest-b2.json
+unest,highest,4,205.117,51.2794,19.501,37.7025,2.05028e-06,19.4576,2.54911,4.31641,3.9832,False,results/carc-a100-final-20261208-e14acb6/network/S4-arch-unest-highest-b4.json
+unest,highest,8,299.008,37.3761,26.7551,48.9876,2.54053e-06,19.7098,4.73856,8.25977,5.8009,True,results/carc-a100-final-20261208-e14acb6/network/S4-arch-unest-highest-b8.json

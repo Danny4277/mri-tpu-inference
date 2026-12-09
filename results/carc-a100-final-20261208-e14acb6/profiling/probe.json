@@ -1,0 +1,6 @@
+{
+ "ncu_counters_ok": false,
+ "ncu_error": "ERR_NVGPUCTRPERM: no permission to access NVIDIA GPU performance counters",
+ "nsys_ok": true,
+ "torch_profiler_cuda_ok": true
+}

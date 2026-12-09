@@ -1,0 +1,7 @@
+chip,precision,arithmetic,warm_s_per_scan,usd_per_hour,usd_per_scan_warm,usd_per_1000_scans_warm,usd_per_scan_warm_spot,first_call_cold_max_s,usd_first_call,worst_voxels_vs_cpu,<=0.03% voxels,<=0.003% voxels,<=20 voxels,basis
+A100,default,"convolutions TF32 (cuDNN default), matmuls FP32",3.91737,3.67339,0.00399722,3.99722,0.00239831,29.7328,0.0303389,2319,True,False,False,"projected: measured on A100-PCIE-40GB, priced as a2-highgpu-1g (A100-SXM4-40GB); not measured on an A2 VM"
+A100,high,convolutions and matmuls TF32,3.44328,3.67339,0.00351347,3.51347,0.00210806,32.0617,0.0327153,2956,True,False,False,"projected: measured on A100-PCIE-40GB, priced as a2-highgpu-1g (A100-SXM4-40GB); not measured on an A2 VM"
+A100,highest,FP32,15.7392,3.67339,0.01606,16.06,0.00963593,49.5959,0.0506069,9,True,True,True,"projected: measured on A100-PCIE-40GB, priced as a2-highgpu-1g (A100-SXM4-40GB); not measured on an A2 VM"
+TPU,default,1 bf16 pass,8.11687,2.7,0.00608765,6.08765,0.0014339,83.3402,0.0625051,28179,False,False,False,"projected: measured on Cloud TPU v6e-1, priced at the v6e-1 list price"
+TPU,high,3 bf16 passes,12.256,2.7,0.009192,9.192,0.0021651,406.25,0.304688,240,True,True,False,"projected: measured on Cloud TPU v6e-1, priced at the v6e-1 list price"
+TPU,highest,6 bf16 passes,18.0283,2.7,0.0135212,13.5212,0.00318481,532.345,0.399259,19,True,True,True,"projected: measured on Cloud TPU v6e-1, priced at the v6e-1 list price"

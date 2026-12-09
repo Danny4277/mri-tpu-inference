@@ -1,0 +1,5 @@
+chip,model,region,usd_per_hour,prices_version,source
+TPU,on_demand,us-east1,2.7,2026-12-06,results/cost-analysis-20261206/inputs/prices.json (unchanged)
+TPU,spot,us-east1,0.635963,2026-12-06,results/cost-analysis-20261206/inputs/prices.json (unchanged)
+A100,on_demand,us-east1,3.67339,2026-12-06,results/cost-analysis-20261206/inputs/prices.json (unchanged)
+A100,spot,us-east1,2.20401,2026-12-06,results/cost-analysis-20261206/inputs/prices.json (unchanged)

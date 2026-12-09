@@ -1,0 +1,9 @@
+comparison,dtype,precision,windows_per_batch,default_stitching_s,buffered_s,buffered_minus_default_pct,session_difference_pct
+within session 2026-12-03,bf16,default,1,2.50926,2.51653,0.289813,
+within session 2026-12-03,bf16,default,4,2.23469,2.24274,0.360388,
+within session 2026-12-03,fp32,default,1,3.89039,3.89898,0.220734,
+within session 2026-12-03,fp32,default,4,3.49016,3.49253,0.0679915,
+within session 2026-12-03,fp32,highest,4,10.9568,10.9957,0.354657,
+"buffered, 2026-12-08 vs 2026-12-03 (session variability)",fp32,default,1,,3.91644,,0.447726
+"buffered, 2026-12-08 vs 2026-12-03 (session variability)",fp32,default,4,,3.49286,,0.00932086
+"buffered, 2026-12-08 vs 2026-12-03 (session variability)",fp32,highest,4,,10.5362,,-4.17894

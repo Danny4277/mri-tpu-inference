@@ -1,0 +1,4 @@
+source,comparison,selection,criterion,tpu_config,a100_config,tpu_s_per_scan,a100_s_per_scan,tpu_scans_per_hour_equiv,a100_scans_per_hour_equiv,tpu_worst_voxels,a100_worst_voxels,faster,ratio,label,result
+throughput-analysis-20261206/exp2_comparison.csv (unchanged),A,threshold,<=0.03% voxels,TPU buf1 fp32 high sw1,A100 monai fp32 high sw4,12.2561,3.08861,293.732,1165.57,240,3002,A100,3.968,faster,measured
+throughput-analysis-20261206/exp2_comparison.csv (unchanged),A,threshold,<=0.003% voxels,TPU buf1 fp32 high sw1,A100 monai fp32 highest sw4,12.2561,10.9356,293.732,329.2,240,8,A100,1.121,faster,measured
+throughput-analysis-20261206/exp2_comparison.csv (unchanged),A,threshold,<=20 voxels,TPU buf1 fp32 highest sw1,A100 monai fp32 highest sw4,18.0283,10.9356,199.686,329.2,19,8,A100,1.649,faster,measured

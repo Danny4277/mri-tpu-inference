@@ -35,6 +35,9 @@ T2 = RES / "throughput-analysis-20261206"
 T3 = RES / "cost-analysis-20261206"
 VAL = RES / "cloud-v6e-20261207-width-validation-f3c3994"
 REVAL = RES / "carc-a100-width-revalidation-20261206"
+T8 = RES / "throughput-analysis-20261208"
+C8 = RES / "cost-analysis-20261208"
+FINAL = RES / "carc-a100-final-20261208-e14acb6"
 PRECS = ("default", "high", "highest")
 
 
@@ -172,29 +175,38 @@ COLAB = {
 
 
 def crossover() -> None:
-    prim = [r for r in rows(T2 / "exp1_comparison.csv") if r["evidence"].startswith("primary")]
-    prim = [r for r in prim if r["framework"] == "jax" and r["dtype"] == "fp32"]
-    carc: dict = {}
-    for r in prim:
-        k = (int(r["width"]), r["matmul_precision"])
-        d = carc.setdefault(k, {"tpu": set(), "a100": set()})
-        d["tpu"].add(1e7 / float(r["tpu_patches_per_s"]))  # ms per 10,000 patches
-        d["a100"].add(1e7 / float(r["a100_patches_per_s"]))
+    tpu_best: dict = {}
+    for r in rows(VAL / "by_config.csv"):
+        if r["framework"] == "jax" and r["status"] == "ok":
+            k = (int(r["width"]), r["precision"])
+            tpu_best[k] = min(tpu_best.get(k, math.inf), float(r["median_ms"]))
+    best = {
+        (int(r["width"]), r["precision"]): r
+        for r in rows(T8 / "cnn_best_tested.csv")
+        if r["framework"] == "jax"
+    }
+    a100_best = {k: float(r["a100_best_ms"]) for k, r in best.items()}
+
+    def ratio(w, p):
+        return f"{float(best[(w, p)]['ratio_slower_over_faster']):.2f}"
+
     s = SVG(
         920,
-        420,
+        440,
         "CNN width scaling: TPU v6e-1 versus A100",
         "Left: historical Nov 19 sweep, TPU v6e-1 against Colab A100 (different software), JAX, "
         "widths 1, 2, 4 and 8. Default: TPU 46.4, 52.8, 61.7, 90.6 ms; A100 39.6, 63.5, 120.4, "
         "273.2 ms. Highest: TPU 60.7, 89.3, 135.4, 244.0 ms; A100 56.7, 155.7, 527.5, 1958.3 ms. "
-        "Right: matched JAX version (0.12.1), not identical backend compilers or batch sizes, TPU v6e-1 against A100-PCIe, widths 1 and 8 only; "
-        "at width 8 the TPU is 3.4 times faster at default and 7.5 times at highest; widths 2 and 4 "
-        "were not measured on the A100-PCIe (a limitation of this comparison).",
+        "Right: shared SHA-256-verified weights and JAX 0.12.1 on both chips, TPU v6e-1 against A100-PCIe, "
+        "fastest tested batch. A100 faster at width 1 default (1.09 times) and width 2 high (1.09 times); "
+        "TPU faster at width 2 default (1.29) and highest (1.89), width 4 default (2.22), high (1.45) and "
+        "highest (4.26), and width 8 highest (7.67, A100 batch 2,000 only). Not measured on the A100: "
+        "width 1 high and highest, width 8 default and high.",
     )
     y = LogAxis(30, 3000, 350, 60)
     panels = [
         (70, 420, "Historical sweep (Nov 19): TPU v6e-1 vs Colab A100-SXM4", True),
-        (520, 870, "Matched JAX 0.12.1: TPU v6e-1 vs A100-PCIe", False),
+        (520, 870, "Shared weights, JAX 0.12.1: TPU v6e-1 vs A100-PCIe", False),
     ]
     xs = [1, 2, 4, 8]
     for p0, p1, title, hist in panels:
@@ -233,35 +245,34 @@ def crossover() -> None:
             s.text(x(3) - 8, y(1958.3) - 8, "Colab: TPU 8.0×", size=11, anchor="end", weight="600")
             s.text(x(3) - 8, y(90.6) + 18, "TPU 3.0×", size=11, anchor="end", weight="600")
         else:
-            for i in (1, 2):
-                s.rect(x(i) - 20, 70, 40, 270, cls="box", rx=4, opacity=0.6)
-                s.text(x(i), 200, "A100", size=11, anchor="middle", cls="muted")
-                s.text(x(i), 214, "not", size=11, anchor="middle", cls="muted")
-                s.text(x(i), 228, "measured", size=11, anchor="middle", cls="muted")
-            offs = {"default": -12, "high": 0, "highest": 12}
-            for (w, prec), d in sorted(carc.items()):
-                i = xs.index(w)
-                for chip, shades, kind in (
-                    ("tpu", TPU_SHADES, "circle"),
-                    ("a100", A100_SHADES, "square"),
+            offs = {"default": -10, "high": 0, "highest": 10}
+            for prec in PRECS:
+                for chip, shades, kind, pts_src in (
+                    ("tpu", TPU_SHADES, "circle", tpu_best),
+                    ("a100", A100_SHADES, "square", a100_best),
                 ):
-                    lo, hi = min(d[chip]), max(d[chip])
-                    cx = x(i) + offs[prec] + (-3 if chip == "tpu" else 3)
-                    if hi / lo > 1.002:
-                        s.line(cx, y(lo), cx, y(hi), stroke=shades[prec], width=2)
-                    s.marker(kind, cx, y(math.sqrt(lo * hi)), 4.5, shades[prec])
-
-            def ratio(w, p):
-                d = carc[(w, p)]
-                rs = [a / t for a in d["a100"] for t in d["tpu"]]
-                return min(rs), max(rs)
-
-            for p, yv in (("highest", 1840), ("high", 420), ("default", 230)):
-                lo, hi = ratio(8, p)
-                s.text(x(3) + 22, y(yv) + 4, f"TPU {lo:.3f}–{hi:.3f}× ({p})", size=11, weight="600")
-            lo, hi = ratio(1, "default")
-            s.text(x(0) - 10, y(110), f"A100 {1 / hi:.3f}–{1 / lo:.3f}×", size=11, weight="600")
-            s.text(x(0) - 10, y(110) + 14, "faster (default)", size=11, weight="600")
+                    pts = [
+                        (x(i) + offs[prec] + (-3 if chip == "tpu" else 3), y(pts_src[(w, prec)]))
+                        for i, w in enumerate(xs)
+                        if (w, prec) in pts_src
+                    ]
+                    if len(pts) > 1:
+                        s.path(pts, shades[prec], 1.4, None if chip == "tpu" else "4 3")
+                    for px, py in pts:
+                        s.marker(kind, px, py, 4.5, shades[prec])
+            for k, line in enumerate(
+                [
+                    f"w8 highest: TPU {ratio(8, 'highest')}×*",
+                    f"w4 highest: TPU {ratio(4, 'highest')}×",
+                    f"w4 high: TPU {ratio(4, 'high')}×",
+                    f"w4 default: TPU {ratio(4, 'default')}×",
+                    f"w2 highest: TPU {ratio(2, 'highest')}×",
+                    f"w2 high: A100 {ratio(2, 'high')}×",
+                    f"w2 default: TPU {ratio(2, 'default')}×",
+                    f"w1 default: A100 {ratio(1, 'default')}×",
+                ]
+            ):
+                s.text(x(0) - 14, 72 + k * 12, line, size=10, weight="600")
     legend(
         s,
         80,
@@ -293,7 +304,15 @@ def crossover() -> None:
     s.text(
         460,
         412,
-        "Measured median latency at each configuration's fastest batch size. Bars span two TPU sessions × two A100 jobs.",
+        "Measured median latency at each chip's fastest tested batch size. Right: A100 dashed squares, TPU solid circles.",
+        size=11,
+        anchor="middle",
+        cls="muted",
+    )
+    s.text(
+        460,
+        428,
+        "Right, not measured on the A100: width 1 high and highest; width 8 default and high. * A100 width 8: batch 2,000 only.",
         size=11,
         anchor="middle",
         cls="muted",
@@ -304,13 +323,7 @@ def crossover() -> None:
 # --------------------------------------------------------------------------- Figure 4 numerics
 def numerics() -> None:
     tpu = rows(VAL / "by_config.csv")
-    a100 = []
-    for w in (1, 8):
-        for r in rows(REVAL / f"numerics_w{w}.csv"):
-            a100.append((w, r))
-    import json
-
-    cfg = json.loads((REVAL / "inputs.json").read_text())
+    a100 = rows(FINAL / "cnn_numerics.csv")
     s = SVG(
         940,
         492,
@@ -318,8 +331,10 @@ def numerics() -> None:
         "Log-scale maximum absolute error and relative L2 error of TPU v6e-1 outputs (Dec 7, shared "
         "weights) against float64 CPU references, at widths 1, 2, 4 and 8. Default: max abs 7.0e-3 to "
         "8.7e-3; high: 3.4e-5 to 5.0e-5; highest: 3.5e-7 to 5.6e-7. JAX covers widths 1 to 8, compiled "
-        "PyTorch widths 2 to 8; all nine compiled PyTorch runs at batch 10,000 failed. Historical A100 "
-        "run 2 values (JAX) at widths 1 and 8 are shown as hollow squares.",
+        "PyTorch widths 2 to 8; all nine compiled PyTorch runs at batch 10,000 failed. A100-PCIe values "
+        "with the same weights and references are hollow: JAX squares (width 1 default; widths 2 and 4 all "
+        "precisions; width 8 highest), compiled PyTorch triangles (width 8). A100 default and high sit near "
+        "9e-4 to 1.1e-3, highest 8e-7 to 2.2e-6.",
     )
     metrics = [
         ("max_abs_diff", "Maximum absolute error", 1e-7, 1e-1),
@@ -327,7 +342,6 @@ def numerics() -> None:
     ]
     fw_off = {"jax": -9, "torch": 9}
     xs = [1, 2, 4, 8]
-    run_cfg = cfg["run2_outputs"]  # run directory -> framework, width, matmul_precision
     for m, (metric, title, lo, hi) in enumerate(metrics):
         p0, p1 = 80 + m * 460, 420 + m * 460
         x = LinAxis(-0.4, 3.4, p0, p1)
@@ -369,30 +383,37 @@ def numerics() -> None:
                     if ok:
                         s.line(cx, y(min(ok)), cx, y(max(ok)), stroke=PRECISION[prec], width=2)
                         s.marker(kind, cx, y(math.sqrt(min(ok) * max(ok))), 4, PRECISION[prec])
-        # historical A100 run 2 (hollow markers, offset right of the TPU columns)
-        for prec in PRECS:
-            vals = {}
-            for w, r in a100:
-                info = run_cfg.get(r["run"], {})
-                if info.get("framework") != "jax" or info.get("matmul_precision") != prec:
-                    continue
-                vals.setdefault(w, []).append(float(r[metric]))
-            for w, v in vals.items():
-                cx = x(xs.index(w)) + 24
-                s.line(cx, y(min(v)), cx, y(max(v)), stroke=PRECISION[prec], width=1.5)
-                s.marker(
-                    "square", cx, y(math.sqrt(min(v) * max(v))), 4, PRECISION[prec], hollow=True
-                )
+        # A100-PCIe, shared weights (hollow markers, offset right of the TPU columns)
+        for fw, kind, dx in (("jax", "square", 22), ("torch", "triangle", 32)):
+            for prec in PRECS:
+                for i, w in enumerate(xs):
+                    v = [
+                        float(r[metric])
+                        for r in a100
+                        if r["framework"] == fw
+                        and int(r["width"]) == w
+                        and r["precision"] == prec
+                        and r["status"] == "ok"
+                    ]
+                    if not v:
+                        continue
+                    cx = x(i) + dx + {"default": -3, "high": 0, "highest": 3}[prec]
+                    if max(v) / min(v) > 1.002:
+                        s.line(cx, y(min(v)), cx, y(max(v)), stroke=PRECISION[prec], width=1.5)
+                    s.marker(
+                        kind, cx, y(math.sqrt(min(v) * max(v))), 4, PRECISION[prec], hollow=True
+                    )
     items = [
         ("bar", PRECISION["default"], "default (TPU: 1 bf16 pass)"),
         ("bar", PRECISION["high"], "high (3 passes)"),
         ("bar", PRECISION["highest"], "highest (6 passes)"),
     ]
     for i, it in enumerate(items):
-        legend(s, 80 + i * 200, 448, [it], 11)
-    legend(s, 640, 448, [("circle", MUTED, "TPU JAX")], 11)
-    legend(s, 730, 448, [("triangle", MUTED, "TPU PyTorch")], 11)
-    legend(s, 840, 448, [("square", MUTED, "A100 JAX", True)], 11)
+        legend(s, 40 + i * 175, 448, [it], 11)
+    legend(s, 560, 448, [("circle", MUTED, "TPU JAX")], 11)
+    legend(s, 642, 448, [("triangle", MUTED, "TPU PyTorch")], 11)
+    legend(s, 748, 448, [("square", MUTED, "A100 JAX", True)], 11)
+    legend(s, 834, 448, [("triangle", MUTED, "A100 PyTorch", True)], 11)
     s.text(
         470,
         466,
@@ -405,8 +426,8 @@ def numerics() -> None:
     s.text(
         470,
         482,
-        "A100 JAX: historical run 2 (Dec 3), re-validated offline; default and high overlap (byte-identical "
-        "in 6 of 7 configurations); width-8 weight file not kept.",
+        "A100-PCIe (Dec 8): same weights and float64 references; JAX default and high overlap (byte-identical "
+        "in 6 of 8 width-2/4 configurations); 3 PyTorch batch-10,000 runs failed (out of memory).",
         size=11,
         anchor="middle",
         cls="muted",
@@ -416,73 +437,112 @@ def numerics() -> None:
 
 # --------------------------------------------------------------------------- Figure 5 whole brain
 def wholebrain() -> None:
-    comp = [r for r in rows(T2 / "exp2_comparison.csv") if r["selection"] == "threshold"]
-    s = SVG(
-        940,
-        600,
-        "Whole-brain UNesT latency at three agreement thresholds",
-        "Seconds per scan for the fastest eligible configuration on each chip. Six scans, best "
-        "available (TPU 1 window per batch, A100 4): at most 0.03% voxel disagreement TPU 12.26 s vs "
-        "A100 3.09 s; at most 0.003% 12.26 vs 10.94 s; at most 20 voxels 18.03 vs 10.94 s. Pilot scan, "
-        "both at 1 window per batch: 12.34 vs 3.42 s; 12.34 vs 15.63 s (TPU 1.27 times faster); 18.13 vs "
-        "15.63 s. Agreement is measured against the CPU FP32 output, not ground truth.",
-    )
     crit = {
         "<=0.03% voxels": "≤ 0.03% voxels",
         "<=0.003% voxels": "≤ 0.003% voxels",
         "<=20 voxels": "≤ 20 voxels",
     }
+
+    def prec_of(cfg):
+        return "highest" if "highest" in cfg else ("high" if "high" in cfg else "default")
+
+    best = {}
+    for r in rows(T2 / "exp2_comparison.csv"):
+        if r["selection"] == "threshold" and r["comparison"] == "A":
+            best[r["criterion"]] = (
+                (
+                    float(r["tpu_s_per_scan"]),
+                    prec_of(r["tpu_config"]),
+                    "1 window/batch · buffered stitching",
+                    int(r["tpu_worst_voxels"]),
+                ),
+                (
+                    float(r["a100_s_per_scan"]),
+                    prec_of(r["a100_config"]),
+                    ("1 window/batch" if "sw1" in r["a100_config"] else "4 windows/batch")
+                    + (
+                        " · buffered stitching"
+                        if "buf1" in r["a100_config"]
+                        else " · MONAI default stitching"
+                    ),
+                    int(r["a100_worst_voxels"]),
+                ),
+                "",
+            )
+    matched = {}
+    for r in rows(T8 / "wholebrain_matched_by_threshold.csv"):
+        every = "faster on all 6 scans" if r["faster_on_every_scan"] == "True" else ""
+        matched[r["threshold"]] = (
+            (
+                float(r["tpu_mean_s_per_scan"]),
+                r["tpu_precision"],
+                "1 window/batch · buffered stitching",
+                int(r["tpu_worst_voxels"]),
+            ),
+            (
+                float(r["a100_mean_s_per_scan"]),
+                r["a100_precision"],
+                "1 window/batch · buffered stitching",
+                int(r["a100_worst_voxels"]),
+            ),
+            every,
+        )
+    s = SVG(
+        940,
+        600,
+        "Whole-brain UNesT latency at three agreement thresholds",
+        "Seconds per scan, mean over six scans, for the fastest eligible configuration on each chip. "
+        "A, best available (TPU 1 window per batch, A100 4, default stitching): at most 0.03% voxel "
+        "disagreement TPU 12.26 s vs A100 3.09 s; at most 0.003% 12.26 vs 10.94 s; at most 20 voxels "
+        "18.03 vs 10.94 s. B, matched execution (both 1 window per batch, buffered stitching, same six "
+        "scans): 12.26 vs 3.44 s (A100 3.56 times faster); 12.26 vs 15.74 s (TPU 1.28 times faster); "
+        "18.03 vs 15.74 s (A100 1.15 times faster); in each case the faster chip is faster on all six "
+        "scans. Agreement is measured against the CPU FP32 output, not ground truth.",
+    )
     panels = [
         (
-            "A",
+            best,
             20,
             "A · Six scans, best available configurations",
-            "TPU 1 window/batch (compiler limit) · A100 4 windows/batch",
+            "TPU 1 window/batch (compiler limit) · A100 4 windows/batch, default stitching",
         ),
         (
-            "B",
+            matched,
             300,
-            "B · Pilot scan only, matched sliding-window batch",
-            "both 1 window/batch · stitching, arithmetic and compiler still differ",
+            "B · Six scans, matched execution",
+            "both 1 window/batch, buffered stitching, same scans and weights · arithmetic and compilers still differ",
         ),
     ]
     x = LinAxis(0, 20, 160, 540)
-    for cmp_, top, title, sub in panels:
+    for data, top, title, sub in panels:
         s.text(20, top + 14, title, size=14, weight="600")
         s.text(20, top + 32, sub, size=11, cls="muted")
         for v in range(0, 21, 5):
             s.line(x(v), top + 44, x(v), top + 254, cls="grid")
             s.text(x(v), top + 270, f"{v} s", size=11, anchor="middle", cls="muted")
         for k, c in enumerate(crit):
-            r = next(r for r in comp if r["comparison"] == cmp_ and r["criterion"] == c)
+            tpu, a100, every = data[c]
             y0 = top + 50 + k * 68
             s.text(150, y0 + 22, crit[c], size=12, anchor="end", weight="600")
-            faster = r["faster"]
-            ts, as_ = float(r["tpu_s_per_scan"]), float(r["a100_s_per_scan"])
+            faster = "TPU" if tpu[0] < a100[0] else "A100"
             s.text(
                 150,
                 y0 + 38,
-                f"{faster} {max(ts, as_) / min(ts, as_):.2f}× faster",
+                f"{faster} {max(tpu[0], a100[0]) / min(tpu[0], a100[0]):.2f}× faster",
                 size=11,
                 anchor="end",
                 fill=TPU if faster == "TPU" else A100,
                 weight="600",
             )
-            for j, (cfg, sec, vox, col) in enumerate(
-                (
-                    (r["tpu_config"], float(r["tpu_s_per_scan"]), r["tpu_worst_voxels"], TPU),
-                    (r["a100_config"], float(r["a100_s_per_scan"]), r["a100_worst_voxels"], A100),
-                )
-            ):
-                prec = "highest" if "highest" in cfg else ("high" if "high" in cfg else "default")
+            if every:
+                s.text(150, y0 + 52, every, size=10, anchor="end", cls="muted")
+            for j, ((sec, prec, how, vox), col) in enumerate(((tpu, TPU), (a100, A100))):
                 yy = y0 + j * 26
                 s.rect(x(0), yy, x(sec) - x(0), 22, fill=col)
-                stitch = "buffered stitching" if "buf1" in cfg else "MONAI default stitching"
-                win = "1 window/batch" if "sw1" in cfg else "4 windows/batch"
                 s.text(
                     x(sec) + 6,
                     yy + 15,
-                    f"{sec:.2f} s · FP32 {prec} · {win} · {stitch} · worst {int(vox):,} voxels",
+                    f"{sec:.2f} s · FP32 {prec} · {how} · worst {vox:,} voxels",
                     size=11,
                 )
     legend(s, 20, 588, [("bar", TPU, "TPU v6e-1")], 11)
@@ -490,7 +550,7 @@ def wholebrain() -> None:
     s.text(
         920,
         588,
-        "Warm median. Agreement = worst-scan label voxels differing from the CPU FP32 output, not accuracy.",
+        "Mean of per-scan warm medians. Agreement = worst-scan voxels differing from the CPU FP32 output, not accuracy.",
         size=11,
         anchor="end",
         cls="muted",
@@ -580,25 +640,40 @@ def architectures() -> None:
 
 # --------------------------------------------------------------------------- Figure 7 throughput & cost
 def throughput_cost() -> None:
-    thr = rows(T2 / "exp2_by_threshold.csv")
-    a = [r for r in thr if r["comparison"] == "A"]
+    a = [r for r in rows(T2 / "exp2_by_threshold.csv") if r["comparison"] == "A"]
     cfgs = {}
     for r in a:
-        cfgs[(r["chip"], r["config"])] = r
-    order = sorted(cfgs.values(), key=lambda r: (r["chip"] != "TPU", r["config"]))
+        prec = "highest" if "highest" in r["config"] else "high"
+        sw = "1" if "sw1" in r["config"] else "4"
+        cfgs[(r["chip"], prec, sw)] = (
+            float(r["first_call_s_max"]),
+            float(r["mean_s_per_scan"]),
+            float(r["aggregate_scans_per_hour_equiv"]),
+        )
+    for r in rows(T8 / "wholebrain_matched_configs.csv"):
+        if r["chip"] == "A100" and r["precision"] in ("high", "highest"):
+            cfgs[("A100", r["precision"], "1")] = (
+                float(r["first_call_cold_max_s"]),
+                float(r["mean_s_per_scan"]),
+                float(r["aggregate_scans_per_hour_equiv"]),
+            )
+    order = sorted(cfgs, key=lambda k: (k[0] != "TPU", k[1], k[2]))
     cost = {
         r["threshold"]: r for r in rows(T3 / "exp2_cost_by_threshold.csv") if r["comparison"] == "A"
     }
-    am = rows(T3 / "amortized_cost.csv")
+    mcost = {r["threshold"]: r for r in rows(C8 / "wholebrain_matched_cost_by_threshold.csv")}
     s = SVG(
         960,
-        440,
+        460,
         "Whole-brain throughput and projected cost",
-        "Left: first-call latency and warm latency per scan for the comparison-A configurations, and "
-        "the derived equivalent sequential scans per hour. Middle: projected warm cost per 1,000 scans "
-        "at us-east1 list prices (2026-12-06): TPU 9.19, 9.19 and 13.52 dollars; A100 3.15, 11.16 and "
-        "11.16 dollars at the three thresholds. Right: projected compile-once cost per scan against "
-        "workload size at the at-most-0.003% threshold; the TPU becomes cheaper from 137 scans.",
+        "Left: first-call and warm latency per scan, with derived equivalent sequential scans per hour, "
+        "for the TPU configurations and the A100 at 4 windows per batch (best available) and 1 window per "
+        "batch (matched execution). Middle: projected warm cost per 1,000 scans at us-east1 list prices "
+        "(2026-12-06): TPU 9.19, 9.19 and 13.52 dollars; A100 best available 3.15, 11.16 and 11.16; A100 "
+        "matched 3.51, 16.06 and 16.06 at the three thresholds. Right: projected compile-once cost per "
+        "scan against workload size at the at-most-0.003% threshold; a cost model projects the TPU "
+        "becoming cheaper than the best-available A100 from about 137 scans and than the matched A100 "
+        "from about 38 scans (approximate projections under stated assumptions).",
     )
     # (a) first call vs warm, log scale
     x = LogAxis(1, 1000, 150, 300)
@@ -607,19 +682,17 @@ def throughput_cost() -> None:
         s.line(x(v), 40, x(v), 330, cls="grid")
         s.text(x(v), 346, f"{v:,}", size=11, anchor="middle", cls="muted")
     s.text(225, 362, "seconds (log)", size=11, anchor="middle", cls="muted")
-    for k, r in enumerate(order):
-        y0 = 48 + k * 72
-        col = TPU if r["chip"] == "TPU" else A100
-        prec = "highest" if "highest" in r["config"] else "high"
-        name = f"{r['chip']} {prec}, {'1' if 'sw1' in r['config'] else '4'}/batch"
-        s.text(140, y0 + 14, name, size=12, anchor="end", weight="600")
-        fc, warm = float(r["first_call_s_max"]), float(r["mean_s_per_scan"])
-        sph = float(r["aggregate_scans_per_hour_equiv"])
-        s.rect(x(1), y0 + 2, x(fc) - x(1), 14, fill=col, opacity=0.45)
-        s.rect(x(1), y0 + 20, x(warm) - x(1), 14, fill=col)
-        s.text(x(fc) + 4, y0 + 13, f"first call {fc:.0f}", size=10)
-        s.text(x(warm) + 4, y0 + 31, f"warm {warm:.2f}", size=10)
-        s.text(140, y0 + 32, f"≈ {sph:,.0f} scans/h*", size=11, anchor="end", cls="muted")
+    for k, key in enumerate(order):
+        chip, prec, sw = key
+        fc, warm, sph = cfgs[key]
+        y0 = 42 + k * 48
+        col = TPU if chip == "TPU" else A100
+        s.text(140, y0 + 12, f"{chip} {prec}, {sw}/batch", size=11, anchor="end", weight="600")
+        s.rect(x(1), y0 + 2, x(fc) - x(1), 12, fill=col, opacity=0.45)
+        s.rect(x(1), y0 + 17, x(warm) - x(1), 12, fill=col)
+        s.text(x(fc) + 4, y0 + 12, f"first call {fc:.0f}", size=10)
+        s.text(x(warm) + 4, y0 + 27, f"warm {warm:.2f}", size=10)
+        s.text(140, y0 + 27, f"≈ {sph:,.0f} scans/h*", size=10, anchor="end", cls="muted")
     s.text(
         20,
         380,
@@ -628,39 +701,52 @@ def throughput_cost() -> None:
         cls="muted",
     )
     # (b) warm cost per 1,000 scans
-    xb = LinAxis(0, 15, 420, 600)
+    xb = LinAxis(0, 18, 420, 570)
     s.text(500, 26, "b · Projected warm cost / 1,000 scans", size=13, anchor="middle", weight="600")
     for v in (0, 5, 10, 15):
         s.line(xb(v), 40, xb(v), 330, cls="grid")
         s.text(xb(v), 346, f"${v}", size=11, anchor="middle", cls="muted")
     labels = {"<=0.03% voxels": "≤ 0.03%", "<=0.003% voxels": "≤ 0.003%", "<=20 voxels": "≤ 20 vox"}
     for k, (th, nm) in enumerate(labels.items()):
-        r = cost[th]
-        y0 = 56 + k * 96
-        s.text(412, y0 + 26, nm, size=12, anchor="end", weight="600")
-        for j, (col, v) in enumerate(
-            ((TPU, float(r["tpu_usd_per_1000_scans"])), (A100, float(r["a100_usd_per_1000_scans"])))
+        r, m = cost[th], mcost[th]
+        y0 = 48 + k * 96
+        s.text(412, y0 + 30, nm, size=12, anchor="end", weight="600")
+        for j, (col, op, v, tag) in enumerate(
+            (
+                (TPU, None, float(r["tpu_usd_per_1000_scans"]), ""),
+                (A100, None, float(r["a100_usd_per_1000_scans"]), " (4/batch)"),
+                (A100, 0.5, float(m["a100_usd_per_1000_scans"]), " (1/batch)"),
+            )
         ):
-            s.rect(xb(0), y0 + j * 22, xb(v) - xb(0), 18, fill=col)
-            s.text(xb(v) + 4, y0 + j * 22 + 13, f"${v:.2f}", size=11)
-        ratio = float(r["cost_ratio"])
-        who = r["cheaper"]
-        pct = (1 - 1 / ratio) * 100
+            s.rect(xb(0), y0 + j * 20, xb(v) - xb(0), 16, fill=col, opacity=op)
+            s.text(xb(v) + 4, y0 + j * 20 + 12, f"${v:.2f}{tag}", size=10)
         s.text(
             xb(0),
-            y0 + 62,
-            f"{who} {pct:.1f}% lower",
-            size=11,
+            y0 + 76,
+            f"best avail.: {r['cheaper']} {float(r['cost_ratio']):.2f}× cheaper",
+            size=10,
             weight="600",
-            fill=TPU if who == "TPU" else A100,
+            fill=TPU if r["cheaper"] == "TPU" else A100,
+        )
+        s.text(
+            xb(0),
+            y0 + 89,
+            f"matched: {m['cheaper']} {float(m['cost_ratio']):.2f}× cheaper",
+            size=10,
+            weight="600",
+            fill=TPU if m["cheaper"] == "TPU" else A100,
         )
     # (c) compile-once cost per scan vs N at <=0.003%
-    pick = {"TPU": "TPU buf1 fp32 high sw1", "A100": "A100 monai fp32 highest sw4"}
-    params = {}
-    for r in am:
-        if r["scenario"] == "compile_once" and r["config"] in pick.values() and r["n_scans"] == "1":
-            price = float(r["usd_total_prorated"]) * 3600 / float(r["total_s"])
-            params[r["chip"]] = (float(r["first_call_s_used"]), float(r["warm_s_per_scan"]), price)
+    prices = {
+        r["chip"]: float(r["usd_per_hour"])
+        for r in rows(C8 / "prices_used.csv")
+        if r["model"] == "on_demand"
+    }
+    curves = {
+        "TPU high, 1/batch": (*cfgs[("TPU", "high", "1")][:2], prices["TPU"], TPU, None),
+        "A100 highest, 4/batch": (*cfgs[("A100", "highest", "4")][:2], prices["A100"], A100, None),
+        "A100 highest, 1/batch": (*cfgs[("A100", "highest", "1")][:2], prices["A100"], A100, "5 3"),
+    }
     xc = LogAxis(1, 1000, 690, 930)
     yc = LogAxis(0.005, 0.5, 330, 50)
     s.text(810, 26, "c · Projected cost per scan, ≤ 0.003%", size=13, anchor="middle", weight="600")
@@ -672,49 +758,56 @@ def throughput_cost() -> None:
         s.text(684, yc(v) + 4, t, size=11, anchor="end", cls="muted")
     s.text(810, 362, "scans per compiled session (log)", size=11, anchor="middle", cls="muted")
 
-    def per_scan(chip, n, cold=False):
-        fc, warm, price = params[chip]
-        total = n * fc if cold else fc + (n - 1) * warm
-        return price * total / 3600 / n
+    def per_scan(name, n):
+        fc, warm, price = curves[name][:3]
+        return price * (fc + (n - 1) * warm) / 3600 / n
 
     ns = [10 ** (i / 20) for i in range(61)]
-    for chip, col in (("TPU", TPU), ("A100", A100)):
-        s.path([(xc(n), yc(per_scan(chip, n))) for n in ns], col, 2.4)
-        for r in am:
-            if r["config"] == pick[chip] and r["scenario"] == "compile_once":
-                n = int(r["n_scans"])
-                s.marker("circle", xc(n), yc(float(r["usd_per_scan_prorated"])), 3.5, col)
-    be = next(
+    for name, (_, _, _, col, dash) in curves.items():
+        s.path([(xc(n), yc(per_scan(name, n))) for n in ns], col, 2.2, dash)
+        for n in (1, 6, 10, 100, 1000):
+            s.marker("circle", xc(n), yc(per_scan(name, n)), 3, col, hollow=dash is not None)
+    be = rows(C8 / "breakeven_workload.csv")
+    b_old = next(r for r in be if r["comparison"].startswith("best-available"))
+    b_new = next(
         r
-        for r in rows(T3 / "breakeven_workload.csv")
-        if r["tpu_config"] == pick["TPU"] and r["a100_config"] == pick["A100"]
+        for r in be
+        if r["comparison"].startswith("matched")
+        and r["threshold"] == "<=0.003% voxels"
+        and r["tpu_config"].startswith("TPU high,")
     )
-    n_be = float(be["breakeven_scans"])
-    s.line(xc(n_be), 50, xc(n_be), 330, stroke=MUTED, dash="4 3")
-    s.text(xc(n_be) - 4, 306, f"equal at {n_be:.2f} scans;", size=10, anchor="end")
+    for r in (b_old, b_new):
+        n_be = float(r["breakeven_scans"])
+        s.line(xc(n_be), 50, xc(n_be), 330, stroke=MUTED, dash="4 3")
+        s.text(xc(n_be) + 3, 62, f"{r['breakeven_scans_ceil']}", size=10, weight="600")
     s.text(
-        xc(n_be) - 4,
-        319,
-        f"TPU cheaper from {be['breakeven_scans_ceil']}",
+        xc(1) + 6,
+        yc(per_scan("TPU high, 1/batch", 1)) - 6,
+        "TPU high (first call 406 s)",
         size=10,
-        anchor="end",
-        weight="600",
+        fill=TPU,
     )
-    s.text(xc(1) + 6, yc(per_scan("TPU", 1)) - 6, "TPU high (first call 406 s)", size=10, fill=TPU)
     s.text(
-        xc(1000) - 4,
-        yc(per_scan("A100", 1000)) - 8,
-        "A100 highest",
+        xc(1000),
+        yc(per_scan("A100 highest, 1/batch", 1000)) - 8,
+        "A100 highest 1/batch (dashed)",
         size=10,
         anchor="end",
         fill=A100,
     )
+    s.text(xc(1) + 6, yc(0.0065), "A100 highest 4/batch (solid)", size=10, fill=A100)
     s.text(690, 380, "compile once: (first + (N−1)·warm) · price / N", size=10, cls="muted")
-    s.text(690, 393, "dots: cost-table values (N = 1, 6, 10, 100, 1,000)", size=10, cls="muted")
-    s.text(690, 406, "cold every scan (not drawn): TPU 7.8–12.9× costlier", size=10, cls="muted")
+    s.text(
+        690,
+        393,
+        "projected crossover ≈ 38 scans (matched), ≈ 137 (A100 batched)",
+        size=10,
+        cls="muted",
+    )
+    s.text(690, 406, "dots at N = 1, 6, 10, 100, 1,000", size=10, cls="muted")
     s.text(
         480,
-        425,
+        445,
         "Projected: A100-PCIe timings priced as GCP a2-highgpu-1g (A100-SXM4) ($3.673/h); TPU v6e-1 $2.70/h; "
         "us-east1 on-demand list, 2026-12-06. Not expenditure.",
         size=10,

@@ -11,11 +11,11 @@ python scripts/figures/hero_gif.py       # hero GIF + PNG (needs the local scan 
 |---|---|---|
 | `hero-segmentation.gif`, `.png` | `data/ds114_sub009_highres.nii` (local); `results/exp2-stitch-precision-20261126-459e320/pilot/fix-high/label.npy` (local) | Measured model output |
 | `methodology.svg` | README section 03 (coverage per experiment) | Diagram |
-| `cnn-width-scaling.svg` | Left: `results/colab-a100-20261119-width/README.md` table (values copied into the script) and `results/cloud-v6e-20261119-width-e90a44e/`. Right: `results/throughput-analysis-20261206/exp1_comparison.csv` (primary rows, JAX FP32) | Measured |
-| `numerics-by-width.svg` | `results/cloud-v6e-20261207-width-validation-f3c3994/by_config.csv`; `results/carc-a100-width-revalidation-20261206/numerics_w{1,8}.csv`, `inputs.json` | Measured |
-| `wholebrain-thresholds.svg` | `results/throughput-analysis-20261206/exp2_comparison.csv` | Measured |
+| `cnn-width-scaling.svg` | Left: `results/colab-a100-20261119-width/README.md` table (values copied into the script) and `results/cloud-v6e-20261119-width-e90a44e/`. Right: `results/throughput-analysis-20261208/cnn_best_tested.csv` (A100-PCIe, shared weights) and `results/cloud-v6e-20261207-width-validation-f3c3994/by_config.csv` (TPU, fastest tested batch) | Measured |
+| `numerics-by-width.svg` | `results/cloud-v6e-20261207-width-validation-f3c3994/by_config.csv`; `results/carc-a100-final-20261208-e14acb6/cnn_numerics.csv` | Measured |
+| `wholebrain-thresholds.svg` | Panel A: `results/throughput-analysis-20261206/exp2_comparison.csv`. Panel B: `results/throughput-analysis-20261208/wholebrain_matched_by_threshold.csv` | Measured |
 | `architecture-ratios.svg` | `results/throughput-analysis-20261206/exp3_by_label.csv`, `exp3_by_threshold.csv`; GFLOPs from `results/arch-pilot-20261127-10c2263/README.md` | Measured |
-| `throughput-cost.svg` | `results/throughput-analysis-20261206/exp2_by_threshold.csv` (panel a); `results/cost-analysis-20261206/exp2_cost_by_threshold.csv`, `amortized_cost.csv`, `breakeven_workload.csv` (panels b and c) | a: measured, with derived scans/hour; b and c: projected |
+| `throughput-cost.svg` | Panel a: `results/throughput-analysis-20261206/exp2_by_threshold.csv` and `results/throughput-analysis-20261208/wholebrain_matched_configs.csv`. Panels b and c: `results/cost-analysis-20261206/exp2_cost_by_threshold.csv`, `results/cost-analysis-20261208/wholebrain_matched_cost_by_threshold.csv`, `prices_used.csv`, `breakeven_workload.csv` | a: measured, with derived scans/hour; b and c: projected |
 | `unest-profile-breakdown.svg` | `results/exp2-profile-20261125-d1ac7e0/report.md` (per-volume ms table and network categories; values copied into the script) | Measured (XProf), plus derived shares |
 
 ## Local-only inputs (git-ignored)

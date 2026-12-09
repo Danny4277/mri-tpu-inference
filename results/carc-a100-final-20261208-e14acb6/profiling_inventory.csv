@@ -1,0 +1,38 @@
+step,file,kind,bytes,sha256,status
+S5-cnn-w1-default-jaxprof,S5-cnn-w1-default-jaxprof/bench/jax-cuda-compile-20261208T111636Z/outputs/bs2000-fp32.npy,output array,2560128,6a4884f17c6c701bd6efe73d65b252cf2544b05f9eecfac75a96a81ed3bf76f9,
+S5-cnn-w1-default-jaxprof,S5-cnn-w1-default-jaxprof/bench/jax-cuda-compile-20261208T111636Z/run.json,run record,1228,6dda76976bead31194b2a54e18b38dd769da2ecbf44affb3806253184bb92414,
+S5-cnn-w1-default-jaxprof,S5-cnn-w1-default-jaxprof/bench/jax-cuda-compile-20261208T111636Z/summary.jsonl,run record,525,df2af4246018b4ab6db755acf475e17f07d9c1beea484338d754e0f3320b9be2,
+S5-cnn-w1-default-jaxprof,S5-cnn-w1-default-jaxprof/xprof/bs2000-fp32/plugins/profile/2026_12_08_03_16_36/<host>.trace.json.gz,JAX profiler trace,9346,977c38331beec1247716c538a37d7942c33900c9ac3f000fb163a0cf8ec5f075,read (trace.json.gz)
+S5-cnn-w1-default-jaxprof,S5-cnn-w1-default-jaxprof/xprof/bs2000-fp32/plugins/profile/2026_12_08_03_16_36/<host>.xplane.pb,JAX profiler trace,84307,2100ad41f46096ef28eab5a16257aaadfa30b3ebacdcbcbd1a8f14ce077de701,"preserved, not analysed"
+S5-cnn-w8-default-jaxprof,S5-cnn-w8-default-jaxprof/bench/jax-cuda-compile-w8-20261208T111657Z/outputs/bs2000-fp32.npy,output array,2560128,dbd058bfac6b5e82df0673415cf4a260dfeffbb7243f866024973b0659ec85f2,
+S5-cnn-w8-default-jaxprof,S5-cnn-w8-default-jaxprof/bench/jax-cuda-compile-w8-20261208T111657Z/run.json,run record,1220,6ffaf4ec36b5a0b584479c84392c0e7f4bab55923284ebc1e142c56479af8027,
+S5-cnn-w8-default-jaxprof,S5-cnn-w8-default-jaxprof/bench/jax-cuda-compile-w8-20261208T111657Z/summary.jsonl,run record,522,d491f28d39c5eb9819f733ed2029afd33c8cf949e303ee2287484535ad13c63d,
+S5-cnn-w8-default-jaxprof,S5-cnn-w8-default-jaxprof/xprof/bs2000-fp32/plugins/profile/2026_12_08_03_16_58/<host>.trace.json.gz,JAX profiler trace,9632,6d772b06948715a9bab00ca4d129233572a3f83d8ebfc5ec8ab29a6ad507e861,read (trace.json.gz)
+S5-cnn-w8-default-jaxprof,S5-cnn-w8-default-jaxprof/xprof/bs2000-fp32/plugins/profile/2026_12_08_03_16_58/<host>.xplane.pb,JAX profiler trace,88932,e8527ae28fa48d929b335cc33f50aad17bceb5148353fc3de7c6962c10b8793e,"preserved, not analysed"
+S5-net-swinunetr48-default-torchprof,S5-net-swinunetr48-default-torchprof/result.json,run record,1205,426def4a8b4f7538fac2ebad47cd8870987d3f2f994a77bdc70033a64442185f,
+S5-net-swinunetr48-default-torchprof,S5-net-swinunetr48-default-torchprof/torchprof/kernels.txt,torch.profiler operator table,16321,ba2206c33c0e3f1f50966d4ca105a769e69a270787b865c443921ebd846d04ce,read
+S5-net-swinunetr48-default-torchprof,S5-net-swinunetr48-default-torchprof/torchprof/trace.json,torch.profiler trace,4468458,6b915750c0d29a31fba835a74fec9d815dc8f25a91ca90d4e91f6d5d35848523,read for copy events and kernel time
+S5-net-swinunetr48-highest-nsys,S5-net-swinunetr48-highest-nsys/nsys.nsys-rep,Nsight Systems report,85177759,11db86dd5b86f62a52f847e523e94c47fd8eb15714e3122715d64744e6ca0b3a,"preserved, not analysed (nsys not installed locally)"
+S5-net-swinunetr48-highest-nsys,S5-net-swinunetr48-highest-nsys/run/result.json,run record,1211,5f4cb7a292a7c320b9b25711563a3dfa43f6b4f3047f906b23eb4fa2e0c22fba,
+S5-net-swinunetr48-highest-torchprof,S5-net-swinunetr48-highest-torchprof/result.json,run record,1211,0d8332a509b960902801cdf35af91d4d9c6307d446997f7aa3c4572ee4764c9c,
+S5-net-swinunetr48-highest-torchprof,S5-net-swinunetr48-highest-torchprof/torchprof/kernels.txt,torch.profiler operator table,16321,5c41b335aa976a15655d84ff75aaa61e0060a02f444ef8efe0ecfcbf772caf17,read
+S5-net-swinunetr48-highest-torchprof,S5-net-swinunetr48-highest-torchprof/torchprof/trace.json,torch.profiler trace,74365165,84e2548ddfa4f107d86611120115c1ffe61f55a3dd07e13b51a2b615fdd986d5,read for copy events and kernel time
+S5-net-unest-default-torchprof,S5-net-unest-default-torchprof/result.json,run record,1197,d3357f52cd97a822740613e6b9826b4b9c1391d68169194943ea9622039a2f1d,
+S5-net-unest-default-torchprof,S5-net-unest-default-torchprof/torchprof/kernels.txt,torch.profiler operator table,16319,e745e46989a222a514d4d9178689a8ba99c54320d5a057879e96b5777ee4911b,read
+S5-net-unest-default-torchprof,S5-net-unest-default-torchprof/torchprof/trace.json,torch.profiler trace,4816990,87c78fe031b191e8a463e0a00effc47ec3f1dc6ba29f6444ec78d5bb9495275d,read for copy events and kernel time
+S5-net-unest-highest-nsys,S5-net-unest-highest-nsys/nsys.nsys-rep,Nsight Systems report,62627297,140dc34a581ef88dd974b420e2743a45eab2e10a61b5e30416db3d37b4fe344a,"preserved, not analysed (nsys not installed locally)"
+S5-net-unest-highest-nsys,S5-net-unest-highest-nsys/run/result.json,run record,1194,1e0143077c04fcc66761eef581daa43963cad97daea9f8ea66bc72371d935ce5,
+S5-net-unest-highest-torchprof,S5-net-unest-highest-torchprof/result.json,run record,1194,59f28274bdbdf03b440f5b5248411427fcbecbb84d177a48fbd7168dca7ddbef,
+S5-net-unest-highest-torchprof,S5-net-unest-highest-torchprof/torchprof/kernels.txt,torch.profiler operator table,16321,10443772c8f4796c8140792c612f0532019e0cf1d9d07ff9381da8b430256c83,read
+S5-net-unest-highest-torchprof,S5-net-unest-highest-torchprof/torchprof/trace.json,torch.profiler trace,4063065,3aeb2e6703cc579c409204c5de24ff9e4cb1e966b4499aeaa26c850665b9a327,read for copy events and kernel time
+S5-wb-unest-sw1-highest-torchprof,S5-wb-unest-sw1-highest-torchprof/label.npy,output array,10223744,e263cc63798b368cc7510c8d645961c4e10486c015054041607993eaabf6104b,
+S5-wb-unest-sw1-highest-torchprof,S5-wb-unest-sw1-highest-torchprof/timings.json,run record,550,8e7be6633345dd705c9e8954deb8fd7af147fca9ea4c29007b4e750c9abbce75,
+S5-wb-unest-sw1-highest-torchprof,S5-wb-unest-sw1-highest-torchprof/torchprof/kernels.txt,torch.profiler operator table,16317,03b23a43b0ee230132ce0e61a95e82adb50f7325e78162993d65b34872b0abe9,read
+S5-wb-unest-sw1-highest-torchprof,S5-wb-unest-sw1-highest-torchprof/torchprof/trace.json,torch.profiler trace,167415805,923671de8c85639b5c4dca6dd9e331b6058b7f7acd58311ca80cd5169ea5c5bf,read for copy events and kernel time
+S5-wb-unest-sw4-default-nsys,S5-wb-unest-sw4-default-nsys/nsys.nsys-rep,Nsight Systems report,63225116,b6b3162061ea01f3f205d14b84b1455e7090ad5d44cd1f702c9eab6fec3f1318,"preserved, not analysed (nsys not installed locally)"
+S5-wb-unest-sw4-default-nsys,S5-wb-unest-sw4-default-nsys/run/label.npy,output array,10223744,56fd55031c0aabbc48f225c1eeb61200fda5b63f06c653e4f53d3493aa714bff,
+S5-wb-unest-sw4-default-nsys,S5-wb-unest-sw4-default-nsys/run/timings.json,run record,550,c908beedf09ca1703a1e292e239a8c8f21feb9b51350c706d4b4844abb963cf9,
+S5-wb-unest-sw4-default-torchprof,S5-wb-unest-sw4-default-torchprof/label.npy,output array,10223744,2ab055c4e78a5d29fb311d5f1f5d48b080520945d8cb37aa79fbea9a8aa5432a,
+S5-wb-unest-sw4-default-torchprof,S5-wb-unest-sw4-default-torchprof/timings.json,run record,548,f85e67827133cef8e0e207d8e5b403255c9cfcac010660f061741700f65d2efb,
+S5-wb-unest-sw4-default-torchprof,S5-wb-unest-sw4-default-torchprof/torchprof/kernels.txt,torch.profiler operator table,16315,41bfa6f3a82481c459aaca98728445fe04d6dd40db757c477e45e9e3f0bf6cbd,read
+S5-wb-unest-sw4-default-torchprof,S5-wb-unest-sw4-default-torchprof/torchprof/trace.json,torch.profiler trace,52586951,dc0bb85365237e11e7f7d4f8ec3194e92d4d23885489b1be4cc09b31fee9b0b6,read for copy events and kernel time

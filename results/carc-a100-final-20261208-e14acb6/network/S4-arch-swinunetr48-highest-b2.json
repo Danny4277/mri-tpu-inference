@@ -1,0 +1,84 @@
+{
+ "batch": 2,
+ "cpu_reference_s": 7.611470151692629,
+ "device": "cuda",
+ "dtype": "fp32",
+ "error": null,
+ "error_vs_cpu_fp32": {
+  "max_abs": 2.002716064453125e-05,
+  "pct_label_differs": 0.00016954210069444444,
+  "rel_l2": 1.3437781263441942e-06,
+  "voxels_label_differs": 3
+ },
+ "first_call_s": 54.145007892977446,
+ "flags": {
+  "cuda_matmul_tf32": false,
+  "cudnn_benchmark": true,
+  "cudnn_tf32": false,
+  "float32_matmul_precision": "highest"
+ },
+ "flops": {
+  "conv_gflops": 597.388,
+  "matmul_gflops": 49.769,
+  "matmul_share": 0.0769,
+  "other_gflops": 0.0,
+  "total_gflops": 647.157
+ },
+ "instrumentation": {
+  "nvtx": false,
+  "profiled": false,
+  "record_memory": true
+ },
+ "max_ms": 246.99510913342237,
+ "median_ms": 246.04625813663006,
+ "median_ms_per_window": 123.02312906831503,
+ "memory": {
+  "device_total_bytes": 42404806656,
+  "first_call_peak_allocated_bytes": 11340510720,
+  "first_call_peak_reserved_bytes": 11429478400,
+  "host_peak_rss_bytes": 3930882048,
+  "timed_peak_allocated_bytes": 1827195904,
+  "timed_peak_reserved_bytes": 3516923904
+ },
+ "min_ms": 245.2274188399315,
+ "model": "swinunetr48",
+ "params": 62193127,
+ "precision": "highest",
+ "status": "ok",
+ "times_ms": [
+  245.25434989482164,
+  245.64220709726214,
+  246.08790082857013,
+  245.8366798236966,
+  245.7457296550274,
+  246.99510913342237,
+  246.01155798882246,
+  246.08095828443766,
+  245.992552023381,
+  245.2274188399315,
+  245.82898570224643,
+  246.5690211392939,
+  246.27757584676147,
+  246.25179776921868,
+  245.69621682167053,
+  245.61447370797396,
+  246.34844763204455,
+  246.39220023527741,
+  246.24302191659808,
+  246.61288410425186
+ ],
+ "torch": "2.13.0+cu130",
+ "window_starts": [
+  [
+   28,
+   60,
+   0
+  ],
+  [
+   140,
+   28,
+   0
+  ]
+ ],
+ "windows": 2
+}

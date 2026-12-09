@@ -9,9 +9,9 @@ This table is the single source of truth for the quantitative claims in the READ
 - **H** — hypothesis or proposed explanation.
 
 **Status**
-- **✔** — re-checked against the source file on 2026-12-07.
+- **✔** — re-checked against the source file on 2026-12-07 (rows 1–84) or 2026-12-08 (rows 85–112).
 - **Q** — qualified wording required (see Limitations).
-- **Pending** — awaits CARC job 15855821.
+- **Pending** — no longer used: the final A100 job's results are rows 85–112.
 
 Paths are relative to `results/` unless they start with `docs/` or `scripts/`.
 
@@ -139,13 +139,40 @@ Paths are relative to `results/` unless they start with `docs/` or `scripts/`.
 | 83 | Cost formula | cost ($) = hourly price ($/h) × time (s) / 3,600; compile-once cost of n = price × (first + (n − 1) × warm) / 3,600 | all projections | `src/mri_tpu_bench/cost.py` (`prorated_cost`, `breakeven_items`) | C | no rounding or minimum billing | ✔ |
 | 84 | Bundle version reference | 0.2.7 = Hugging Face tag `0.2.7` (commit eff70676) and Model Zoo commit 55fc1da849a7; weights SHA-256 79a52ccd…c422 | Exp 2 | `src/mri_tpu_bench/seg.py` (`BUNDLE_VERSION`, `MODEL_SHA256`); HF refs API; model-zoo `configs/metadata.json` at 55fc1da | C | — | ✔ |
 
-## Pending (CARC job 15855821; not used in any claim)
+## Final A100-PCIe job (Dec 8)
 
-- A100 widths 2 and 4 (Stage 3).
-- The A100 shared-weight hash check.
-- The A100 matched-batch, matched-stitching UNesT run (Task 4A).
-- Batch scaling (Task 5).
-- A100 profiling (Task 6).
+Paths in rows 85–112 are relative to `results/`. Rows 5–8, 26–28, 32, 44–49 remain correct for their stated conditions; the README and blog now lead with rows 85–112 where they overlap.
+
+| # | Claim | Value | Conditions | Source | Type | Limitations | Status |
+|---|---|---|---|---|---|---|---|
+| 85 | Final A100 job | COMPLETED, exit 0:0, 1 h 09 min 47 s; 68 steps completed, 2 skipped; 69/69 archives and 183/183 result files hash-verified | A100-PCIE-40GB, 1 GPU, 4 CPUs, 64 GB; commit e14acb6 | `carc-a100-final-20261208-e14acb6/`README.md, `slurm_accounting.md`, `hashes/` | M | end-of-job sacct snapshot was taken while running; final accounting supplied by the job owner | ✔ |
+| 86 | Inputs verified (A100) | 6 scans, UNesT 0.2.7 `model.pt` and CNN weights w1/w2/w4/w8 match pinned SHA-256; every CNN run records its weight file (w1 via the CLI default path) | Dec 8 | `carc-a100-final-20261208-e14acb6/``verification.csv`, `cnn/*/run.json` | M | GPU/CPU re-exports differ ≤ 3.3e-7 / 8.9e-8; not used | ✔ |
+| 87 | Matched whole brain, ≤ 0.03% | A100 "high" 3.443 s (2,956 vox) vs TPU "high" 12.256 s (240 vox): A100 3.559×; faster on all 6 scans (3.54–3.58×) | 6 scans, both 1/batch, buffered stitching | `throughput-analysis-20261208/``wholebrain_matched_by_threshold.csv`, `_per_scan.csv` | M | one session per chip; arithmetic differs | ✔ Q |
+| 88 | Matched whole brain, ≤ 0.003% | TPU "high" 12.256 s vs A100 "highest" 15.739 s (9 vox): TPU 1.284×; faster on all 6 scans (1.27–1.29×) | as row 87 | same | M | 3 bf16 passes vs full FP32; no evaluated A100 setting between TF32 and FP32 | ✔ Q |
+| 89 | Matched whole brain, ≤ 20 voxels | A100 "highest" 15.739 s vs TPU "highest" 18.028 s (19 vox): A100 1.145×; faster on all 6 scans (1.08–1.16×) | as row 87 | same | M | — | ✔ Q |
+| 90 | A100 by label, matched (first call = first-call overhead, not isolated compilation) | default 3.917 s (worst 2,319 vox), high 3.443 s (2,956), highest 15.739 s (9); first calls 28.3–32.1 s (default/high), 42.4–49.6 s (highest) | 6 scans, 1/batch, buffered | `throughput-analysis-20261208/``wholebrain_matched_configs.csv` | M | Triton cache not isolated | ✔ |
+| 91 | A100 stitching A/B | no measurable latency improvement in the tested A100 configurations: buffered 0.07–0.36% slower than default in 5/5 within-session pairs; same config across sessions +0.45%, +0.01%, −4.2% | pilot, Dec 3 and Dec 8 | `throughput-analysis-20261208/``a100_stitching_comparison.csv` | M / D | pilot only | ✔ |
+| 92 | A100 pilot batch scaling | highest 15.67 / 14.03 / 10.54 / 8.84 s at 1/2/4/8 windows (5–12 vox); default 3.92 / 3.66 / 3.49 / 3.82; high 3.45 / 3.25 / 3.11 / 3.40 | pilot only, buffered | `throughput-analysis-20261208/``pilot_batch_scaling_a100.csv` | M | one scan; not merged with six-scan results; 8 = largest tested | ✔ Q |
+| 93 | A100 whole-brain memory | first call 18.7–19.8 GiB allocated; timed 8.4 → 15.3 GiB allocated, 8.9 → 20.5 GiB reserved (1 → 8 windows); host RSS 1.8–2.2 GiB | pilot and six scans | `throughput-analysis-20261208/``pilot_batch_scaling_a100.csv`; `carc-a100-final-20261208-e14acb6/``wholebrain_agreement.csv` | M | memory recording on during timed runs | ✔ |
+| 94 | A100 network-only scaling | UNesT default 16.6 → 15.2 ms/window, highest 68.9 → 37.4; SwinUNETR-48 default 33.1 → 31.9, highest 123.0 → 59.3 (batch 2 → 8) | network only | `throughput-analysis-20261208/``network_batch_scaling_a100.csv` | M | no TPU counterpart above batch 1 | ✔ |
+| 95 | CNN best tested, default | w1 A100 1.09× (42.26 vs 46.03 ms); w2 TPU 1.29×; w4 TPU 2.22× | JAX 0.12.1, shared weights, each chip's fastest tested batch | `throughput-analysis-20261208/``cnn_best_tested.csv` | M | A100 w8 default not run with shared weights | ✔ Q |
+| 96 | CNN best tested, high | w2 A100 1.09×; w4 TPU 1.45× | as row 95 | same | M | A100 w1, w8 high not run with shared weights | ✔ Q |
+| 97 | CNN best tested, highest | w2 TPU 1.89×; w4 TPU 4.26×; w8 TPU 7.67× (244.06 vs 1,871.78 ms) | as row 95 | same | M | A100 w8: batch 2,000 only; best batch not established | ✔ Q |
+| 98 | Precision-dependent crossover | default between w1 and w2; high between w2 and w4; highest: TPU leads at every jointly tested width (2, 4, 8), crossover location not established | rows 95–97 | same | D | partial A100 coverage at w1, w8 | ✔ Q |
+| 99 | CNN matched batch | same direction as best tested in every row; near ties w1 default b250 (A100 1.001×), w2 high b250 (A100 1.005×) | JAX | `throughput-analysis-20261208/``cnn_matched_batch.csv` | M | — | ✔ |
+| 100 | Compiled PyTorch w8 (A100) | 9/12 ok; 3 batch-10,000 runs CUDA OOM (23.43 GiB requested, ~19.1 GiB free); TPU faster: default 1.38–1.54×, high 1.24–1.31×, highest 3.82–3.91× | matched batch | `carc-a100-final-20261208-e14acb6/``cnn_numerics.csv`; `throughput-analysis-20261208/``cnn_matched_batch.csv` | M | — | ✔ |
+| 101 | PyTorch vs JAX on the A100 | highest, w8, batch 2,000: compiled PyTorch 1,316.3 ms vs JAX 1,871.8 ms (PyTorch 1.42×) | same job | `carc-a100-final-20261208-e14acb6/``cnn_numerics.csv` | M | single batch size | ✔ |
+| 102 | A100 CNN numerics | w1 default 1.12e-3 (16–17 patches > 1e-3); w2/w4 default and high 9.1e-4 – 9.2e-4 (0 patches); highest 8.2e-7 – 2.19e-6 (0); PyTorch w8 4.0e-4 / 9.3e-4 – 9.5e-4 / 7.9e-7 – 9.5e-7 | vs common float64 references | `carc-a100-final-20261208-e14acb6/``cnn_numerics.csv` | M | zero-patch statements cover these configurations only | ✔ |
+| 103 | A100 JAX default = high | byte-identical in 6/8 w2/w4 configurations; w2 b250 ≤ 2.19e-4, w4 b2000 ≤ 3.49e-4 | Dec 8 | `carc-a100-final-20261208-e14acb6/``cnn_default_vs_high_identity.csv` | M | observed configurations only | ✔ |
+| 104 | Default error gap (shared weights) | TPU 7.0e-3 – 8.7e-3 vs A100 9.1e-4 – 1.12e-3: 6–10× | JAX, max abs | rows 17, 102 | D | — | ✔ |
+| 105 | Matched warm cost per 1,000 scans | TPU $9.19 / $9.19 / $13.52 vs A100 $3.51 / $16.06 / $16.06; cheaper: A100 2.62×, TPU 1.75×, TPU 1.19× | us-east1 list, 2026-12-06 snapshot | `cost-analysis-20261208/``wholebrain_matched_cost_by_threshold.csv` | P | PCIe timings priced as A2 (SXM4) | ✔ Q |
+| 106 | Original crossover recomputed | 136.04 → ≈ 137 scans (unchanged; approximate model projection) | TPU high 1/batch vs A100 highest 4/batch, Dec 6 inputs | `cost-analysis-20261208/``breakeven_workload.csv` | P | as row 48 | ✔ Q |
+| 107 | Matched crossover | TPU "high" (1/batch) vs A100 "highest" (1/batch): 37.99 → ≈ 38 scans; TPU "highest" vs A100 "highest": 138.3 → ≈ 139; TPU "high" or "highest" vs A100 default or "high": no crossing, A100 cheaper at every n | compile once, uninterrupted, cold first calls only; both 1/batch, buffered | same | P | approximate model projections, not experimentally established; TPU cache-hit first calls excluded; dated prices | ✔ Q |
+| 108 | Matched cold every scan | TPU high 6.0× more expensive than A100 highest | ≤ 0.003% | `cost-analysis-20261208/``amortized_matched_cost.csv` | P | — | ✔ |
+| 109 | CNN cost | TPU cheaper per patch in every shared-weight row, 1.25× (w1 default, w2 high) to 10.4× (w8 highest) | best tested batch | `cost-analysis-20261208/``cnn_cost.csv` | P | — | ✔ Q |
+| 110 | A100 profile, whole brain | cudnn_convolution 86.3% of self-CUDA total (13,548 / 15,692 ms) at 1/batch highest; 45.7% (1,603 / 3,509 ms) at 4/batch default; add_ + mul 2.4% / 10.9% | pilot, buffered, torch.profiler | `carc-a100-final-20261208-e14acb6/``profiling_summary.csv`, `profiling/*.kernels.txt` | M | share of GPU time, not compute-boundness; attribution of add_/mul to stitching inferred | ✔ Q |
+| 111 | A100 device-to-host copy | 1 copy per scan: 1.84 ms at 1 window/batch, highest; 3.40 ms at 4 windows/batch, default | trace events | `carc-a100-final-20261208-e14acb6/``profiling_summary.csv` | M | — | ✔ |
+| 112 | A100 profiling coverage | Nsight Compute skipped (counters not permitted); 3 Nsight Systems reports preserved, not analyzed; network-only convolution shares 88.6/87.0% (highest), 49.8/36.7% (default) for UNesT/SwinUNETR-48 | Dec 8 | `carc-a100-final-20261208-e14acb6/``profiling_inventory.csv`, `probe.json` | M | not comparable with the TPU XProf profile (synthetic input, original stitching, default precision) | ✔ Q |
 
 ## Figures (Task 7B)
 
@@ -154,9 +181,9 @@ Each figure draws only values listed in the rows above or in its committed input
 | Figure | Claims it shows | Check |
 |---|---|---|
 | `hero-segmentation.gif` | Model output on the pilot scan (TPU "high", 201 voxels off CPU, per `exp2_comparison.csv` B) | Scan and label SHA-256 pinned and checked by the script (row 68); alignment verified by code path and a mutual-information test; ✔ |
-| `cnn-width-scaling.svg` | rows 5–9 | Right panel recomputed from `exp1_comparison.csv`: 1.145–1.154, 3.415–3.449, 1.885–1.909, 7.497–7.610 ✔ |
-| `numerics-by-width.svg` | rows 14–21, 26–27 | Read from `by_config.csv` and the A100 numerics CSVs ✔ |
-| `wholebrain-thresholds.svg` | rows 29–32 | Read from `exp2_comparison.csv`; ratios from seconds ✔ |
+| `cnn-width-scaling.svg` | rows 9, 95–98 | Right panel read from `throughput-analysis-20261208/cnn_best_tested.csv` (A100) and `by_config.csv` (TPU, best batch); ratios printed from the CSV ✔ |
+| `numerics-by-width.svg` | rows 14–21, 102–103 | Read from `by_config.csv` (TPU) and `carc-a100-final-20261208-e14acb6/cnn_numerics.csv` (A100) ✔ |
+| `wholebrain-thresholds.svg` | rows 29–31, 87–89 | Panel A from `exp2_comparison.csv`; panel B from `wholebrain_matched_by_threshold.csv`; ratios from seconds ✔ |
 | `architecture-ratios.svg` | rows 37–38, 40 | Read from `exp3_by_label.csv` and `exp3_by_threshold.csv` ✔ |
-| `throughput-cost.svg` | rows 44–49, 51 | The curve uses Task 3's compile-once formula with Task 3's own inputs. Its dots are the Task 3 table values and lie on the curve ✔ |
+| `throughput-cost.svg` | rows 44–49, 51, 90, 105–107 | Panel a adds the matched A100 rows; panel b the matched A100 cost; panel c the compile-once curves for both A100 configurations with crossovers from `cost-analysis-20261208/breakeven_workload.csv` ✔ |
 | `unest-profile-breakdown.svg` | rows 53–60 | Shares computed from the `report.md` ms table. The five rows sum to 9,884.3 ms, matching the report's 9,884 ms per volume ✔ |

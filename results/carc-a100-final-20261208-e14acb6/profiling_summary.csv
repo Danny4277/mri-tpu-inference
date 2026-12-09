@@ -1,0 +1,9 @@
+step,workload,timed_wall_s,trace_kernel_ms,profiler_self_cuda_total_ms,cudnn_convolution_self_cuda_ms,cudnn_convolution_pct_of_self_cuda_total,conv_transpose_self_cuda_ms,add_plus_mul_self_cuda_ms,add_plus_mul_pct_of_self_cuda_total,argmax_self_cuda_ms,dtoh_pageable_ms,dtoh_pageable_count,dtoh_pinned_ms,dtoh_pinned_count,dtod_ms,dtod_count
+S5-cnn-w1-default-jaxprof,"CNN 10,000 patches, batch 2,000",0.04118046164512634,39.344,,,,,,,,,,,,,
+S5-cnn-w8-default-jaxprof,"CNN 10,000 patches, batch 2,000",0.3100242791697383,307.676,,,,,,,,,,,,,
+S5-net-swinunetr48-default-torchprof,network only,,,164.252,60.202,36.65,5.691,0.0,0.0,0.0,,,,,,
+S5-net-swinunetr48-highest-torchprof,network only,,,765.642,666.288,87.02,5.541,0.0,0.0,0.0,,,,,,
+S5-net-unest-default-torchprof,network only,,,84.681,42.13,49.75,5.922,0.0,0.0,0.0,,,,,,
+S5-net-unest-highest-torchprof,network only,,,382.574,339.061,88.63,6.756,0.0,0.0,0.0,,,,,,
+S5-wb-unest-sw1-highest-torchprof,whole-brain,15.670170539990067,15685.153,15692.0,13548.0,86.34,267.364,382.065,2.43,0.0,1.8446,1,0.0019,1,0.8167,196
+S5-wb-unest-sw4-default-torchprof,whole-brain,3.522109699435532,3504.805,3509.0,1603.0,45.68,187.785,383.596,10.93,4.932,3.3963,1,0.002,1,0.5828,49

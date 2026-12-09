@@ -1,0 +1,15 @@
+session,scan,variant,dtype,precision,windows_per_batch,median_s,min_s,max_s,source
+"2026-12-03 (one session, same process settings)",pilot,monai,bf16,default,1,2.50926,2.50855,2.51042,results/carc-a100-20261203-459e320/stitch/pilot/monai-bf16-sw1-default/timings.json
+"2026-12-03 (one session, same process settings)",pilot,monai,bf16,default,4,2.23469,2.23324,2.23788,results/carc-a100-20261203-459e320/stitch/pilot/monai-bf16-sw4-default/timings.json
+"2026-12-03 (one session, same process settings)",pilot,monai,fp32,default,1,3.89039,3.887,3.89047,results/carc-a100-20261203-459e320/stitch/pilot/monai-fp32-sw1-default/timings.json
+"2026-12-03 (one session, same process settings)",pilot,monai,fp32,default,4,3.49016,3.48509,3.49269,results/carc-a100-20261203-459e320/stitch/pilot/monai-fp32-sw4-default/timings.json
+"2026-12-03 (one session, same process settings)",pilot,monai,fp32,highest,4,10.9568,10.935,10.9825,results/carc-a100-20261203-459e320/stitch/pilot/monai-fp32-sw4-highest/timings.json
+"2026-12-03 (one session, same process settings)",pilot,monai_buf1,bf16,default,1,2.51653,2.51514,2.51988,results/carc-a100-20261203-459e320/stitch/pilot/monai_buf1-bf16-sw1-default/timings.json
+"2026-12-03 (one session, same process settings)",pilot,monai_buf1,bf16,default,4,2.24274,2.24136,2.24565,results/carc-a100-20261203-459e320/stitch/pilot/monai_buf1-bf16-sw4-default/timings.json
+"2026-12-03 (one session, same process settings)",pilot,monai_buf1,fp32,default,1,3.89898,3.89243,3.90445,results/carc-a100-20261203-459e320/stitch/pilot/monai_buf1-fp32-sw1-default/timings.json
+"2026-12-03 (one session, same process settings)",pilot,monai_buf1,fp32,default,4,3.49253,3.49052,3.49778,results/carc-a100-20261203-459e320/stitch/pilot/monai_buf1-fp32-sw4-default/timings.json
+"2026-12-03 (one session, same process settings)",pilot,monai_buf1,fp32,highest,4,10.9957,10.9736,11.0104,results/carc-a100-20261203-459e320/stitch/pilot/monai_buf1-fp32-sw4-highest/timings.json
+2026-12-08,pilot,monai_buf1,fp32,default,1,3.91644,3.90367,3.9176,results/carc-a100-final-20261208-e14acb6/wholebrain/S1-pilot-sw1-default.json
+2026-12-08,pilot,monai_buf1,fp32,highest,1,15.673,15.5849,15.7182,results/carc-a100-final-20261208-e14acb6/wholebrain/S1-pilot-sw1-highest.json
+2026-12-08,pilot,monai_buf1,fp32,default,4,3.49286,3.48566,3.493,results/carc-a100-final-20261208-e14acb6/wholebrain/S4-wb-pilot-sw4-default-mem.json
+2026-12-08,pilot,monai_buf1,fp32,highest,4,10.5362,10.5127,10.5533,results/carc-a100-final-20261208-e14acb6/wholebrain/S4-wb-pilot-sw4-highest-mem.json

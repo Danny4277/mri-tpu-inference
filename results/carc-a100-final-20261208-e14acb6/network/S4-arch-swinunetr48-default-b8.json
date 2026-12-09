@@ -1,0 +1,114 @@
+{
+ "batch": 8,
+ "cpu_reference_s": 26.99395025195554,
+ "device": "cuda",
+ "dtype": "fp32",
+ "error": null,
+ "error_vs_cpu_fp32": {
+  "max_abs": 0.015993118286132812,
+  "pct_label_differs": 0.12646427860966436,
+  "rel_l2": 0.0009076516112914895,
+  "voxels_label_differs": 8951
+ },
+ "first_call_s": 60.58149173576385,
+ "flags": {
+  "cuda_matmul_tf32": false,
+  "cudnn_benchmark": true,
+  "cudnn_tf32": true,
+  "float32_matmul_precision": "highest"
+ },
+ "flops": {
+  "conv_gflops": 597.388,
+  "matmul_gflops": 49.769,
+  "matmul_share": 0.0769,
+  "other_gflops": 0.0,
+  "total_gflops": 647.157
+ },
+ "instrumentation": {
+  "nvtx": false,
+  "profiled": false,
+  "record_memory": true
+ },
+ "max_ms": 257.70291220396757,
+ "median_ms": 255.36694703623652,
+ "median_ms_per_window": 31.920868379529566,
+ "memory": {
+  "device_total_bytes": 42404806656,
+  "first_call_peak_allocated_bytes": 17903649792,
+  "first_call_peak_reserved_bytes": 23351787520,
+  "host_peak_rss_bytes": 10104188928,
+  "timed_peak_allocated_bytes": 7115486720,
+  "timed_peak_reserved_bytes": 14459863040
+ },
+ "min_ms": 254.1038622148335,
+ "model": "swinunetr48",
+ "params": 62193127,
+ "precision": "default",
+ "status": "ok",
+ "times_ms": [
+  254.9017369747162,
+  255.0952979363501,
+  254.619678016752,
+  254.1038622148335,
+  256.04575918987393,
+  255.62505098059773,
+  255.28350099921227,
+  255.45039307326078,
+  254.80312202125788,
+  255.0419489853084,
+  257.70291220396757,
+  254.71794186159968,
+  255.8412062935531,
+  256.71321898698807,
+  254.4884323142469,
+  256.0679609887302,
+  255.69121493026614,
+  255.68433199077845,
+  256.52514677494764,
+  254.62293438613415
+ ],
+ "torch": "2.13.0+cu130",
+ "window_starts": [
+  [
+   28,
+   60,
+   0
+  ],
+  [
+   56,
+   28,
+   0
+  ],
+  [
+   56,
+   60,
+   0
+  ],
+  [
+   84,
+   28,
+   0
+  ],
+  [
+   84,
+   60,
+   0
+  ],
+  [
+   112,
+   28,
+   0
+  ],
+  [
+   112,
+   60,
+   0
+  ],
+  [
+   140,
+   28,
+   0
+  ]
+ ],
+ "windows": 8
+}
